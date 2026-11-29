@@ -1,0 +1,23 @@
+{
+  "name": "civic-climate-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "preview": "npm run preview -w apps/web",
+    "lint": "npm run lint -w apps/web",
+    "typecheck": "npm run typecheck -w apps/web",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css,json}\" \"packages/contracts/**/*.ts\" \"e2e/**/*.ts\"",
+    "test:voice": "npm run test:voice -w apps/web",
+    "test:i18n": "npm run test:i18n -w apps/web"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10"
+  }
+}

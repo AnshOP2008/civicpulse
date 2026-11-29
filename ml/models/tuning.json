@@ -1,0 +1,195 @@
+{
+ "emergency_keywords": {
+  "precision": 1.0,
+  "recall": 0.824,
+  "tp": 112,
+  "fp": 0,
+  "fn": 24,
+  "tn": 1199,
+  "examples": [
+   [
+    "FN",
+    "Complaint: a building is being constructed on the lake bed. Location M"
+   ],
+   [
+    "FN",
+    "దయచేసి సహాయం చేయండి, Malkajgiri లో చెరువు భూమిలో భవనం కడుతున్నారు."
+   ],
+   [
+    "FN",
+    "cheruvu land lo building kadutunnaru, Charminar area lo, a month nunch"
+   ],
+   [
+    "FN",
+    "Kondapur లో చెరువు భూమిలో భవనం కడుతున్నారు."
+   ],
+   [
+    "FN",
+    "Attapur గుడి ఎదురుగా చెరువు భూమిలో భవనం కడుతున్నారు. రెండు రోజుల నుండి"
+   ],
+   [
+    "FN",
+    "a building is being constructed on the lake bed in Madhapur near the b"
+   ],
+   [
+    "FN",
+    "Tarnaka lo cheruvu land lo building kadutunnaru sir"
+   ],
+   [
+    "FN",
+    "Complaint: the transformer near our colony makes loud noise and smokes"
+   ],
+   [
+    "FN",
+    "Please help, a building is being constructed on the lake bed at Mehdip"
+   ],
+   [
+    "FN",
+    "దయచేసి సహాయం చేయండి, Tarnaka లో చెరువు భూమిలో భవనం కడుతున్నారు."
+   ],
+   [
+    "FN",
+    "the transformer near our colony makes loud noise and smokes in Charmin"
+   ],
+   [
+    "FN",
+    "cheruvu land lo building kadutunnaru, Ameerpet area lo, 3 days nunchi"
+   ]
+  ]
+ },
+ "routing_bands": {
+  "review (<0.50)": {
+   "n": 33,
+   "accuracy": 0.333
+  },
+  "auto (>=0.75)": {
+   "n": 290,
+   "accuracy": 0.979
+  },
+  "flagged (0.50-0.75)": {
+   "n": 69,
+   "accuracy": 0.652
+  }
+ },
+ "duplicates": {
+  "mode": "semantic",
+  "pairs": 364,
+  "positives": 255,
+  "best_threshold": 0.48,
+  "best_f1": 0.983,
+  "curve": [
+   [
+    0.4,
+    0.964
+   ],
+   [
+    0.46,
+    0.977
+   ],
+   [
+    0.52,
+    0.958
+   ],
+   [
+    0.58,
+    0.868
+   ],
+   [
+    0.64,
+    0.654
+   ],
+   [
+    0.7,
+    0.371
+   ],
+   [
+    0.76,
+    0.139
+   ],
+   [
+    0.82,
+    0.046
+   ],
+   [
+    0.88,
+    0.031
+   ],
+   [
+    0.94,
+    0
+   ]
+  ]
+ },
+ "duplicates_semantic": {
+  "pairs": 5805,
+  "cosine_base": 0.8,
+  "current": {
+   "threshold": 0.48,
+   "f1": 0.85,
+   "recall": 0.829,
+   "false_positive_rate": 0.131
+  },
+  "best": {
+   "threshold": 0.48,
+   "f1": 0.85,
+   "recall": 0.829,
+   "false_positive_rate": 0.131
+  },
+  "curve": [
+   {
+    "threshold": 0.3,
+    "f1": 0.791,
+    "recall": 0.967,
+    "false_positive_rate": 0.511
+   },
+   {
+    "threshold": 0.38,
+    "f1": 0.828,
+    "recall": 0.917,
+    "false_positive_rate": 0.318
+   },
+   {
+    "threshold": 0.46,
+    "f1": 0.846,
+    "recall": 0.847,
+    "false_positive_rate": 0.167
+   },
+   {
+    "threshold": 0.54,
+    "f1": 0.831,
+    "recall": 0.751,
+    "false_positive_rate": 0.06
+   },
+   {
+    "threshold": 0.62,
+    "f1": 0.742,
+    "recall": 0.595,
+    "false_positive_rate": 0.011
+   },
+   {
+    "threshold": 0.7,
+    "f1": 0.541,
+    "recall": 0.371,
+    "false_positive_rate": 0.0
+   },
+   {
+    "threshold": 0.78,
+    "f1": 0.281,
+    "recall": 0.164,
+    "false_positive_rate": 0.0
+   },
+   {
+    "threshold": 0.86,
+    "f1": 0.06,
+    "recall": 0.031,
+    "false_positive_rate": 0.0
+   },
+   {
+    "threshold": 0.94,
+    "f1": 0.004,
+    "recall": 0.002,
+    "false_positive_rate": 0.0
+   }
+  ]
+ }
+}

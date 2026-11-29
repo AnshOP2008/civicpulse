@@ -1,0 +1,366 @@
+/* Design tokens.
+ * Theme attributes on <html>: data-theme="ink|paper", data-contrast="high", data-font="large", data-motion="reduced", dir="rtl".
+ *
+ * Tailwind color names:
+ *   bg-bg, bg-surface, bg-surface-2, border-border, text-text, text-muted-foreground
+ *   bg-primary / text-primary-foreground (saffron)   text-signal / bg-signal (teal --accent)
+ *   text-ai / bg-ai (indigo — ONLY for AI-generated content)   success / warning / danger
+ *   prio-critical|high|medium|low   dept-<department_id>
+ * NOTE: `bg-accent` is shadcn's hover surface (mapped to surface-2), NOT the teal accent. Use `signal` for teal.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './fonts.css';
+
+@custom-variant dark (&:where([data-theme='ink'], [data-theme='ink'] *));
+@custom-variant ink (&:where([data-theme='ink'], [data-theme='ink'] *));
+@custom-variant paper (&:where([data-theme='paper'], [data-theme='paper'] *));
+@custom-variant hc (&:where([data-contrast='high'], [data-contrast='high'] *));
+@custom-variant reduced (&:where([data-motion='reduced'], [data-motion='reduced'] *));
+
+/* ---------------------------------------------------------------- Paper (light, default for citizen app) */
+:root,
+[data-theme='paper'] {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f0ede6;
+  --border: #e3ded3;
+  --text: #12141a;
+  --text-muted: #5b6272;
+  --primary: #a83c06; /* deep saffron: AA for white-on-primary and primary text on tints (P5 a11y pass) */
+  --primary-fg: #ffffff;
+  --accent: #0a736b;
+  --ai: #4349d6;
+  --success: #0d7038;
+  --warning: #8a5a00;
+  --danger: #b3122a;
+  /* Text-safe priority colors (AA on light surfaces); chip fills use the base colors below. */
+  --prio-critical-fg: #b3122a;
+  --prio-high-fg: #b04a00;
+  --prio-medium-fg: #8a5a00;
+  --prio-low-fg: #0f7a40;
+  --glass: rgb(255 255 255 / 0.72);
+  --shadow-color: 30 20 10;
+  --focus: var(--accent);
+}
+
+/* ---------------------------------------------------------------- Ink (dark: landing + gov command center) */
+[data-theme='ink'] {
+  color-scheme: dark;
+  --bg: #070a12;
+  --surface: #0d1220;
+  --surface-2: #131a2c;
+  --border: rgb(148 163 184 / 0.14);
+  --text: #eaf0fa;
+  --text-muted: #8c97ad;
+  --primary: #ff7a1a;
+  --primary-fg: #1a0b00;
+  --accent: #22d3c5;
+  --ai: #8a90ff; /* AA on its own 12% tint (P5 a11y pass) */
+  --success: #2bd67b;
+  --warning: #ffc23d;
+  --danger: #ff4d5e;
+  --prio-critical-fg: #ff4d5e;
+  --prio-high-fg: #ff8a3d;
+  --prio-medium-fg: #ffc23d;
+  --prio-low-fg: #2bd67b;
+  --glass: rgb(13 18 32 / 0.72);
+  --shadow-color: 0 0 0;
+}
+
+/* ---------------------------------------------------------------- shared */
+:root {
+  --prio-critical: #ff4d5e;
+  --prio-high: #ff8a3d;
+  --prio-medium: #ffc23d;
+  --prio-low: #2bd67b;
+
+  --dept-roads: #ff8a3d;
+  --dept-sanitation: #a3e635;
+  --dept-water: #38bdf8;
+  --dept-streetlights: #facc15;
+  --dept-power: #f472b6;
+  --dept-drainage: #2dd4bf;
+  --dept-traffic: #fb7185;
+  --dept-health: #c084fc;
+  --dept-education: #60a5fa;
+  --dept-town_planning: #f59e0b;
+  --dept-other: #94a3b8;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --radius: var(--radius-md);
+
+  --dur-1: 150ms;
+  --dur-2: 250ms;
+  --dur-3: 400ms;
+  --dur-4: 700ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------- high contrast */
+[data-contrast='high'] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #000000;
+  --border: #ffffff;
+  --text: #ffffff;
+  --text-muted: #ffffff;
+  --primary: #ffd400;
+  --primary-fg: #000000;
+  --accent: #ffd400;
+  --ai: #9fa5ff;
+  --success: #5dff9e;
+  --warning: #ffd400;
+  --danger: #ff6b78;
+  --prio-critical-fg: #ff6b78;
+  --prio-high-fg: #ffad73;
+  --prio-medium-fg: #ffd400;
+  --prio-low-fg: #5dff9e;
+  --glass: #000000;
+  --focus: #ffd400;
+  color-scheme: dark;
+}
+[data-contrast='high'] * {
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+[data-contrast='high'] :where(.border, [class*='border-']) {
+  border-width: 2px;
+}
+
+/* ---------------------------------------------------------------- large font */
+html {
+  font-size: 16px;
+}
+html[data-font='large'] {
+  font-size: 20px;
+}
+
+/* ---------------------------------------------------------------- Tailwind theme mapping */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-signal: var(--accent);
+  --color-ai: var(--ai);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --color-prio-critical: var(--prio-critical);
+  --color-prio-high: var(--prio-high);
+  --color-prio-medium: var(--prio-medium);
+  --color-prio-low: var(--prio-low);
+  --color-prio-critical-fg: var(--prio-critical-fg);
+  --color-prio-high-fg: var(--prio-high-fg);
+  --color-prio-medium-fg: var(--prio-medium-fg);
+  --color-prio-low-fg: var(--prio-low-fg);
+
+  --color-dept-roads: var(--dept-roads);
+  --color-dept-sanitation: var(--dept-sanitation);
+  --color-dept-water: var(--dept-water);
+  --color-dept-streetlights: var(--dept-streetlights);
+  --color-dept-power: var(--dept-power);
+  --color-dept-drainage: var(--dept-drainage);
+  --color-dept-traffic: var(--dept-traffic);
+  --color-dept-health: var(--dept-health);
+  --color-dept-education: var(--dept-education);
+  --color-dept-town_planning: var(--dept-town_planning);
+  --color-dept-other: var(--dept-other);
+
+  /* shadcn/ui semantic names */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--danger);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--focus);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-mono: var(--font-code);
+
+  --shadow-glow-primary: 0 0 40px -8px var(--primary);
+  --shadow-glow-signal: 0 0 40px -8px var(--accent);
+  --shadow-glow-ai: 0 0 40px -8px var(--ai);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-xs: 22.5rem; /* 360 */
+  --breakpoint-sm: 24.375rem; /* 390 */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 80rem; /* 1280 */
+  --breakpoint-2xl: 96rem; /* 1536 */
+
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- base */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  button,
+  [role='button'],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* Mirror directional icons (arrows, chevrons) in RTL. */
+  [dir='rtl'] .rtl-flip {
+    transform: scaleX(-1);
+  }
+}
+
+/* ---------------------------------------------------------------- P7 micro-interactions */
+/* Skeleton shimmer: a soft highlight sweeps across (direction-aware). Reduced motion → static block. */
+.jv-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.jv-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 55%, transparent), transparent);
+  animation: jv-shimmer 1.6s var(--ease-out-expo) infinite;
+}
+[dir='rtl'] .jv-shimmer::after {
+  animation-direction: reverse;
+}
+@keyframes jv-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jv-shimmer::after {
+    display: none;
+  }
+}
+[data-motion='reduced'] .jv-shimmer::after,
+[data-contrast='high'] .jv-shimmer::after {
+  display: none;
+}
+
+/* Chip / toggle press: quick squash, springy release. */
+.jv-press {
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    opacity 0.15s;
+}
+.jv-press:active {
+  transform: scale(0.94);
+  transition-duration: 0.075s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jv-press:active {
+    transform: none;
+  }
+}
+[data-motion='reduced'] .jv-press:active {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Leaflet: keep map panes under app overlays. */
+.leaflet-container {
+  font-family: var(--font-body);
+  background: var(--surface-2);
+}

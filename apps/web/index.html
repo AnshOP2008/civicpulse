@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="paper">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CivicPulse" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070A12" />
+    <meta name="description" content="Community feed, voice complaints routed to the right department, and local climate alerts." />
+    <title>CivicPulse</title>
+    <script>
+      // Boot: apply the saved theme/lang before first paint and show a static shell until React mounts. Mirrors lib/prefs (jv.prefs) — keep it tiny and safe.
+      (function () {
+        var d = document.documentElement;
+        var s = {};
+        try {
+          s = (JSON.parse(localStorage.getItem('jv.prefs') || '{}').state || {});
+        } catch (e) {}
+        var path = location.pathname;
+        var gov = /^\/(officer|supervisor|admin)(\/|$)/.test(path);
+        var surface = gov ? 'ink' : 'paper';
+        var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = s.theme === 'ink' || s.theme === 'paper' ? s.theme : s.theme === 'system' ? (dark ? 'ink' : 'paper') : surface;
+        d.setAttribute('data-theme', theme);
+        if (s.contrast === 'high') d.setAttribute('data-contrast', 'high');
+        if (s.font === 'large') d.setAttribute('data-font', 'large');
+        var lang = s.ui_lang || (navigator.language || 'en').slice(0, 2);
+        if (['en', 'hi'].indexOf(lang) >= 0) d.lang = lang;
+        d.setAttribute('data-boot', 'app');
+        window.__jvBootLang = d.lang;
+      })();
+    </script>
+    <style>
+      /* Static first paint, shown until React has rendered the real page (app/boot.ts removes #boot). Self-contained
+         (no dependency on the CSS bundle, which loads without blocking render), so it paints as soon as the HTML
+         arrives. It covers #root as an overlay: React lays out normally underneath (maps size correctly, autofocus
+         works) and a route skeleton never flashes in between. Colours mirror design/tokens.css. */
+      #boot { --b-bg: #f7f5f0; --b-text: #12141a; --b-muted: #5b6272; --b-primary: #a83c06; --b-primary-fg: #fff; --b-accent: #0a736b; --b-sk: #f0ede6; --b-border: #e3ded3; }
+      [data-theme='ink'] #boot { --b-bg: #070a12; --b-text: #eaf0fa; --b-muted: #8c97ad; --b-primary: #ff7a1a; --b-primary-fg: #1a0b00; --b-accent: #22d3c5; --b-sk: #131a2c; --b-border: rgb(148 163 184 / 0.14); }
+      [data-contrast='high'] #boot { --b-bg: #000; --b-text: #fff; --b-muted: #fff; --b-primary: #ffd400; --b-primary-fg: #000; --b-accent: #ffd400; --b-sk: #222; --b-border: #fff; }
+      html:has(#boot) { background: var(--bg, #f7f5f0); }
+      #boot { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: var(--b-bg); color: var(--b-text); font-family: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+      #boot .bar { height: 4rem; display: flex; align-items: center; gap: .6rem; padding: 0 1rem; max-width: 72rem; margin: 0 auto; font-family: 'Anek Latin Variable', system-ui, sans-serif; font-weight: 700; font-size: 1.125rem; }
+      #boot .dot { width: 2rem; height: 2rem; border-radius: .6rem; background: var(--b-primary); }
+      #boot .sk { display: block; border-radius: .75rem; background: var(--b-sk); }
+      #boot .app { max-width: 64rem; margin: 0 auto; padding: 1rem; gap: 1rem; }
+      #boot .app { display: grid; }
+      #boot .greet { margin: .5rem 0 .25rem; font-family: 'Anek Latin Variable', system-ui, sans-serif; font-weight: 600; font-size: 2rem; line-height: 1.2; color: var(--b-text); }
+      @media (prefers-reduced-motion: no-preference) { #boot .sk { animation: boot-pulse 1.4s ease-in-out infinite; } }
+      @keyframes boot-pulse { 50% { opacity: .55; } }
+    </style>
+  </head>
+  <body>
+    <div id="boot" aria-busy="true">
+        <div class="bar"><span class="dot"></span>CivicPulse</div>
+        <div class="app" role="status" aria-label="Loading">
+          <p class="greet" id="boot-greet">Your neighbourhood, together.</p>
+          <span class="sk" style="height: 2rem; width: 40%"></span>
+          <span class="sk" style="height: 7rem"></span>
+          <span class="sk" style="height: 7rem"></span>
+          <span class="sk" style="height: 4rem"></span>
+        </div>
+    </div>
+    <script>
+      // Localized splash line.
+      (function () {
+        var g = { hi: 'आपका मोहल्ला, साथ मिलकर।' }[window.__jvBootLang];
+        if (g) document.getElementById('boot-greet').textContent = g;
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

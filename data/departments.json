@@ -1,0 +1,216 @@
+[
+  {
+    "id": "roads",
+    "name": {
+      "en": "Roads & Municipal Engineering",
+      "hi": "सड़क एवं नगर अभियांत्रिकी"
+    },
+    "agency_en": "GHMC Engineering",
+    "icon": "construction",
+    "color": "#E8833A",
+    "sub_departments": [
+      "potholes",
+      "road damage",
+      "footpaths"
+    ],
+    "required_fields": [
+      "location_detail",
+      "size",
+      "duration",
+      "blocking_traffic"
+    ]
+  },
+  {
+    "id": "sanitation",
+    "name": {
+      "en": "Sanitation & Solid Waste",
+      "hi": "स्वच्छता एवं ठोस कचरा"
+    },
+    "agency_en": "GHMC SWM",
+    "icon": "trash-2",
+    "color": "#6B8E23",
+    "sub_departments": [
+      "garbage",
+      "bins",
+      "sweeping",
+      "dead animals"
+    ],
+    "required_fields": [
+      "location_detail",
+      "waste_type",
+      "duration",
+      "bin_overflow"
+    ]
+  },
+  {
+    "id": "water",
+    "name": {
+      "en": "Water Supply",
+      "hi": "जल आपूर्ति"
+    },
+    "agency_en": "HMWSSB",
+    "icon": "droplets",
+    "color": "#1E88E5",
+    "sub_departments": [
+      "no supply",
+      "leakage",
+      "contamination",
+      "low pressure"
+    ],
+    "required_fields": [
+      "issue_type",
+      "duration",
+      "households_affected"
+    ]
+  },
+  {
+    "id": "streetlights",
+    "name": {
+      "en": "Streetlights",
+      "hi": "स्ट्रीट लाइट"
+    },
+    "agency_en": "GHMC Electrical",
+    "icon": "lamp",
+    "color": "#F9A825",
+    "sub_departments": [
+      "not working",
+      "damaged pole",
+      "daytime burning"
+    ],
+    "required_fields": [
+      "location_detail",
+      "pole_number",
+      "lights_count",
+      "duration"
+    ]
+  },
+  {
+    "id": "power",
+    "name": {
+      "en": "Power Distribution",
+      "hi": "बिजली वितरण"
+    },
+    "agency_en": "TGSPDCL",
+    "icon": "zap",
+    "color": "#D81B60",
+    "sub_departments": [
+      "outage",
+      "voltage",
+      "transformer",
+      "sparking lines"
+    ],
+    "required_fields": [
+      "scope",
+      "duration",
+      "sparking_or_danger"
+    ]
+  },
+  {
+    "id": "drainage",
+    "name": {
+      "en": "Sewerage & Drainage",
+      "hi": "सीवरेज एवं जल निकासी"
+    },
+    "agency_en": "HMWSSB / GHMC SWD",
+    "icon": "waves",
+    "color": "#5D4037",
+    "sub_departments": [
+      "overflow",
+      "blocked drain",
+      "open manhole"
+    ],
+    "required_fields": [
+      "location_detail",
+      "entering_homes",
+      "duration"
+    ]
+  },
+  {
+    "id": "traffic",
+    "name": {
+      "en": "Traffic & Road Safety",
+      "hi": "यातायात एवं सड़क सुरक्षा"
+    },
+    "agency_en": "Traffic Police",
+    "icon": "traffic-cone",
+    "color": "#C62828",
+    "sub_departments": [
+      "signal failure",
+      "dangerous junction",
+      "signage"
+    ],
+    "required_fields": [
+      "junction",
+      "issue_type",
+      "time_of_day"
+    ]
+  },
+  {
+    "id": "health",
+    "name": {
+      "en": "Public Health",
+      "hi": "जन स्वास्थ्य"
+    },
+    "agency_en": "GHMC Health / Entomology",
+    "icon": "heart-pulse",
+    "color": "#00897B",
+    "sub_departments": [
+      "mosquitoes",
+      "hospital conditions",
+      "food safety"
+    ],
+    "required_fields": [
+      "facility_or_area",
+      "issue_type"
+    ]
+  },
+  {
+    "id": "education",
+    "name": {
+      "en": "Government Schools",
+      "hi": "सरकारी स्कूल"
+    },
+    "agency_en": "School Education Dept",
+    "icon": "school",
+    "color": "#3949AB",
+    "sub_departments": [
+      "building",
+      "toilets",
+      "drinking water"
+    ],
+    "required_fields": [
+      "school_name",
+      "issue_type"
+    ]
+  },
+  {
+    "id": "town_planning",
+    "name": {
+      "en": "Town Planning",
+      "hi": "नगर नियोजन"
+    },
+    "agency_en": "GHMC Town Planning",
+    "icon": "building-2",
+    "color": "#8E24AA",
+    "sub_departments": [
+      "encroachment",
+      "illegal construction"
+    ],
+    "required_fields": [
+      "address",
+      "issue_type"
+    ]
+  },
+  {
+    "id": "other",
+    "name": {
+      "en": "Other / Unclassified",
+      "hi": "अन्य / अवर्गीकृत"
+    },
+    "agency_en": "—",
+    "icon": "help-circle",
+    "color": "#757575",
+    "sub_departments": [],
+    "required_fields": []
+  }
+]

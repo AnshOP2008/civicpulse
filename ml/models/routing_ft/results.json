@@ -1,0 +1,318 @@
+{
+ "trained_at": "2026-11-29T18:30:28+00:00",
+ "chosen": "ft:google/muril-base-cased",
+ "selection": "highest validation macro-F1 (held-out template phrases); final test never used for selection",
+ "labels": [
+  "roads",
+  "sanitation",
+  "water",
+  "streetlights",
+  "power",
+  "drainage",
+  "traffic",
+  "health",
+  "education",
+  "town_planning",
+  "other"
+ ],
+ "n_train": 1225,
+ "n_val": 225,
+ "n_test": 131,
+ "results": {
+  "frozen:intfloat/multilingual-e5-small": {
+   "val": {
+    "accuracy": 0.8178,
+    "macro_f1": 0.8126,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.8333,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.7921,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.8438,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.7863,
+    "macro_f1": 0.7872,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.6977,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.8511,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.8049,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 50.9
+  },
+  "frozen:intfloat/multilingual-e5-base": {
+   "val": {
+    "accuracy": 0.8356,
+    "macro_f1": 0.8254,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.85,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.8218,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.8438,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.8321,
+    "macro_f1": 0.8323,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.814,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.8298,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.8537,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 86.9
+  },
+  "frozen:intfloat/multilingual-e5-large": {
+   "val": {
+    "accuracy": 0.8933,
+    "macro_f1": 0.8821,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.8833,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.8614,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.9531,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.8931,
+    "macro_f1": 0.8927,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.8372,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.9149,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.9268,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 151.8
+  },
+  "frozen:sentence-transformers/LaBSE": {
+   "val": {
+    "accuracy": 0.8133,
+    "macro_f1": 0.8006,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.7833,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.7723,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.9062,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.771,
+    "macro_f1": 0.7667,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.6977,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.766,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.8537,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 176.4
+  },
+  "frozen:sentence-transformers/paraphrase-multilingual-mpnet-base-v2": {
+   "val": {
+    "accuracy": 0.8178,
+    "macro_f1": 0.8148,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.7667,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.8614,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.7969,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.7863,
+    "macro_f1": 0.7855,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.6744,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.8511,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.8293,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 110.9
+  },
+  "ft:intfloat/multilingual-e5-small": {
+   "val": {
+    "accuracy": 0.8667,
+    "macro_f1": 0.8589,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.8333,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.8218,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.9688,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.771,
+    "macro_f1": 0.7743,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.6512,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.7447,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.9268,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 22.0,
+   "best_epoch": 5
+  },
+  "ft:intfloat/multilingual-e5-base": {
+   "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 734.00 MiB. GPU 0 has a total capacity of 19.62 GiB of which 623.69 MiB is free. Process 2531102 has 10.89 GiB memory in use. Process 2869230 has 9.72 GiB memory in use. Process 2905877 has 5.82 GiB memory in use. Process 2963408 has 7.55 GiB memory in use. Process 2965162 has 6.01 GiB memory in use. Including non-PyTorch memory, this process has 12.96 GiB memory in use. Of the allocated memory 11.45 GiB is allocated by PyTorch, and 1.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+  },
+  "ft:google/muril-base-cased": {
+   "val": {
+    "accuracy": 0.9422,
+    "macro_f1": 0.9302,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.9833,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 0.8911,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 0.9844,
+      "n": 64
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.8855,
+    "macro_f1": 0.885,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.8605,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.8511,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 0.9512,
+      "n": 41
+     }
+    }
+   },
+   "seconds": 164.8,
+   "best_epoch": 5
+  },
+  "ft:xlm-roberta-base": {
+   "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 734.00 MiB. GPU 0 has a total capacity of 19.62 GiB of which 257.69 MiB is free. Process 2531102 has 10.89 GiB memory in use. Process 2869230 has 9.73 GiB memory in use. Process 2905877 has 5.82 GiB memory in use. Process 2963408 has 7.55 GiB memory in use. Process 2965162 has 6.01 GiB memory in use. Including non-PyTorch memory, this process has 13.32 GiB memory in use. Of the allocated memory 11.17 GiB is allocated by PyTorch, and 1.86 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+  }
+ }
+}

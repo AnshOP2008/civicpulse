@@ -1,0 +1,128 @@
+{
+  "location_detail": {
+    "label_en": "Exact spot or landmark",
+    "question": {
+      "en": "Where exactly is it? Please share a landmark.",
+      "hi": "यह ठीक कहाँ है? पास का कोई लैंडमार्क बताइए।"
+    }
+  },
+  "size": {
+    "label_en": "Size",
+    "question": {
+      "en": "How big is it — small, large or very large?",
+      "hi": "यह कितना बड़ा है — छोटा, बड़ा या बहुत बड़ा?"
+    }
+  },
+  "duration": {
+    "label_en": "Since when",
+    "question": {
+      "en": "Since when has this problem been there?",
+      "hi": "यह समस्या कब से है?"
+    }
+  },
+  "blocking_traffic": {
+    "label_en": "Blocking traffic",
+    "question": {
+      "en": "Is it blocking traffic?",
+      "hi": "क्या इससे यातायात रुक रहा है?"
+    }
+  },
+  "waste_type": {
+    "label_en": "Type of waste",
+    "question": {
+      "en": "What kind of waste is it?",
+      "hi": "किस तरह का कचरा है?"
+    }
+  },
+  "bin_overflow": {
+    "label_en": "Bin overflowing",
+    "question": {
+      "en": "Is a dustbin overflowing there?",
+      "hi": "क्या वहाँ कूड़ेदान भर कर बह रहा है?"
+    }
+  },
+  "issue_type": {
+    "label_en": "Type of issue",
+    "question": {
+      "en": "What exactly is the problem?",
+      "hi": "समस्या ठीक-ठीक क्या है?"
+    }
+  },
+  "households_affected": {
+    "label_en": "Households affected",
+    "question": {
+      "en": "How many houses are affected?",
+      "hi": "कितने घर प्रभावित हैं?"
+    }
+  },
+  "pole_number": {
+    "label_en": "Pole number",
+    "question": {
+      "en": "Is there a number written on the pole? (optional)",
+      "hi": "क्या खंभे पर कोई नंबर लिखा है? (वैकल्पिक)"
+    }
+  },
+  "lights_count": {
+    "label_en": "Lights not working",
+    "question": {
+      "en": "How many lights are not working?",
+      "hi": "कितनी लाइटें काम नहीं कर रहीं?"
+    }
+  },
+  "scope": {
+    "label_en": "Area affected",
+    "question": {
+      "en": "Is it only your house, the street, or the whole area?",
+      "hi": "सिर्फ आपका घर, पूरी गली, या पूरा इलाका?"
+    }
+  },
+  "sparking_or_danger": {
+    "label_en": "Sparking or danger",
+    "question": {
+      "en": "Is there any sparking or danger to people?",
+      "hi": "क्या कोई चिंगारी या लोगों को खतरा है?"
+    }
+  },
+  "entering_homes": {
+    "label_en": "Entering homes",
+    "question": {
+      "en": "Is the water entering homes?",
+      "hi": "क्या पानी घरों में घुस रहा है?"
+    }
+  },
+  "junction": {
+    "label_en": "Junction",
+    "question": {
+      "en": "Which junction or road is it?",
+      "hi": "कौन सा चौराहा या सड़क है?"
+    }
+  },
+  "time_of_day": {
+    "label_en": "Time of day",
+    "question": {
+      "en": "At what time of day does it happen?",
+      "hi": "दिन में किस समय ऐसा होता है?"
+    }
+  },
+  "facility_or_area": {
+    "label_en": "Facility or area",
+    "question": {
+      "en": "Which hospital, facility or area is this about?",
+      "hi": "यह किस अस्पताल, सुविधा या इलाके के बारे में है?"
+    }
+  },
+  "school_name": {
+    "label_en": "School name",
+    "question": {
+      "en": "What is the name of the school?",
+      "hi": "स्कूल का नाम क्या है?"
+    }
+  },
+  "address": {
+    "label_en": "Address",
+    "question": {
+      "en": "What is the address of the site?",
+      "hi": "उस जगह का पता क्या है?"
+    }
+  }
+}

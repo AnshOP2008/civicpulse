@@ -1,0 +1,35 @@
+node_modules/
+dist/
+dev-dist/
+*.local
+.env
+.env.*
+!.env.example
+.vite/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.ai_cache/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+*.log
+# Laptop B (API)
+services/api/app.db*
+services/api/.secret
+services/api/uploads/
+services/api/.ai_cache/
+.pytest_cache/
+dist-analyze/
+# local-only
+EXISTING_WORK/
+MASTER_PROMPT.md
+.claude/settings.local.json
+.claude/worktrees/
+*.sqlite3
+services/api/whisper-cache/
+data/raw/
+ml/models/routing_ft/model.safetensors

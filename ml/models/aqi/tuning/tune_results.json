@@ -1,0 +1,331 @@
+{
+ "trained_at": "2026-11-29T18:24:00+00:00",
+ "cities": [
+  "adilabad",
+  "hyderabad",
+  "karimnagar",
+  "khammam",
+  "mahbubnagar",
+  "nalgonda",
+  "nizamabad",
+  "ramagundam",
+  "siddipet",
+  "warangal"
+ ],
+ "chosen": {
+  "24h": "lightgbm",
+  "48h": "lightgbm",
+  "72h": "gru"
+ },
+ "gru_params": {
+  "hidden": 128,
+  "lr": 0.0005,
+  "dropout": 0.3
+ },
+ "selection": "validation MAE only",
+ "results": {
+  "lightgbm": {
+   "24h": {
+    "params": {
+     "num_leaves": 31,
+     "min_data_in_leaf": 100,
+     "learning_rate": 0.03
+    },
+    "val": {
+     "mae": 11.935259938348286,
+     "rmse": 15.927204040753187,
+     "r2": 0.748656108665798,
+     "band_accuracy": 0.7448664825046041,
+     "n": 43440
+    },
+    "test": {
+     "mae": 10.427602008556216,
+     "rmse": 14.038398608391777,
+     "r2": 0.8556321933756451,
+     "band_accuracy": 0.7891584967320261,
+     "n": 122400
+    },
+    "trials": [
+     {
+      "params": {
+       "num_leaves": 31,
+       "min_data_in_leaf": 100,
+       "learning_rate": 0.03
+      },
+      "val_mae": 11.935
+     },
+     {
+      "params": {
+       "num_leaves": 63,
+       "min_data_in_leaf": 200,
+       "learning_rate": 0.03
+      },
+      "val_mae": 11.944
+     },
+     {
+      "params": {
+       "num_leaves": 127,
+       "min_data_in_leaf": 300,
+       "learning_rate": 0.02
+      },
+      "val_mae": 12.031
+     },
+     {
+      "params": {
+       "num_leaves": 255,
+       "min_data_in_leaf": 500,
+       "learning_rate": 0.02
+      },
+      "val_mae": 12.025
+     },
+     {
+      "params": {
+       "num_leaves": 63,
+       "min_data_in_leaf": 50,
+       "learning_rate": 0.05
+      },
+      "val_mae": 12.003
+     },
+     {
+      "params": {
+       "num_leaves": 127,
+       "min_data_in_leaf": 100,
+       "learning_rate": 0.03
+      },
+      "val_mae": 12.074
+     }
+    ]
+   },
+   "48h": {
+    "params": {
+     "num_leaves": 31,
+     "min_data_in_leaf": 100,
+     "learning_rate": 0.03
+    },
+    "val": {
+     "mae": 17.792517618475735,
+     "rmse": 22.802485493060125,
+     "r2": 0.49175797037091107,
+     "band_accuracy": 0.6218692449355433,
+     "n": 43440
+    },
+    "test": {
+     "mae": 16.486294841070467,
+     "rmse": 21.458935003782297,
+     "r2": 0.6621351908420321,
+     "band_accuracy": 0.6782007203667322,
+     "n": 122160
+    },
+    "trials": [
+     {
+      "params": {
+       "num_leaves": 31,
+       "min_data_in_leaf": 100,
+       "learning_rate": 0.03
+      },
+      "val_mae": 17.793
+     },
+     {
+      "params": {
+       "num_leaves": 63,
+       "min_data_in_leaf": 200,
+       "learning_rate": 0.03
+      },
+      "val_mae": 17.889
+     },
+     {
+      "params": {
+       "num_leaves": 127,
+       "min_data_in_leaf": 300,
+       "learning_rate": 0.02
+      },
+      "val_mae": 17.886
+     },
+     {
+      "params": {
+       "num_leaves": 255,
+       "min_data_in_leaf": 500,
+       "learning_rate": 0.02
+      },
+      "val_mae": 17.933
+     },
+     {
+      "params": {
+       "num_leaves": 63,
+       "min_data_in_leaf": 50,
+       "learning_rate": 0.05
+      },
+      "val_mae": 17.966
+     },
+     {
+      "params": {
+       "num_leaves": 127,
+       "min_data_in_leaf": 100,
+       "learning_rate": 0.03
+      },
+      "val_mae": 17.798
+     }
+    ]
+   },
+   "72h": {
+    "params": {
+     "num_leaves": 31,
+     "min_data_in_leaf": 100,
+     "learning_rate": 0.03
+    },
+    "val": {
+     "mae": 19.60786686661073,
+     "rmse": 25.242784294266375,
+     "r2": 0.3854604162163261,
+     "band_accuracy": 0.5980432780847146,
+     "n": 43440
+    },
+    "test": {
+     "mae": 19.376681597803053,
+     "rmse": 25.039318244766857,
+     "r2": 0.5391854145625345,
+     "band_accuracy": 0.6378526902887139,
+     "n": 121920
+    },
+    "trials": [
+     {
+      "params": {
+       "num_leaves": 31,
+       "min_data_in_leaf": 100,
+       "learning_rate": 0.03
+      },
+      "val_mae": 19.608
+     },
+     {
+      "params": {
+       "num_leaves": 63,
+       "min_data_in_leaf": 200,
+       "learning_rate": 0.03
+      },
+      "val_mae": 19.836
+     },
+     {
+      "params": {
+       "num_leaves": 127,
+       "min_data_in_leaf": 300,
+       "learning_rate": 0.02
+      },
+      "val_mae": 19.969
+     },
+     {
+      "params": {
+       "num_leaves": 255,
+       "min_data_in_leaf": 500,
+       "learning_rate": 0.02
+      },
+      "val_mae": 20.142
+     },
+     {
+      "params": {
+       "num_leaves": 63,
+       "min_data_in_leaf": 50,
+       "learning_rate": 0.05
+      },
+      "val_mae": 19.84
+     },
+     {
+      "params": {
+       "num_leaves": 127,
+       "min_data_in_leaf": 100,
+       "learning_rate": 0.03
+      },
+      "val_mae": 20.054
+     }
+    ]
+   }
+  },
+  "gru": {
+   "params": {
+    "hidden": 128,
+    "lr": 0.0005,
+    "dropout": 0.3
+   },
+   "val": {
+    "24h": {
+     "mae": 13.145322639244037,
+     "rmse": 17.436265673845888,
+     "r2": 0.6987714006610557,
+     "band_accuracy": 0.727463167587477,
+     "n": 43440
+    },
+    "48h": {
+     "mae": 17.795413714614362,
+     "rmse": 22.79097401839458,
+     "r2": 0.4922709967648511,
+     "band_accuracy": 0.6176565377532228,
+     "n": 43440
+    },
+    "72h": {
+     "mae": 19.305675513177945,
+     "rmse": 24.614869106296293,
+     "r2": 0.415653548631434,
+     "band_accuracy": 0.5847836095764273,
+     "n": 43440
+    }
+   },
+   "test": {
+    "24h": {
+     "mae": 11.337964175082254,
+     "rmse": 15.350485602007222,
+     "r2": 0.8278451962865768,
+     "band_accuracy": 0.7665928477690289,
+     "n": 121920
+    },
+    "48h": {
+     "mae": 16.178742262900972,
+     "rmse": 21.326787248918457,
+     "r2": 0.6667625730122465,
+     "band_accuracy": 0.6814304461942258,
+     "n": 121920
+    },
+    "72h": {
+     "mae": 18.224715740114373,
+     "rmse": 23.842467728285477,
+     "r2": 0.5821853886018649,
+     "band_accuracy": 0.642642716535433,
+     "n": 121920
+    }
+   },
+   "trials": [
+    {
+     "params": {
+      "hidden": 128,
+      "lr": 0.002,
+      "dropout": 0.1
+     },
+     "val_mae_mean": 17.03
+    },
+    {
+     "params": {
+      "hidden": 64,
+      "lr": 0.001,
+      "dropout": 0.2
+     },
+     "val_mae_mean": 16.981
+    },
+    {
+     "params": {
+      "hidden": 256,
+      "lr": 0.001,
+      "dropout": 0.3
+     },
+     "val_mae_mean": 16.883
+    },
+    {
+     "params": {
+      "hidden": 128,
+      "lr": 0.0005,
+      "dropout": 0.3
+     },
+     "val_mae_mean": 16.749
+    }
+   ]
+  }
+ },
+ "runtime_s": 466.6
+}

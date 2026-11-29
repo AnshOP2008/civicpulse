@@ -1,0 +1,348 @@
+{
+  "model_version": "v20261102-160627",
+  "trained_at": "2026-11-02T16:06:27Z",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "features": "e5",
+  "algorithm": "LogisticRegression(class_weight=balanced) + CalibratedClassifierCV(cv=3)",
+  "split": "group split by phrase_id (no phrase shared between train and test)",
+  "dataset": "synthetic template dataset (ml/generate_dataset.py); see limitations",
+  "n_train": 2116,
+  "n_test": 392,
+  "corrections_used": 0,
+  "lexicon_terms_used": 230,
+  "lexicon_terms_dropped_overlap_with_human_test": 58,
+  "accuracy": 0.8673,
+  "macro_f1": 0.8779,
+  "per_language": {
+    "code_mixed": {
+      "accuracy": 0.8922,
+      "n": 102
+    },
+    "en": {
+      "accuracy": 0.9314,
+      "n": 102
+    },
+    "hi": {
+      "accuracy": 0.8281,
+      "n": 64
+    },
+    "te": {
+      "accuracy": 0.6462,
+      "n": 65
+    },
+    "ur": {
+      "accuracy": 1.0,
+      "n": 59
+    }
+  },
+  "per_class": {
+    "roads": {
+      "precision": 0.9,
+      "recall": 0.878,
+      "f1-score": 0.8889,
+      "support": 41.0
+    },
+    "sanitation": {
+      "precision": 0.75,
+      "recall": 0.7143,
+      "f1-score": 0.7317,
+      "support": 42.0
+    },
+    "water": {
+      "precision": 0.9714,
+      "recall": 0.8095,
+      "f1-score": 0.8831,
+      "support": 42.0
+    },
+    "streetlights": {
+      "precision": 0.7222,
+      "recall": 0.9512,
+      "f1-score": 0.8211,
+      "support": 41.0
+    },
+    "power": {
+      "precision": 0.9722,
+      "recall": 0.8333,
+      "f1-score": 0.8974,
+      "support": 42.0
+    },
+    "drainage": {
+      "precision": 0.7632,
+      "recall": 0.7073,
+      "f1-score": 0.7342,
+      "support": 41.0
+    },
+    "traffic": {
+      "precision": 0.8571,
+      "recall": 0.8,
+      "f1-score": 0.8276,
+      "support": 30.0
+    },
+    "health": {
+      "precision": 0.9677,
+      "recall": 1.0,
+      "f1-score": 0.9836,
+      "support": 30.0
+    },
+    "education": {
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1-score": 0.9231,
+      "support": 30.0
+    },
+    "town_planning": {
+      "precision": 0.9355,
+      "recall": 1.0,
+      "f1-score": 0.9667,
+      "support": 29.0
+    },
+    "other": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 24.0
+    }
+  },
+  "human_test": {
+    "accuracy": 0.8958,
+    "macro_f1": 0.8996,
+    "n": 48,
+    "per_language": {
+      "code_mixed": {
+        "accuracy": 0.9,
+        "n": 10
+      },
+      "en": {
+        "accuracy": 1.0,
+        "n": 14
+      },
+      "hi": {
+        "accuracy": 0.75,
+        "n": 8
+      },
+      "te": {
+        "accuracy": 0.8889,
+        "n": 9
+      },
+      "ur": {
+        "accuracy": 0.8571,
+        "n": 7
+      }
+    },
+    "errors": [
+      {
+        "text": "Mehdipatnam mein machhar ka aatank hai, har ghar mein bukhar",
+        "true": "health",
+        "pred": "drainage"
+      },
+      {
+        "text": "స్తంభం మీద లైటు వెలగక పదిహేను రోజులైంది",
+        "true": "streetlights",
+        "pred": "power"
+      },
+      {
+        "text": "गटर का ढक्कन टूटा है, कोई भी गिर सकता है",
+        "true": "drainage",
+        "pred": "roads"
+      },
+      {
+        "text": "पड़ोसी ने सरकारी गली पर दीवार खड़ी कर दी है",
+        "true": "town_planning",
+        "pred": "drainage"
+      },
+      {
+        "text": "ہمارے محلے میں ایک ہفتے سے کچرا نہیں اٹھایا گیا",
+        "true": "sanitation",
+        "pred": "town_planning"
+      }
+    ]
+  },
+  "confusion": {
+    "labels": [
+      "roads",
+      "sanitation",
+      "water",
+      "streetlights",
+      "power",
+      "drainage",
+      "traffic",
+      "health",
+      "education",
+      "town_planning",
+      "other"
+    ],
+    "matrix": [
+      [
+        36,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        30,
+        1,
+        9,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        34,
+        0,
+        0,
+        3,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        39,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        6,
+        35,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        0,
+        0,
+        29,
+        4,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        1,
+        2,
+        24,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        24
+      ]
+    ]
+  },
+  "limitations": [
+    "Training data is template-generated, not real citizen complaints; synthetic-test accuracy is optimistic.",
+    "human_test.jsonl (48 rows) was written independently of the templates but is small; treat per-language numbers as indicative.",
+    "Replace/extend with the team's own human-written complaints and LLM-generated data when keys are available."
+  ],
+  "history": [
+    {
+      "model_version": "v20261102-063659",
+      "accuracy": 0.6122,
+      "macro_f1": 0.6172,
+      "trained_at": "2026-11-02T06:36:59Z",
+      "corrections_used": 0
+    },
+    {
+      "model_version": "v20261102-063738",
+      "accuracy": 0.7781,
+      "macro_f1": 0.7818,
+      "trained_at": "2026-11-02T06:37:38Z",
+      "corrections_used": 0
+    },
+    {
+      "model_version": "v20261102-065449",
+      "accuracy": 0.7781,
+      "macro_f1": 0.7818,
+      "trained_at": "2026-11-02T06:54:49Z",
+      "corrections_used": 0
+    }
+  ]
+}

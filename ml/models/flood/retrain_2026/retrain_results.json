@@ -1,0 +1,106 @@
+{
+ "data_end": "2026-11-22",
+ "test_period": "2022-01-01 to 2026-11-22",
+ "horizons": {
+  "24h": {
+   "chosen_params": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "min_child_weight": 1
+   },
+   "validation_f2": 0.8714,
+   "new": {
+    "precision": 0.8595,
+    "recall": 0.834,
+    "f2": 0.839,
+    "roc_auc": 0.9918,
+    "positives": 506,
+    "n": 7144
+   },
+   "shipped": {
+    "precision": 0.7287,
+    "recall": 0.8972,
+    "f2": 0.8576,
+    "roc_auc": 0.9907,
+    "positives": 506,
+    "n": 7144
+   },
+   "persistence": {
+    "precision": 0.8834,
+    "recall": 0.8834,
+    "f2": 0.8834,
+    "roc_auc": 0.9373,
+    "positives": 506,
+    "n": 7144
+   }
+  },
+  "48h": {
+   "chosen_params": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.03,
+    "min_child_weight": 1
+   },
+   "validation_f2": 0.8173,
+   "new": {
+    "precision": 0.792,
+    "recall": 0.8425,
+    "f2": 0.8319,
+    "roc_auc": 0.986,
+    "positives": 565,
+    "n": 7140
+   },
+   "shipped": {
+    "precision": 0.6601,
+    "recall": 0.8938,
+    "f2": 0.8347,
+    "roc_auc": 0.9851,
+    "positives": 565,
+    "n": 7140
+   },
+   "persistence": {
+    "precision": 0.8992,
+    "recall": 0.8053,
+    "f2": 0.8225,
+    "roc_auc": 0.8988,
+    "positives": 565,
+    "n": 7140
+   }
+  },
+  "72h": {
+   "chosen_params": {
+    "n_estimators": 120,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "min_child_weight": 1
+   },
+   "validation_f2": 0.7685,
+   "new": {
+    "precision": 0.7604,
+    "recall": 0.8036,
+    "f2": 0.7945,
+    "roc_auc": 0.9802,
+    "positives": 616,
+    "n": 7136
+   },
+   "shipped": {
+    "precision": 0.6018,
+    "recall": 0.8929,
+    "f2": 0.8141,
+    "roc_auc": 0.9782,
+    "positives": 616,
+    "n": 7136
+   },
+   "persistence": {
+    "precision": 0.9012,
+    "recall": 0.7403,
+    "f2": 0.7677,
+    "roc_auc": 0.8663,
+    "positives": 616,
+    "n": 7136
+   }
+  }
+ },
+ "trained_at": "2026-11-29T18:20:23+00:00"
+}

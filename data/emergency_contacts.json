@@ -1,0 +1,34 @@
+[
+  {
+    "number": "112",
+    "label_en": "All emergencies",
+    "label": {
+      "en": "All emergencies",
+      "hi": "सभी आपात स्थितियाँ"
+    }
+  },
+  {
+    "number": "108",
+    "label_en": "Ambulance",
+    "label": {
+      "en": "Ambulance",
+      "hi": "एम्बुलेंस"
+    }
+  },
+  {
+    "number": "101",
+    "label_en": "Fire",
+    "label": {
+      "en": "Fire",
+      "hi": "अग्निशमन"
+    }
+  },
+  {
+    "number": "1912",
+    "label_en": "Electricity complaints",
+    "label": {
+      "en": "Electricity complaints",
+      "hi": "बिजली शिकायतें"
+    }
+  }
+]
