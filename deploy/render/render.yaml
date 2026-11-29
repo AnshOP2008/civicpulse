@@ -1,0 +1,13 @@
+# Render Blueprint (optional; the same settings can be entered by hand when creating a Web Service).
+# Render reads blueprints from the repository root, so copy this file there or enter the values manually:
+#   Runtime: Docker · Dockerfile path: ./deploy/render/Dockerfile · Docker context: . · Instance: Free
+#   Health check path: /api/v1/health
+services:
+  - type: web
+    name: civicpulse
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true

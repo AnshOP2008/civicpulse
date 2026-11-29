@@ -16,6 +16,7 @@ from .providers import TZ, cached, fetch_json, now_iso
 from .service import aqi_band
 
 AQI_DIR = MODELS_DIR / "aqi"
+TARGET = "CAMS model estimate (not station measurements)"
 MAX_KM = 120
 CITY_COORDS = {
     "hyderabad": (17.385, 78.4867), "warangal": (17.9689, 79.5941), "karimnagar": (18.4386, 79.1288),
@@ -38,9 +39,12 @@ def _load():
             cols = json.loads((AQI_DIR / "features.json").read_text(encoding="utf-8"))
             models = {h: lgb.Booster(model_file=str(AQI_DIR / f"lgbm_{h}h.txt")) for h in F.HORIZONS}
             gru = None
-            if "gru" in meta.get("chosen", {}).values():
-                import numpy as np
+            try:                       # torch is optional (light deployments); LightGBM then answers every horizon
                 import torch
+            except ImportError:
+                torch = None
+            if torch is not None and "gru" in meta.get("chosen", {}).values():
+                import numpy as np
                 import gru as G
                 sc = np.load(AQI_DIR / "gru_scaler.npz", allow_pickle=False)
                 gcols = [str(c) for c in sc["cols"]]
@@ -107,7 +111,8 @@ def forecast(lat: float, lng: float) -> dict:
             out.append({"hours": h, "us_aqi": round(v, 1), "time": (t0 + timedelta(hours=h)).isoformat(), "band": aqi_band(v),
                         "model": kind, "test_mae": round(res["mae"], 1), "persistence_mae": round(pers["mae"], 1)})
         return {"available": True, "model_version": meta["trained_at"], "issued_from": t0.isoformat(), "nearest_city": city,
-                "horizons": out, "retrieved_at": now_iso(), "test_period": meta["split"]["test"].replace(">= ", "from ")}
+                "horizons": out, "retrieved_at": now_iso(), "test_period": meta["split"]["test"].replace(">= ", "from "),
+                "target": meta.get("target", TARGET), "station_check": meta.get("station_check")}
     return cached(("aqi_model", round(lat, 2), round(lng, 2)), 1800, load)
 
 
