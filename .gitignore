@@ -36,6 +36,6 @@ ml/models/routing_ft/model.safetensors
 handoff/
 ml/models/aqi/station/
 # private notes, never published
-DEMO_SCRIPT.md
+DEMO.md
 INTERVIEW.md
 .e2e/

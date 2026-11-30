@@ -85,25 +85,35 @@ function Weather({ s }: { s: ClimateSummary }) {
           <p className="text-muted-foreground text-sm">{t('climate.feels_like', { v: fmtNum(c.feels_like_c, '°') })}</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="@container"><div className="grid grid-cols-2 gap-2 @md:grid-cols-4">
         <Stat label={t('climate.humidity')} value={fmtNum(c.humidity_pct, '%')} />
         <Stat label={t('climate.wind')} value={fmtNum(c.wind_kmh, ' km/h')} />
         <Stat label={t('climate.gusts')} value={fmtNum(c.gust_kmh, ' km/h')} />
         <Stat label={t('climate.rain_now')} value={fmtNum(c.precipitation_mm, ' mm', 1)} />
-      </div>
-      <ol className="grid grid-cols-4 gap-2 sm:grid-cols-7" aria-label={t('climate.week')}>
-        {w.daily.map((d) => (
-          <li key={d.date} className="bg-surface-2 rounded-[var(--radius-lg)] p-2 text-center text-xs">
-            <p className="font-semibold">{fmt.weekday(d.date)}</p>
-            <p className="text-muted-foreground truncate" title={pickRecord(d.weather, i18n.language)}>
-              {pickRecord(d.weather, i18n.language)}
-            </p>
-            <p className="tabular">
-              {fmtNum(d.t_max, '°')} / {fmtNum(d.t_min, '°')}
-            </p>
-            <p className="text-signal tabular">{fmtNum(d.rain_mm, ' mm', 1)}</p>
-          </li>
-        ))}
+      </div></div>
+      <ol className="divide-border divide-y rounded-[var(--radius-lg)] border" aria-label={t('climate.week')}>
+        {w.daily.map((d) => {
+          const label = pickRecord(d.weather, i18n.language);
+          const rain = d.rain_mm ?? 0;
+          return (
+            <li key={d.date} className="grid grid-cols-[minmax(4.5rem,auto)_1fr_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2.5 text-sm">
+              <span className="font-medium whitespace-nowrap">{fmt.weekday(d.date)}</span>
+              <span className="min-w-0">
+                <span className="block truncate" title={label}>{label}</span>
+                {rain >= 0.1 && (
+                  <span className="text-signal tabular inline-flex items-center gap-1 text-xs">
+                    <Droplets className="size-3" aria-hidden />
+                    {fmtNum(d.rain_mm, ' mm', 1)}
+                  </span>
+                )}
+              </span>
+              <span className="tabular text-right whitespace-nowrap">
+                <span className="font-semibold">{fmtNum(d.t_max, '°')}</span>
+                <span className="text-muted-foreground"> / {fmtNum(d.t_min, '°')}</span>
+              </span>
+            </li>
+          );
+        })}
       </ol>
       <p className="text-muted-foreground text-xs">
         {t('climate.updated', { time: fmt.time(w.retrieved_at) })}

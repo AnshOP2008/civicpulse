@@ -44,7 +44,7 @@ export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="bg-surface-2 rounded-[var(--radius-lg)] px-3 py-2">
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="tabular font-semibold">{value}</p>
+      <p className="tabular font-semibold whitespace-nowrap">{value}</p>
     </div>
   );
 }

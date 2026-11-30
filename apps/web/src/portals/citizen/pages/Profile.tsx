@@ -73,7 +73,7 @@ export default function Profile() {
   const { profile, signOut } = useAuth();
   const progress = useQuery({ queryKey: qk.progress, queryFn: ({ signal }) => api.progress(signal) });
   const posts = useQuery({
-    queryKey: qk.feed.list({ filter: 'mine' }),
+    queryKey: qk.feed.mine,
     queryFn: ({ signal }) => api.posts({ filter: 'mine', page_size: 20 }, signal),
   });
   if (!profile) return null;

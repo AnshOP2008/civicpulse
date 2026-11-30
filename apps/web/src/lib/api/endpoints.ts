@@ -391,6 +391,7 @@ export const qk = {
     all: ['jv', 'feed'] as const,
     meta: ['jv', 'feed', 'meta'] as const,
     list: (q: PostsQuery = {}) => ['jv', 'feed', 'list', q] as const,
+    mine: ['jv', 'feed', 'mine-profile'] as const,
     post: (id: string) => ['jv', 'feed', 'post', id] as const,
   },
   deployment: ['jv', 'deployment'] as const,
