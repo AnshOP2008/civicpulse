@@ -19,6 +19,9 @@ _lock = threading.Lock()
 _last_good: dict[str, tuple[float, str, dict]] = {}     # url -> (epoch, iso time, response)
 STALE_MAX_S = 6 * 3600
 RETRY_WAITS = (1.0, 3.0)
+# Open-Meteo serves the same forecast from these hosts with the same query (values checked identical). Free hosting
+# shares one outgoing IP between many apps, so api.open-meteo.com can answer 429 while the others still answer.
+MIRRORS = {"api.open-meteo.com": ("previous-runs-api.open-meteo.com", "historical-forecast-api.open-meteo.com")}
 log = logging.getLogger("app.climate")
 
 SOURCES = {
@@ -50,27 +53,42 @@ def _retryable(e: Exception) -> bool:
 
 
 def fetch_json(url: str, *, timeout: float = 20) -> dict:
-    """GET JSON with brief retries (rate limits, timeouts, 5xx). Falls back to the last real response for the same URL
-    (<= 6 h old) with "_stale_from" set to its original time; raises if there is none."""
+    """GET JSON with brief retries (rate limits, timeouts, 5xx), then the same request on mirror hosts. Falls back to
+    the last real response for the same URL (<= 6 h old) with "_stale_from" set to its original time; raises if there
+    is none."""
+    host = url.split("/")[2]
+    first_error = None
+    mirrors = MIRRORS.get(host, ())
+    for alt in (host, *mirrors):
+        try:   # with a mirror available, a 429 moves on at once instead of waiting
+            data = _fetch_with_retries(url.replace(f"//{host}/", f"//{alt}/", 1), timeout, retry_429=not mirrors)
+        except (httpx.HTTPError, ValueError, OSError) as e:
+            first_error = first_error or e
+            continue
+        with _lock:
+            if len(_last_good) > 256:
+                _last_good.clear()
+            _last_good[url] = (time.time(), now_iso(), data)
+        return data
+    with _lock:
+        hit = _last_good.get(url)
+    if hit and time.time() - hit[0] <= STALE_MAX_S:
+        return {**hit[2], "_stale_from": hit[1]}
+    raise first_error
+
+
+def _fetch_with_retries(url: str, timeout: float, retry_429: bool = True) -> dict:
     host = url.split("/")[2]
     for attempt in range(len(RETRY_WAITS) + 1):
         try:
-            data = _get_once(url, timeout)
-            with _lock:
-                if len(_last_good) > 256:
-                    _last_good.clear()
-                _last_good[url] = (time.time(), now_iso(), data)
-            return data
+            return _get_once(url, timeout)
         except (httpx.HTTPError, ValueError, OSError) as e:
             code = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else type(e).__name__
             log.warning("provider %s failed (%s), attempt %d", host, code, attempt + 1)
-            if attempt < len(RETRY_WAITS) and _retryable(e):
+            limited = isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 429
+            if attempt < len(RETRY_WAITS) and _retryable(e) and (retry_429 or not limited):
                 time.sleep(RETRY_WAITS[attempt])
                 continue
-            with _lock:
-                hit = _last_good.get(url)
-            if hit and time.time() - hit[0] <= STALE_MAX_S:
-                return {**hit[2], "_stale_from": hit[1]}
             raise
 
 

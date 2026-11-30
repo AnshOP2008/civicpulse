@@ -60,3 +60,17 @@ def test_client_errors_are_not_retried(prov, monkeypatch):
     with pytest.raises(httpx.HTTPStatusError):
         prov.fetch_json("https://api.example.test/d")
     assert n["c"] == 1
+
+
+def test_mirror_host_used_when_primary_rate_limited(prov, monkeypatch):
+    seen = []
+
+    def fake(url, timeout):
+        seen.append(url.split("/")[2])
+        if url.startswith("https://api.open-meteo.com/"):
+            raise _status(429)
+        return {"current": {"temperature_2m": 25.3}}
+    monkeypatch.setattr(prov, "_get_once", fake)
+    got = prov.fetch_json("https://api.open-meteo.com/v1/forecast?latitude=1&longitude=2")
+    assert got["current"]["temperature_2m"] == 25.3 and "_stale_from" not in got
+    assert seen[-1] == "previous-runs-api.open-meteo.com" and seen.count("api.open-meteo.com") == 1
