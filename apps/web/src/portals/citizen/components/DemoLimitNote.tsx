@@ -19,7 +19,9 @@ export function DemoLimitNote({ features, className }: { features: Limit[]; clas
       className={cn('border-border bg-surface-2 text-muted-foreground flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs', className)}
       data-testid="demo-limit-note"
     >
-      <span className="min-w-0 flex-1">{hit.map((f) => t(`demo_limit.short_${f}`)).join(' · ')}</span>
+      <span className="min-w-0 flex-1">
+        <span className="text-foreground font-medium">{t('demo_limit.prefix')}:</span> {hit.map((f) => t(`demo_limit.short_${f}`)).join(' · ')}
+      </span>
       <Popover>
         <PopoverTrigger asChild>
           <button

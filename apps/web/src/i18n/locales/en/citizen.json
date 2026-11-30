@@ -962,13 +962,14 @@
     "complaints_other": "({{count}} complaints nearby)"
   },
   "demo_limit": {
-    "short_routing": "Demo server: simpler department-matching model",
-    "short_speech": "Demo server: voice works in Chrome/Edge only",
+    "short_routing": "simpler department-matching model",
+    "short_speech": "voice works in Chrome/Edge only",
     "why": "Why is this limited?",
     "title": "Limited on this free demo server",
     "long_routing": "The free hosting has only 512 MB of memory, so it runs a smaller model to choose the department. It is right about 3 times in 4. The full model (about 94% correct) needs more memory.",
     "long_speech": "Voice input uses your browser's own speech recognition (Chrome or Edge). The backup speech model that works in every browser is too large for the free server.",
     "run_local": "To try every feature at full strength, run the app on your own computer — the steps are in the project's README.",
-    "readme": "Open the README on GitHub"
+    "readme": "Open the README on GitHub",
+    "prefix": "Demo server"
   }
 }
