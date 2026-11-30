@@ -1,0 +1,151 @@
+# CivicPulse
+
+**One app for a city's everyday problems and its climate risks — for Hyderabad, in English and Hindi.**
+
+Citizens report problems by voice or text in English, Hindi or Hinglish. A trained model sends each complaint to the
+right department, officers resolve it with photo proof, and the citizen confirms the fix. Around that sits a
+neighbourhood feed and a climate section with live weather, air quality, flood, drought, waterlogging and heatwave
+risk — and alerts that reach people where they live.
+
+**Live demo:** https://civicpulse-yl99.onrender.com
+(free hosting: the first visit after 15 idle minutes takes about a minute to wake up; demo data resets on restart)
+
+| Demo account | Password | Role |
+|---|---|---|
+| `lakshmi` | `Demo@2026` | Citizen |
+| `sunitha.lights` | `Demo@2026` | Streetlights officer |
+| `supervisor` | `Demo@2026` | Supervisor (review queue, escalations) |
+| `admin` | `Demo@2026` | Administrator (dashboards, audit, routing model) |
+
+Anyone can also create their own account (no email or phone needed).
+
+---
+
+## The problem
+
+- Complaints get lost because citizens don't know which department handles what, and many are more comfortable in
+  Hindi or Hinglish than in formal English.
+- Nobody can see whether the same problem was already reported, or how long a ward's complaints take to fix.
+- Climate risks (heavy rain and waterlogging, heatwaves, bad air, river floods) arrive as scattered warnings that
+  are not connected to the civic problems they cause — like blocked drains before a storm.
+
+## What it does
+
+**Citizens**
+- **Report a problem** by speaking or typing in English, Hindi or Hinglish. A short chat asks only for missing details
+  (at most four questions; say "that's all" / "बस" to stop). Emergencies (live wire, open manhole, gas leak…) are
+  flagged instantly with emergency numbers.
+- **Automatic routing** to one of 11 departments by a fine-tuned multilingual model; uncertain cases go to a human.
+- **Duplicates:** if neighbours already reported the same thing nearby, add a "+1 / Me too" instead of a duplicate.
+  Complaints show "N people reported this", and fixing one notifies everyone in the group.
+- **Track** every complaint: status, deadline, officer updates, and confirm (or reject) the fix.
+- **Community feed:** post problems you flagged or solved, with photos; like and comment.
+- **Map** of complaints and posts with ward shading, and a **ward scorecard** (open/resolved, median time to fix,
+  % within deadline) computed from the app's own data.
+- **Climate page:** live weather, air quality (with our own 24/48/72 h forecast), river-flood risk, drought index,
+  Hyderabad waterlogging hotspots, heatwave check (IMD criteria), official NDMA alerts, and "complaints since the rain".
+- **Inbox** for likes and comments, complaint updates and climate alerts — targeted by each user's home area.
+- **Points and badges** for participation (capped per day).
+
+**Officers, supervisors, administrators**
+- Department inbox with priority, deadline (SLA) and delay risk; clusters of duplicate complaints.
+- Proof-of-fix photos are required; rule-based checks (location within 500 m, re-used photos).
+- Automatic escalation when deadlines pass; human review queue for low-confidence routing.
+- Dashboards, analytics, and a tamper-evident (hash-chained) audit log anyone with access can verify.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Web["Web app (React, EN/HI, works on phones)"]
+    F[Feed] --- R[Report: voice/text chat] --- C[Climate] --- I[Inbox] --- M[Map & scorecard]
+  end
+  Web -- "REST /api/v1 (cookie session)" --> API[FastAPI server]
+  API --> DB[(SQLite)]
+  API --> P["Complaint pipeline:\nlanguage · PII masking · emergency rules\n→ routing model → priority & SLA\n→ duplicates → officer assignment"]
+  API --> CL["Climate engine:\nweather · air · river · official alerts\nflood / AQI / drought / waterlogging / heat"]
+  CL --> EXT["Open-Meteo · CAMS · GloFAS · NDMA Sachet\n(keyless public data)"]
+  S["Scheduler: escalations (2 min),\nspike detection (10 min), climate alerts (30 min)"] --> API
+  API --> N[Notifications → Inbox]
+```
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, react-i18next (English/Hindi), Leaflet maps, Recharts |
+| Backend | Python, FastAPI, SQLAlchemy, SQLite (WAL mode), APScheduler, slowapi rate limits |
+| Accounts | Username + password (scrypt hashing), signed session token in an httpOnly cookie, role-based access |
+| Machine learning | PyTorch / Hugging Face Transformers (routing), XGBoost (floods), LightGBM + a GRU (air quality), faster-whisper (speech), scikit-learn |
+| Speech | Browser speech recognition first; local Whisper (`large-v3-turbo`) as the fallback |
+| Testing | pytest (188 backend tests), Playwright end-to-end tests (desktop + phone), a load-test script |
+| Hosting | Docker on Render (free plan) |
+
+No paid or keyed APIs are used anywhere.
+
+## The models — and how well they do
+
+Every number below comes from a held-out test set that was never used for training or model selection.
+Details and the full comparison tables are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+| Model | What it does | Result |
+|---|---|---|
+| Complaint router (fine-tuned multilingual-e5-large) | Sends a complaint to one of 11 departments | **93.9%** accuracy on 131 held-out English/Hindi/Hinglish complaints (English 91.5%, Hindi 100%, Hinglish 90.7%); previous model 88.6%, original 80.9%. 128 of 131 reach high confidence, 96% of those correct. |
+| Flood forecaster (XGBoost + persistence stack) | Probability of abnormally high river flow in 24/48/72 h, four Godavari-basin districts | F2 score 0.919 / 0.895 / 0.866 on 2022–2026 — beats both the previous model and the "flooding today ⇒ flooding tomorrow" baseline at every horizon. Each forecast lists its top reasons. |
+| Air-quality forecaster (LightGBM / GRU) | US AQI 24/48/72 h ahead for ten Telangana cities | Mean error 10.4 / 16.8 / 17.9 AQI points (baseline 12.6 / 18.1 / 21.1). Checked against the Hyderabad US-consulate ground monitor; a seasonal correction cuts the 24 h error vs that monitor from 29 to 17 points. |
+| Speech (Whisper large-v3-turbo) | Voice → text | Word error rate 28.6% Hindi, 4.7% English on Google FLEURS test clips (the older `small` model: 53.7% / 6.2%). |
+| Drought index | SPI-1/SPI-3 + soil-moisture anomaly | Standard method; indicative, not an official declaration. |
+| Waterlogging risk index | Ranks 30 Hyderabad localities | Built from terrain, past heavy rain, the GHMC list of waterlogging areas and local drainage complaints. The terrain part alone did **not** pass its check against the GHMC list, so this is a ranking, not a prediction. |
+
+## Run it locally
+
+Windows, PowerShell, from the repository root. Needs Python 3.12 and Node.js 20+.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup.ps1   # first time: installs everything, seeds demo data
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1     # every time: starts the API and the web app
+```
+
+Open http://127.0.0.1:5173. More detail (demo accounts, resetting data, model weights) is in [`RUNNING.md`](RUNNING.md).
+
+**Checks**
+
+```powershell
+.venv\Scripts\python -m pytest services/api/tests -q      # backend tests
+npm run typecheck; npm run test:i18n; npm run build        # frontend checks
+npm run e2e                                                 # end-to-end browser tests
+.venv\Scripts\python scripts/loadtest.py                    # load test (against a server started with RATE_LIMITS=false)
+```
+
+The best routing model's weights (2.2 GB) are not in git; without them the app automatically uses a smaller router.
+
+## Repository layout
+
+```
+apps/web/            React web app (citizen, officer and admin screens)
+services/api/        FastAPI server: routers, complaint pipeline, climate engine, tests
+ml/                  Training and evaluation code: routing, flood, air quality, waterlogging, speech, seed data
+ml/models/           Trained model files and their metrics
+data/                Departments, SLAs, emergency keywords, evaluation sets, climate reference data
+deploy/              Docker files for hosting
+docs/DECISIONS.md    Every design choice and every measured result, with the reasoning
+```
+
+## Honest limitations
+
+- The live demo runs a **light build** to fit the free plan's 512 MB of memory: a simpler router (about 73–77% on the
+  same test set instead of 93.9%) and no server-side speech fallback (browser speech still works).
+- Hindi speech recognition is still error-prone (about one word in four), so every complaint is shown to the citizen
+  for confirmation before it is filed.
+- The routing test set is small (131 complaints) and part of the training and test text was written for this project,
+  so real-world accuracy may be lower.
+- Flood forecasts cover four river districts, not urban flooding inside Hyderabad; the waterlogging index is a ranking.
+- The air-quality model forecasts the CAMS model estimate; only one keyless ground monitor was available to check it.
+- Ward boundaries on the map are approximate, and the scorecard reflects only complaints filed in this app.
+
+## Data sources
+
+Weather, air quality (CAMS), river discharge (GloFAS) and historical reanalysis (ERA5) via
+[Open-Meteo](https://open-meteo.com) (CC BY 4.0) · official alerts from the NDMA Sachet CAP feed · map tiles ©
+OpenStreetMap contributors · ground PM2.5 from the OpenAQ public archive · speech evaluation clips from Google FLEURS
+(CC BY 4.0) · waterlogging areas from a 2019 public GHMC list (source link kept in `data/climate/`).

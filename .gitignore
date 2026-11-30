@@ -35,3 +35,6 @@ data/raw/
 ml/models/routing_ft/model.safetensors
 handoff/
 ml/models/aqi/station/
+# private notes, never published
+DEMO_SCRIPT.md
+INTERVIEW.md
