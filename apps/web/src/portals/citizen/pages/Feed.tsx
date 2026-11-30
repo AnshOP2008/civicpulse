@@ -2,9 +2,10 @@
 // category or distance. A compact climate strip on top links to the full Climate page.
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { RainBanner } from '../climate/RainBanner';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { CloudSun, Loader2, Mic, Newspaper, Wind } from 'lucide-react';
+import { CloudSun, Loader2, Map as MapIcon, Mic, Newspaper, Wind } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/design/ui/button';
 import { EmptyState, ErrorState, ListSkeleton, PageTransition } from '@/design/components';
@@ -98,17 +99,26 @@ export default function Feed() {
 
   return (
     <PageTransition className="mx-auto max-w-2xl space-y-4">
+      <RainBanner />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-semibold">{t('feed.title')}</h1>
           <p className="text-muted-foreground text-sm">{t('feed.subtitle')}</p>
         </div>
-        <Button asChild variant="outline" className="rounded-full">
-          <Link to="/app/report">
-            <Mic className="size-4" aria-hidden />
-            {t('feed.report_cta')}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="rounded-full">
+            <Link to="/app/map" data-testid="feed-map-link">
+              <MapIcon className="size-4" aria-hidden />
+              {t('civicmap.feed_link')}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="rounded-full">
+            <Link to="/app/report">
+              <Mic className="size-4" aria-hidden />
+              {t('feed.report_cta')}
+            </Link>
+          </Button>
+        </div>
       </div>
       <ClimateStrip />
       <PostComposer />

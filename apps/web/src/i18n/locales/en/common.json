@@ -23,7 +23,9 @@
     "feed": "Feed",
     "climate": "Climate",
     "inbox": "Inbox",
-    "profile": "Profile"
+    "profile": "Profile",
+    "map": "Map",
+    "scorecard": "Scorecard"
   },
   "actions": {
     "retry": "Try again",

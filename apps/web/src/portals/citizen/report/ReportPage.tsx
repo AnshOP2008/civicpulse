@@ -24,6 +24,7 @@ import {
   type QuickReply,
 } from './ChatChrome';
 import { MessageList } from './MessageList';
+import { RainBanner } from '../climate/RainBanner';
 import { LocationButton, LocationSheet, locationLabel } from './LocationSheet';
 import { PhotoButton, PhotoTray, usePhotoUpload } from './PhotoAttach';
 import { isActionValue, useChatSession } from './useChatSession';
@@ -260,6 +261,7 @@ export default function ReportPage() {
           {res && <LanguageChip lang={lang} mixed={res.is_code_mixed} />}
         </div>
       </header>
+      <RainBanner showCta={false} className="mb-3" />
 
       {asset.data && (
         <p className="bg-surface-2 mb-3 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-sm">

@@ -61,5 +61,6 @@ browser's speech input; a local Whisper model (`WHISPER_MODEL`, default `small`)
 on its first use.
 
 ## Routing model weights
-The fine-tuned routing model (`ml/models/routing_ft/model.safetensors`, 913 MB) is not in git. Without it the app
-uses the e5 router automatically. To use it, copy the file into `ml/models/routing_ft/`.
+The fine-tuned routers are too large for git: `ml/models/routing_ft_e5l/model.safetensors` (multilingual-e5-large,
+2.2 GB, the best one) and `ml/models/routing_ft/model.safetensors` (MuRIL, 913 MB). The app uses the first one it
+finds in that order, then falls back to the e5-small router automatically. To use one, copy the file into its folder.

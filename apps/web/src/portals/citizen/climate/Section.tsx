@@ -1,0 +1,46 @@
+// Shared building blocks of the Climate page.
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ExternalLink, type Info } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export function Section({ id, title, icon: Icon, source, children, className }: {
+  id?: string; title: string; icon: typeof Info; source?: string; children: ReactNode; className?: string;
+}) {
+  const { t } = useTranslation('citizen');
+  return (
+    <section id={id} className={cn('bg-surface min-w-0 space-y-3 rounded-[var(--radius-xl)] border p-4 md:p-5', className)}>
+      <header className="flex items-center justify-between gap-2">
+        <h2 className="font-display inline-flex items-center gap-2 text-lg font-semibold">
+          <Icon className="text-primary size-5" aria-hidden />
+          {title}
+        </h2>
+        {source && (
+          <a href={source} target="_blank" rel="noreferrer" className="text-muted-foreground inline-flex items-center gap-1 text-xs hover:underline">
+            {t('climate.source')}
+            <ExternalLink className="size-3" aria-hidden />
+          </a>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+export function Unavailable({ text }: { text?: string }) {
+  const { t } = useTranslation('citizen');
+  return (
+    <p className="text-muted-foreground bg-surface-2 rounded-[var(--radius-lg)] p-3 text-sm" role="status">
+      {text || t('climate.unavailable')}
+    </p>
+  );
+}
+
+export function Stat({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="bg-surface-2 rounded-[var(--radius-lg)] px-3 py-2">
+      <p className="text-muted-foreground text-xs">{label}</p>
+      <p className="tabular font-semibold">{value}</p>
+    </div>
+  );
+}

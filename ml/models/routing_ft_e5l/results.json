@@ -1,0 +1,149 @@
+{
+ "trained_at": "2026-11-29T20:13:24+00:00",
+ "chosen": "ft:intfloat/multilingual-e5-large",
+ "best_single": "ft:intfloat/multilingual-e5-large",
+ "selection": "highest validation macro-F1 (template + real held-out groups); an ensemble needs +0.01 over the best single model; final test never used for selection",
+ "labels": [
+  "roads",
+  "sanitation",
+  "water",
+  "streetlights",
+  "power",
+  "drainage",
+  "traffic",
+  "health",
+  "education",
+  "town_planning",
+  "other"
+ ],
+ "n_train": 1729,
+ "n_val": 416,
+ "n_val_template": 225,
+ "n_val_real": 191,
+ "n_test": 131,
+ "paraphrases_used": true,
+ "script": "ml/routing/train_routing_v2.py (full candidate table: ml/routing/results_round3.json)",
+ "results": {
+  "ft:intfloat/multilingual-e5-large": {
+   "val": {
+    "accuracy": 0.9688,
+    "macro_f1": 0.9666,
+    "n": 416,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.952,
+      "n": 125
+     },
+     "en": {
+      "accuracy": 0.9755,
+      "n": 163
+     },
+     "hi": {
+      "accuracy": 0.9766,
+      "n": 128
+     }
+    },
+    "confidence": {
+     "high>=0.75": {
+      "n": 404,
+      "accuracy": 0.9728
+     },
+     "mid0.5-0.75": {
+      "n": 8,
+      "accuracy": 0.875
+     },
+     "low<0.5": {
+      "n": 4,
+      "accuracy": 0.75
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.9466,
+    "macro_f1": 0.9468,
+    "n": 131,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.9302,
+      "n": 43
+     },
+     "en": {
+      "accuracy": 0.9149,
+      "n": 47
+     },
+     "hi": {
+      "accuracy": 1.0,
+      "n": 41
+     }
+    },
+    "confidence": {
+     "high>=0.75": {
+      "n": 128,
+      "accuracy": 0.9609
+     },
+     "mid0.5-0.75": {
+      "n": 2,
+      "accuracy": 0.0
+     },
+     "low<0.5": {
+      "n": 1,
+      "accuracy": 1.0
+     }
+    }
+   },
+   "val_template": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "n": 225,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 1.0,
+      "n": 60
+     },
+     "en": {
+      "accuracy": 1.0,
+      "n": 101
+     },
+     "hi": {
+      "accuracy": 1.0,
+      "n": 64
+     }
+    }
+   },
+   "val_real": {
+    "accuracy": 0.9319,
+    "macro_f1": 0.9313,
+    "n": 191,
+    "per_language": {
+     "code_mixed": {
+      "accuracy": 0.9077,
+      "n": 65
+     },
+     "en": {
+      "accuracy": 0.9355,
+      "n": 62
+     },
+     "hi": {
+      "accuracy": 0.9531,
+      "n": 64
+     }
+    }
+   },
+   "temperature": 0.94509,
+   "seconds": 82.6,
+   "best_epoch": 7,
+   "val_curve": [
+    0.786,
+    0.9443,
+    0.9357,
+    0.9556,
+    0.9466,
+    0.9623,
+    0.9644,
+    0.9666
+   ],
+   "lr": 1.5e-05,
+   "batch": "16x2 accum, bf16"
+  }
+ }
+}

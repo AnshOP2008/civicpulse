@@ -1,9 +1,10 @@
-"""Climate endpoints: local conditions, flood model, drought monitor, official alerts and model metrics."""
+"""Climate endpoints: local conditions, flood model, drought monitor, official alerts, model metrics, waterlogging
+risk index, rain outlook (for the report/feed banner), complaints since the rain, and the heatwave check."""
 from fastapi import APIRouter, Depends
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from ..climate import aqi_model, drought, flood, service
+from ..climate import aqi_model, drought, flood, rain_impact, service, waterlogging
 from ..climate.official import official_for
 from ..core.db import get_db
 from ..core.errors import err
@@ -55,5 +56,38 @@ async def climate_alerts(lat: float | None = None, lng: float | None = None, db:
 @router.get("/climate/models")
 def climate_models():
     """Held-out test metrics of the climate models, as recorded at training time (never recomputed here)."""
-    return {"flood": {"metrics": flood.metrics(), "test_period": "2022–2025", "train_period": "2015–2021"},
+    return {"flood": {"metrics": flood.metrics(), "test_period": "2022-01-01 to 2026-11-22", "train_period": "2015–2021"},
             "aqi": aqi_model.info()}
+
+
+@router.get("/climate/waterlogging")
+def climate_waterlogging(db: Session = Depends(get_db)):
+    """Hyderabad locality waterlogging risk index (heuristic, see method/validation in the response)."""
+    return waterlogging.hotspots(db)
+
+
+@router.get("/climate/rain-outlook")
+async def climate_rain_outlook(lat: float | None = None, lng: float | None = None, db: Session = Depends(get_db),
+                               user: User = Depends(current_user)):
+    """Is heavy rain expected in the next 48 hours at this point (default: the user's home)?"""
+    la, ln, label = _point(lat, lng, user, db)
+    s = await run_in_threadpool(service.summarize, la, ln, label)
+    return {**(s.get("rain_outlook") or {"available": False, "heavy_rain_expected": False}),
+            "location": s["location"]}
+
+
+@router.get("/climate/rain-impact")
+async def climate_rain_impact(lat: float | None = None, lng: float | None = None, db: Session = Depends(get_db),
+                              user: User = Depends(current_user)):
+    """Rain in the last 48 h and, when it passed the threshold, complaints filed since it started."""
+    la, ln, label = _point(lat, lng, user, db)
+    out = await run_in_threadpool(rain_impact.impact, db, la, ln)
+    return {**out, "location": {"lat": la, "lng": ln, "label": label}}
+
+
+@router.get("/climate/heat")
+async def climate_heat(lat: float | None = None, lng: float | None = None, db: Session = Depends(get_db),
+                       user: User = Depends(current_user)):
+    la, ln, label = _point(lat, lng, user, db)
+    s = await run_in_threadpool(service.summarize, la, ln, label)
+    return s.get("heat") or {"available": False}

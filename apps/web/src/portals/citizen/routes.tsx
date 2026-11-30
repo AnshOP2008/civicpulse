@@ -18,6 +18,8 @@ const Track = lazy(() => import('./pages/Track'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Nearby = lazy(() => import('./pages/Nearby'));
+const CivicMap = lazy(() => import('./pages/CivicMap'));
+const Scorecard = lazy(() => import('./pages/Scorecard'));
 const AssetEntry = lazy(() => import('./pages/AssetEntry'));
 const Report = lazy(() => import('./report/ReportPage'));
 const QuickReport = lazy(() => import('./report/QuickReport'));
@@ -50,6 +52,8 @@ export default function CitizenRoutes() {
           <Route path="complaints/:id" element={<ComplaintDetail />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="nearby" element={<Nearby />} />
+          <Route path="map" element={<CivicMap />} />
+          <Route path="scorecard" element={<Scorecard />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>

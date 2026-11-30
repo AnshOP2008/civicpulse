@@ -31,6 +31,7 @@ import { useLangFormat } from '@/lib/i18n/useLangFormat';
 import { GovEmpty } from '@/portals/gov-shared/components/GovEmpty';
 import { GovStatusChip } from '@/portals/gov-shared/components/GovStatusChip';
 import { canResolve } from '@/portals/gov-shared/lib/inbox';
+import { ClustersPanel } from '../components/ClustersPanel';
 import { InboxTabs } from '../components/InboxTabs';
 
 function ResolveAllDialog({ incident, onClose }: { incident: Incident; onClose: () => void }) {
@@ -180,6 +181,7 @@ export default function Incidents() {
     <PageTransition className="space-y-3">
       <h1 className="font-display text-xl font-semibold tracking-tight md:text-2xl">{t('nav.incidents')}</h1>
       <InboxTabs />
+      <ClustersPanel />
       {q.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (

@@ -18,6 +18,29 @@ from .service import aqi_band
 AQI_DIR = MODELS_DIR / "aqi"
 TARGET = "CAMS model estimate (not station measurements)"
 MAX_KM = 120
+STATION_KM = 30          # the station correction was fitted and tested at one Hyderabad monitor only
+
+
+def _station_correction(h: int, kind: str, v: float, target, lat: float, lng: float):
+    """Bias-corrected AQI for the Hyderabad area (ml/aqi/station_eval.py; chosen on validation, scored on later data)."""
+    try:
+        ev = json.loads((AQI_DIR / "station_eval.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    st, hz = ev["station"], ev["horizons"].get(f"{h}h")
+    if not hz or hz.get("forecaster_model") != kind or _km((lat, lng), (st["lat"], st["lng"])) > STATION_KM:
+        return None
+    prm, k = hz["correction_params"], hz["chosen_correction"]
+    if k == "linear":
+        a, b = prm["all"]
+    elif k == "seasonal_linear":
+        a, b = prm["monsoon" if target.month in (6, 7, 8, 9) else "rest"]
+    else:
+        return None
+    c = min(500.0, max(0.0, a + b * v))
+    t = hz["test"]["forecaster_plus_bias_vs_station"]
+    return {"us_aqi": round(c, 1), "band": aqi_band(c), "test_mae_vs_station": round(t["mae"], 1),
+            "uncorrected_test_mae_vs_station": round(hz["test"]["forecaster_vs_station"]["mae"], 1), "test_period": ev["split"]["test"]}
 CITY_COORDS = {
     "hyderabad": (17.385, 78.4867), "warangal": (17.9689, 79.5941), "karimnagar": (18.4386, 79.1288),
     "nizamabad": (18.6725, 78.0941), "khammam": (17.2473, 80.1514), "mahbubnagar": (16.7488, 78.0035),
@@ -108,8 +131,10 @@ def forecast(lat: float, lng: float) -> dict:
                 kind, v = "lightgbm", float(m.predict(x)[0])
             res = meta["results"][kind]["test"][f"{h}h"]
             pers = meta["results"]["baselines"]["persistence"]["test"][f"{h}h"]
-            out.append({"hours": h, "us_aqi": round(v, 1), "time": (t0 + timedelta(hours=h)).isoformat(), "band": aqi_band(v),
-                        "model": kind, "test_mae": round(res["mae"], 1), "persistence_mae": round(pers["mae"], 1)})
+            tt = t0 + timedelta(hours=h)
+            out.append({"hours": h, "us_aqi": round(v, 1), "time": tt.isoformat(), "band": aqi_band(v),
+                        "model": kind, "test_mae": round(res["mae"], 1), "persistence_mae": round(pers["mae"], 1),
+                        "station_corrected": _station_correction(h, kind, v, tt, lat, lng)})
         return {"available": True, "model_version": meta["trained_at"], "issued_from": t0.isoformat(), "nearest_city": city,
                 "horizons": out, "retrieved_at": now_iso(), "test_period": meta["split"]["test"].replace(">= ", "from "),
                 "target": meta.get("target", TARGET), "station_check": meta.get("station_check")}

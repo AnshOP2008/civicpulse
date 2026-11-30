@@ -2,7 +2,7 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
-import { BadgeCheck, Clock3, Download, FileText, History, MapPin, Users } from 'lucide-react';
+import { BadgeCheck, Clock3, Download, FileText, History, MapPin } from 'lucide-react';
 import type { GrievanceDetail, Lang } from '@contracts/types';
 import { Button } from '@/design/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/design/ui/popover';
@@ -22,6 +22,7 @@ import { EvidencePanel, MessagesThread, OfficeCard, Panel, SlaPanel } from './Pa
 import { completedSteps, StepProgress, STEP_KEYS } from './StepProgress';
 import { ActionsPanel } from './Actions';
 import { ShareWhatsApp } from '../components/ShareWhatsApp';
+import { ClusterReports } from '../components/ClusterReports';
 
 function ClosureLabel({ g }: { g: GrievanceDetail }) {
   const { t } = useTranslation('citizen');
@@ -150,15 +151,7 @@ export function Tracker({ g, pin, isOwner }: { g: GrievanceDetail; pin?: string;
             <p className="leading-relaxed break-words" lang={desc.lang} dir={desc.dir}>
               {desc.text}
             </p>
-            {g.support_count > 0 && (
-              <p
-                className="text-muted-foreground inline-flex items-center gap-1.5 text-sm"
-                data-testid="affected-count"
-              >
-                <Users className="size-4" aria-hidden />
-                {t('tracker.affected', { count: g.support_count + 1 })}
-              </p>
-            )}
+            <ClusterReports id={g.id} />
           </motion.section>
           <motion.div variants={fadeUp}>
             <EvidencePanel g={g} />

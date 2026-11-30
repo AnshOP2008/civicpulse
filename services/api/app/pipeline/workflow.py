@@ -2,6 +2,7 @@
 import hashlib
 import io
 import secrets
+import threading
 from datetime import timedelta
 
 from sqlalchemy import func, select
@@ -77,11 +78,19 @@ def in_scope(user, g: Grievance) -> bool:
 
 
 # ---------- ids, assignment ----------
+_ID_LOCK = threading.Lock()
+_ID_LAST: dict[str, int] = {}     # prefix -> last number handed out by this process (covers not-yet-committed rows)
+
+
 def next_id(db: Session) -> str:
+    """Two simultaneous submissions used to read the same max id and collide (found by scripts/loadtest.py).
+    The counter is per process, which matches how the app runs (one worker)."""
     year = clock.now().year
     prefix = f"GRV-{year}-"
-    last = db.execute(select(Grievance.id).where(Grievance.id.like(prefix + "%")).order_by(Grievance.id.desc()).limit(1)).scalar()
-    n = int(last.rsplit("-", 1)[1]) + 1 if last else 1
+    with _ID_LOCK:
+        last = db.execute(select(Grievance.id).where(Grievance.id.like(prefix + "%")).order_by(Grievance.id.desc()).limit(1)).scalar()
+        n = max(int(last.rsplit("-", 1)[1]) if last else 0, _ID_LAST.get(prefix, 0)) + 1
+        _ID_LAST[prefix] = n
     return f"{prefix}{n:06d}"
 
 
@@ -335,6 +344,8 @@ def resolve(db: Session, g: Grievance, actor, media_ids: list[str], note: str, l
                          f"{g.id}: {(v['reasons_en'] or ['the AI check flagged the proof photo'])[0]}", "alert")
     live(db, f"dept:{g.category}", "grievance_updated", g.id)
     sync_incident(db, g.incident_id)
+    from .clusters import notify_resolved     # cluster fan-out: other reporters and "+1 / me too" supporters
+    notify_resolved(db, g)
     return v
 
 

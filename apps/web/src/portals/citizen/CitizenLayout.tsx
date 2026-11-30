@@ -6,11 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  BarChart3,
   Bell,
   BookOpen,
   CloudSun,
   FileText,
   LogOut,
+  Map as MapIcon,
   MapPinned,
   Mic,
   Newspaper,
@@ -47,6 +49,8 @@ const NAV = [
 const MORE = [
   { to: '/app/complaints', key: 'complaints', icon: FileText },
   { to: '/app/nearby', key: 'nearby', icon: MapPinned },
+  { to: '/app/map', key: 'map', icon: MapIcon },
+  { to: '/app/scorecard', key: 'scorecard', icon: BarChart3 },
   { to: '/track', key: 'track', icon: Search },
   { to: '/guide', key: 'guide', icon: BookOpen },
   { to: '/app/settings', key: 'settings', icon: Settings },

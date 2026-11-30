@@ -1,0 +1,76 @@
+{
+ "routing_ft_e5l (CPU fp32, as served)": {
+  "accuracy": 0.9389,
+  "macro_f1": 0.9387,
+  "n": 131,
+  "per_language": {
+   "code_mixed": {
+    "accuracy": 0.907,
+    "n": 43
+   },
+   "en": {
+    "accuracy": 0.9149,
+    "n": 47
+   },
+   "hi": {
+    "accuracy": 1.0,
+    "n": 41
+   }
+  },
+  "confidence": {
+   "high>=0.75": {
+    "n": 128,
+    "accuracy": 0.9609
+   },
+   "mid0.5-0.75": {
+    "n": 2,
+    "accuracy": 0.0
+   },
+   "low<0.5": {
+    "n": 1,
+    "accuracy": 0.0
+   }
+  },
+  "live_miss_example": {
+   "pred": "drainage",
+   "confidence": 0.982
+  }
+ },
+ "routing_ft (CPU fp32, as served)": {
+  "accuracy": 0.8855,
+  "macro_f1": 0.885,
+  "n": 131,
+  "per_language": {
+   "code_mixed": {
+    "accuracy": 0.8605,
+    "n": 43
+   },
+   "en": {
+    "accuracy": 0.8511,
+    "n": 47
+   },
+   "hi": {
+    "accuracy": 0.9512,
+    "n": 41
+   }
+  },
+  "confidence": {
+   "high>=0.75": {
+    "n": 107,
+    "accuracy": 0.9626
+   },
+   "mid0.5-0.75": {
+    "n": 22,
+    "accuracy": 0.5455
+   },
+   "low<0.5": {
+    "n": 2,
+    "accuracy": 0.5
+   }
+  },
+  "live_miss_example": {
+   "pred": "water",
+   "confidence": 0.518
+  }
+ }
+}

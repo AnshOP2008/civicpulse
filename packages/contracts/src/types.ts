@@ -137,6 +137,8 @@ export interface GrievanceDraft {
 export interface DuplicateMatch {
   grievance_id?: string; incident_id?: string; title: Localized; similarity: number;
   distance_m: number; support_count: number; status: Status; created_at: ISODate; language: Lang;
+  /** People in the match's location/time cluster ("N people reported this"); additive. */
+  people?: number;
 }
 export interface EmergencyInfo { matched_terms: string[]; contacts: EmergencyContact[]; message: Localized }
 export interface ChatTurnRequest {
@@ -258,7 +260,7 @@ export interface Progress {
 export type Bilingual = Record<DeepLang, string>;
 export interface AqiBand { key: string; label: Bilingual; advice: Bilingual }
 export interface ClimateWarning {
-  kind: 'storm' | 'heavy_rain' | 'wind' | 'heat' | 'air'; severity: 'medium' | 'high';
+  kind: 'storm' | 'heavy_rain' | 'wind' | 'heat' | 'heatwave' | 'air'; severity: 'medium' | 'high';
   title: Bilingual; detail: Bilingual; date?: string; from?: string; value?: number; basis: string;
 }
 export interface Unavailable { available: false; error?: string; reason?: string; source?: string }
@@ -289,12 +291,54 @@ export interface AqiModelForecast {
   available: boolean; reason?: string; model_version?: string; issued_from?: string; nearest_city?: string;
   test_period?: string;
   horizons?: { hours: number; us_aqi: number; time: string; band: AqiBand | null; model: 'lightgbm' | 'gru';
-               test_mae: number; persistence_mae: number }[];
+               test_mae: number; persistence_mae: number;
+               station_corrected?: { us_aqi: number; band: AqiBand | null; test_mae_vs_station: number; uncorrected_test_mae_vs_station: number; test_period: string } | null }[];
 }
 export interface ClimateSummary {
   location: { lat: number; lng: number; label: string | null }; generated_at: string;
   weather: ClimateWeather | Unavailable; air: ClimateAir | Unavailable; river: ClimateRiver | Unavailable;
   warnings: ClimateWarning[]; aqi_model: AqiModelForecast;
+  heat?: HeatOutlook | Unavailable; rain_outlook?: RainOutlook;
+}
+export type HeatLevel = 'heatwave' | 'severe';
+export interface HeatOutlook {
+  available: true; level: HeatLevel | null; level_label: Bilingual | null; normals_apply: boolean;
+  days: { date: string; t_max: number | null; normal: number | null; departure: number | null; level: HeatLevel | null }[];
+  safety: Record<'en' | 'hi', string[]>; criteria: string; normals_basis: string;
+}
+export interface RainEvent {
+  date: string; rain_mm: number | null; peak_hour: string | null; peak_hourly_mm: number | null;
+  reason: 'heavy_day' | 'intense_hour';
+}
+export interface RainOutlook {
+  available: boolean; heavy_rain_expected: boolean; event?: RainEvent | null;
+  thresholds?: { heavy_day_mm: number; intense_hourly_mm: number };
+  location?: { lat: number; lng: number; label: string | null };
+}
+export interface WaterloggingLocality {
+  id: string; name: string; zone: string; lat: number; lng: number; level: 'high' | 'medium' | 'low';
+  score: number; static_index: number; reports_12m: number; named_in_2019_list: boolean;
+  factors: { elevation_m: number; relative_low_1km_m: number; relative_low_3km_m: number; upstream_cells: number;
+             heavy_rain_days_per_yr: number };
+  components: Record<string, number>;
+}
+export interface WaterloggingIndex {
+  kind: 'risk_index'; built_at: string; static_weights: Record<string, number>; score_weights: Record<string, number>;
+  report_radius_km: number; listed_source_url: string;
+  inputs: { elevation_source_url: string; rain_source_url: string; grid_step_deg: number; rain_period: string; distinct_era5_cells: number };
+  validation: { n_named: number; n_not_named: number; auc_index: number; auc_index_95ci_bootstrap: [number, number];
+                auc_by_feature: Record<string, number>; named_share_by_level: Record<string, string>; caveat: string; source_url: string };
+  thresholds: { heavy_day_mm: number; intense_hourly_mm: number; near_hotspot_km: number };
+  localities: WaterloggingLocality[];
+}
+export type RainImpactCategory = 'drainage' | 'water' | 'roads' | 'power';
+export interface RainImpact {
+  available: boolean; error?: string; threshold_mm: number; radius_km: number; basis: string;
+  rain_48h_mm?: number; rained?: boolean; rain_started?: string | null; total?: number;
+  counts?: Record<RainImpactCategory, number>;
+  complaints?: { id: string; category: RainImpactCategory; status: string; title: Record<string, string>;
+                 place: string | null; distance_km: number; created_at: string }[];
+  location: { lat: number; lng: number; label: string | null };
 }
 export interface FloodFactor { feature: string; label: Bilingual; direction: 'raises' | 'lowers'; contribution: number }
 export interface FloodHorizon { probability: number; risk: 'low' | 'medium' | 'high'; factors: FloodFactor[] }

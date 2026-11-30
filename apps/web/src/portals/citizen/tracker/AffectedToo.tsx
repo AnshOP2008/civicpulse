@@ -13,6 +13,7 @@ import { errorMessage } from '@/lib/api/client';
 import { api, qk } from '@/lib/api/endpoints';
 import { pickLocalized } from '@/lib/localized';
 import { SupportCelebration } from '../report/DuplicateSheet';
+import { ClusterReports } from '../components/ClusterReports';
 
 /** What the Nearby list knows about a complaint (public-safe fields), passed as router state. */
 export interface PublicSummary {
@@ -83,7 +84,7 @@ export function AffectedToo({ id, summary }: { id: string; summary?: PublicSumma
           {summary.category && <DepartmentBadge department={summary.category} />}
         </div>
       )}
-      {summary?.support_count != null && <p className="text-sm">{t('tracker.affected', { count: summary.support_count + 1 })}</p>}
+      <ClusterReports id={id} />
       <p className="text-sm">{t('tracker.affected_hint')}</p>
       <AffectedTooButton id={id} onDone={setCount} />
     </section>

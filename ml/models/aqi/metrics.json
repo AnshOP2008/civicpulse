@@ -17,7 +17,7 @@
   "validation": "2025-01-01 to 2025-07-01",
   "test": ">= 2025-07-01"
  },
- "target": "US AQI (CAMS model estimate via Open-Meteo) at t+24/48/72 h",
+ "target": "CAMS model estimate (not station measurements)",
  "horizons": [
   24,
   48,
@@ -270,5 +270,34 @@
   "test": 122640
  },
  "runtime_s": 61.2,
- "deployed": "lightgbm"
+ "deployed": "lightgbm",
+ "target_detail": "US AQI (CAMS model estimate via Open-Meteo) at t+24/48/72 h",
+ "station_check": {
+  "station": "OpenAQ public S3 archive (keyless), location 8557 = AirNow DS1010005 'U.S. Department of State India - Hyderabad', PM2.5 hourly",
+  "test_period": ">= 2025-07-01 (until station data ends)",
+  "horizons": {
+   "24h": {
+    "model": "lightgbm",
+    "mae_vs_station": 29.43,
+    "bias_vs_station": -27.27,
+    "mae_vs_station_after_correction": 16.77,
+    "station_persistence_mae": 10.69
+   },
+   "48h": {
+    "model": "lightgbm",
+    "mae_vs_station": 33.3,
+    "bias_vs_station": -28.21,
+    "mae_vs_station_after_correction": 22.08,
+    "station_persistence_mae": 15.04
+   },
+   "72h": {
+    "model": "gru",
+    "mae_vs_station": 26.8,
+    "bias_vs_station": -20.64,
+    "mae_vs_station_after_correction": 19.1,
+    "station_persistence_mae": 17.73
+   }
+  },
+  "note": "CAMS reads ~27 AQI below this monitor. A seasonal linear correction (fit 2023-2024, chosen on H1 2025) is applied only within 30 km of it."
+ }
 }

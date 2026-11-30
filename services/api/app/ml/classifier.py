@@ -1,6 +1,7 @@
-"""Loads the trained department classifier and serves predictions. Preferred: the fine-tuned MuRIL model in
-ml/models/routing_ft (selected on validation in ml/routing/train_routing.py). Fallbacks: e5 embeddings + logistic
-regression, then TF-IDF when the embedding model cannot load. Raises nothing at import; `available()` reports readiness."""
+"""Loads the trained department classifier and serves predictions. Preferred, in order, whichever has its weights
+present: the fine-tuned multilingual-e5-large in ml/models/routing_ft_e5l (round 3, ml/routing/train_routing_v2.py),
+then the fine-tuned MuRIL in ml/models/routing_ft (round 2). Fallbacks: e5-small embeddings + logistic regression, then
+TF-IDF when the embedding model cannot load. Raises nothing at import; `available()` reports readiness."""
 import json
 import logging
 import threading
@@ -16,7 +17,8 @@ _model = None
 _metrics: dict = {}
 _features: str | None = None
 MODEL_FILES = {"e5": ("classifier.joblib", "metrics.json"), "tfidf": ("classifier_tfidf.joblib", "metrics_tfidf.json")}
-FT_DIR = MODELS_DIR / "routing_ft"
+FT_DIRS = [MODELS_DIR / "routing_ft_e5l", MODELS_DIR / "routing_ft"]     # preference order; weights are git-ignored
+FT_DIR = next((d for d in FT_DIRS if (d / "model.safetensors").exists()), FT_DIRS[-1])   # the one load() will use
 
 
 class FineTuned:
@@ -40,8 +42,8 @@ class FineTuned:
             return self.torch.softmax(self.model(**b).logits / self.temperature, -1).numpy()
 
 
-def _ft_metrics() -> dict:
-    res = json.loads((FT_DIR / "results.json").read_text(encoding="utf-8"))
+def _ft_metrics(path=None) -> dict:
+    res = json.loads(((path or FT_DIR) / "results.json").read_text(encoding="utf-8"))
     r = res["results"][res["chosen"]]
     return {"model_version": f"ft-{res['trained_at'][:10]}", "trained_at": res["trained_at"],
             "embedding_model": res["chosen"].split(":", 1)[1], "features": "finetuned",
@@ -78,13 +80,15 @@ def load(force: bool = False):
     with _lock:
         if _model is not None and not force:
             return _model
-        if (FT_DIR / "model.safetensors").exists() and get_settings().use_finetuned_router:
+        for d in (FT_DIRS if get_settings().use_finetuned_router else []):
+            if not (d / "model.safetensors").exists():
+                continue
             try:
-                _model, _metrics, _features = FineTuned(FT_DIR), _ft_metrics(), "finetuned"
-                log.info("classifier loaded: fine-tuned %s", _metrics["embedding_model"])
+                _model, _metrics, _features = FineTuned(d), _ft_metrics(d), "finetuned"
+                log.info("classifier loaded: fine-tuned %s from %s", _metrics["embedding_model"], d.name)
                 return _model
             except Exception:
-                log.exception("fine-tuned router failed to load; falling back")
+                log.exception("fine-tuned router in %s failed to load; falling back", d.name)
         _features = _choose_features()
         model_file, metrics_file = MODEL_FILES[_features]
         path = MODELS_DIR / model_file

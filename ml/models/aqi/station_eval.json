@@ -1,0 +1,279 @@
+{
+ "station": {
+  "source": "OpenAQ public S3 archive (keyless), location 8557 = AirNow DS1010005 'U.S. Department of State India - Hyderabad', PM2.5 hourly",
+  "lat": 17.38405,
+  "lng": 78.45636,
+  "station_hours": 29428,
+  "station_last_hour": "2026-04-06 10:00:00",
+  "station_aqi": "US EPA PM2.5 AQI (2024 breakpoints) of trailing 24-h mean"
+ },
+ "split": {
+  "bias_fit": "2023-01-01 to 2025-01-01",
+  "validation": "2025-01-01 to 2025-07-01",
+  "test": ">= 2025-07-01 (until station data ends)"
+ },
+ "concurrent": {
+  "validation": {
+   "cams_us_aqi_vs_station_aqi": {
+    "mae": 42.41,
+    "bias": -32.44,
+    "rmse": 47.05,
+    "r": 0.592,
+    "band_accuracy": 0.255,
+    "n": 1092
+   },
+   "cams_pm25_aqi_vs_station_aqi": {
+    "mae": 44.55,
+    "bias": -36.24,
+    "rmse": 48.64,
+    "r": 0.631,
+    "band_accuracy": 0.24,
+    "n": 1092
+   },
+   "cams_pm25_vs_station_pm25_ugm3": {
+    "mae": 172.88,
+    "bias": 122.4,
+    "rmse": 392.72,
+    "r": -0.025,
+    "band_accuracy": 0.492,
+    "n": 1703
+   }
+  },
+  "test": {
+   "cams_us_aqi_vs_station_aqi": {
+    "mae": 27.72,
+    "bias": -26.54,
+    "rmse": 35.29,
+    "r": 0.917,
+    "band_accuracy": 0.474,
+    "n": 6384
+   },
+   "cams_pm25_aqi_vs_station_aqi": {
+    "mae": 28.53,
+    "bias": -27.46,
+    "rmse": 36.22,
+    "r": 0.916,
+    "band_accuracy": 0.474,
+    "n": 6384
+   },
+   "cams_pm25_vs_station_pm25_ugm3": {
+    "mae": 23.14,
+    "bias": -21.26,
+    "rmse": 35.48,
+    "r": 0.812,
+    "band_accuracy": 0.632,
+    "n": 6416
+   }
+  }
+ },
+ "horizons": {
+  "24h": {
+   "forecaster_model": "lightgbm",
+   "validation_mae_by_correction": {
+    "none": 41.87,
+    "linear": 24.62,
+    "seasonal_linear": 22.77
+   },
+   "chosen_correction": "seasonal_linear",
+   "correction_params": {
+    "monsoon": [
+     22.03796324280646,
+     0.8541154671043385
+    ],
+    "rest": [
+     44.74584811515873,
+     0.8874332479409809
+    ]
+   },
+   "test": {
+    "forecaster_vs_station": {
+     "mae": 29.43,
+     "bias": -27.27,
+     "rmse": 36.93,
+     "r": 0.921,
+     "band_accuracy": 0.44,
+     "n": 6360
+    },
+    "forecaster_plus_bias_vs_station": {
+     "mae": 16.77,
+     "bias": -1.62,
+     "rmse": 21.3,
+     "r": 0.934,
+     "band_accuracy": 0.694,
+     "n": 6360
+    },
+    "cams_analysis_at_target_vs_station": {
+     "mae": 27.79,
+     "bias": -26.61,
+     "rmse": 35.35,
+     "r": 0.917,
+     "band_accuracy": 0.476,
+     "n": 6360
+    },
+    "cams_pm25_aqi_at_target_vs_station": {
+     "mae": 28.6,
+     "bias": -27.53,
+     "rmse": 36.29,
+     "r": 0.915,
+     "band_accuracy": 0.475,
+     "n": 6360
+    },
+    "station_persistence_vs_station": {
+     "mae": 10.69,
+     "bias": -0.37,
+     "rmse": 15.58,
+     "r": 0.958,
+     "band_accuracy": 0.815,
+     "n": 6286
+    },
+    "forecaster_vs_cams_target": {
+     "mae": 10.34,
+     "bias": -0.66,
+     "rmse": 13.67,
+     "r": 0.94,
+     "band_accuracy": 0.753,
+     "n": 7272
+    }
+   }
+  },
+  "48h": {
+   "forecaster_model": "lightgbm",
+   "validation_mae_by_correction": {
+    "none": 41.64,
+    "linear": 26.93,
+    "seasonal_linear": 25.45
+   },
+   "chosen_correction": "seasonal_linear",
+   "correction_params": {
+    "monsoon": [
+     22.03796324280646,
+     0.8541154671043385
+    ],
+    "rest": [
+     44.74584811515873,
+     0.8874332479409809
+    ]
+   },
+   "test": {
+    "forecaster_vs_station": {
+     "mae": 33.3,
+     "bias": -28.21,
+     "rmse": 41.79,
+     "r": 0.881,
+     "band_accuracy": 0.402,
+     "n": 6336
+    },
+    "forecaster_plus_bias_vs_station": {
+     "mae": 22.08,
+     "bias": -2.45,
+     "rmse": 27.12,
+     "r": 0.891,
+     "band_accuracy": 0.582,
+     "n": 6336
+    },
+    "cams_analysis_at_target_vs_station": {
+     "mae": 27.81,
+     "bias": -26.62,
+     "rmse": 35.39,
+     "r": 0.917,
+     "band_accuracy": 0.478,
+     "n": 6336
+    },
+    "cams_pm25_aqi_at_target_vs_station": {
+     "mae": 28.62,
+     "bias": -27.54,
+     "rmse": 36.33,
+     "r": 0.915,
+     "band_accuracy": 0.477,
+     "n": 6336
+    },
+    "station_persistence_vs_station": {
+     "mae": 15.04,
+     "bias": -0.77,
+     "rmse": 21.17,
+     "r": 0.923,
+     "band_accuracy": 0.747,
+     "n": 6190
+    },
+    "forecaster_vs_cams_target": {
+     "mae": 18.31,
+     "bias": -1.3,
+     "rmse": 23.04,
+     "r": 0.814,
+     "band_accuracy": 0.6,
+     "n": 7248
+    }
+   }
+  },
+  "72h": {
+   "forecaster_model": "gru",
+   "validation_mae_by_correction": {
+    "none": 30.25,
+    "linear": 25.78,
+    "seasonal_linear": 24.69
+   },
+   "chosen_correction": "seasonal_linear",
+   "correction_params": {
+    "monsoon": [
+     22.03796324280646,
+     0.8541154671043385
+    ],
+    "rest": [
+     44.74584811515873,
+     0.8874332479409809
+    ]
+   },
+   "test": {
+    "forecaster_vs_station": {
+     "mae": 26.8,
+     "bias": -20.64,
+     "rmse": 33.48,
+     "r": 0.906,
+     "band_accuracy": 0.461,
+     "n": 6312
+    },
+    "forecaster_plus_bias_vs_station": {
+     "mae": 19.1,
+     "bias": 4.3,
+     "rmse": 24.5,
+     "r": 0.903,
+     "band_accuracy": 0.712,
+     "n": 6312
+    },
+    "cams_analysis_at_target_vs_station": {
+     "mae": 27.81,
+     "bias": -26.62,
+     "rmse": 35.42,
+     "r": 0.916,
+     "band_accuracy": 0.48,
+     "n": 6312
+    },
+    "cams_pm25_aqi_at_target_vs_station": {
+     "mae": 28.63,
+     "bias": -27.55,
+     "rmse": 36.36,
+     "r": 0.914,
+     "band_accuracy": 0.479,
+     "n": 6312
+    },
+    "station_persistence_vs_station": {
+     "mae": 17.73,
+     "bias": -1.15,
+     "rmse": 24.83,
+     "r": 0.895,
+     "band_accuracy": 0.733,
+     "n": 6096
+    },
+    "forecaster_vs_cams_target": {
+     "mae": 18.17,
+     "bias": 6.12,
+     "rmse": 23.49,
+     "r": 0.82,
+     "band_accuracy": 0.598,
+     "n": 7224
+    }
+   }
+  }
+ },
+ "evaluated_at": "2026-11-29T20:23:52+00:00"
+}

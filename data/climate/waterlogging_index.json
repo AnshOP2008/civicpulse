@@ -1,0 +1,858 @@
+{
+ "kind": "risk_index",
+ "built_at": "2026-11-29T20:12:24+00:00",
+ "weights": {
+  "relative_low_1km": 0.3,
+  "relative_low_3km": 0.2,
+  "upstream_cells": 0.3,
+  "heavy_days_per_yr": 0.1,
+  "p99_daily_mm": 0.1
+ },
+ "levels": {
+  "high": 0.63,
+  "medium": 0.321
+ },
+ "inputs": {
+  "elevation_source_url": "https://open-meteo.com/en/docs/elevation-api",
+  "rain_source_url": "https://open-meteo.com/en/docs/historical-weather-api",
+  "grid_step_deg": 0.005,
+  "rain_period": "2015-2021",
+  "distinct_era5_cells": 9
+ },
+ "validation": {
+  "labels": "Locality named in the 2019 GHMC waterlogging-areas news report (see source_url) vs not named.",
+  "source_url": "https://www.thenewsminute.com/telangana/123-areas-hyderabad-prone-waterlogging-heres-full-list-ghmc-104245",
+  "n_named": 13,
+  "n_not_named": 17,
+  "auc_index": 0.321,
+  "auc_index_95ci_bootstrap": [
+   0.125,
+   0.545
+  ],
+  "auc_by_feature": {
+   "relative_low_1km": 0.394,
+   "relative_low_3km": 0.326,
+   "upstream_cells": 0.31,
+   "heavy_days_per_yr": 0.468,
+   "p99_daily_mm": 0.428
+  },
+  "named_share_by_level": {
+   "high": "4/10",
+   "medium": "3/10",
+   "low": "6/10"
+  },
+  "caveat": "Weak labels: the article text names only some areas, so 'not named' is not 'never waterlogs'. Weights were fixed before this check and were not tuned on it. AUC 0.5 = no better than chance; below 0.5 means the terrain index ranks the named localities LOWER than the others."
+ },
+ "localities": [
+  {
+   "id": "W-SLP-05",
+   "name": "Lingampally",
+   "zone": "Serilingampally",
+   "lat": 17.4925,
+   "lng": 78.317,
+   "elevation_m": 553.0,
+   "relative_low_1km": -4.83,
+   "relative_low_3km": -9.27,
+   "upstream_cells": 40,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 46.6,
+   "era5_cell": [
+    17.469244,
+    78.35907
+   ],
+   "components": {
+    "relative_low_1km": 0.862,
+    "relative_low_3km": 0.828,
+    "upstream_cells": 0.897,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.948
+   },
+   "index": 0.876,
+   "level": "high",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-CHR-02",
+   "name": "Falaknuma",
+   "zone": "Charminar",
+   "lat": 17.3313,
+   "lng": 78.473,
+   "elevation_m": 518.0,
+   "relative_low_1km": -11.09,
+   "relative_low_3km": -10.43,
+   "upstream_cells": 57,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 41.0,
+   "era5_cell": [
+    17.328646,
+    78.46821
+   ],
+   "components": {
+    "relative_low_1km": 1.0,
+    "relative_low_3km": 0.897,
+    "upstream_cells": 0.966,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.362
+   },
+   "index": 0.841,
+   "level": "high",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-LBN-03",
+   "name": "Saroornagar",
+   "zone": "LB Nagar",
+   "lat": 17.353,
+   "lng": 78.532,
+   "elevation_m": 489.0,
+   "relative_low_1km": -6.58,
+   "relative_low_3km": -11.55,
+   "upstream_cells": 65,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.9,
+   "era5_cell": [
+    17.328646,
+    78.55491
+   ],
+   "components": {
+    "relative_low_1km": 0.931,
+    "relative_low_3km": 0.966,
+    "upstream_cells": 1.0,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.293
+   },
+   "index": 0.838,
+   "level": "high",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SEC-05",
+   "name": "Alwal",
+   "zone": "Secunderabad",
+   "lat": 17.503,
+   "lng": 78.509,
+   "elevation_m": 567.0,
+   "relative_low_1km": -2.73,
+   "relative_low_3km": -6.57,
+   "upstream_cells": 41,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 46.1,
+   "era5_cell": [
+    17.539541,
+    78.52174
+   ],
+   "components": {
+    "relative_low_1km": 0.655,
+    "relative_low_3km": 0.724,
+    "upstream_cells": 0.931,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.845
+   },
+   "index": 0.793,
+   "level": "high",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-KKP-04",
+   "name": "Kompally",
+   "zone": "Kukatpally",
+   "lat": 17.536,
+   "lng": 78.487,
+   "elevation_m": 574.0,
+   "relative_low_1km": -8.45,
+   "relative_low_3km": -8.76,
+   "upstream_cells": 6,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 46.1,
+   "era5_cell": [
+    17.539541,
+    78.52174
+   ],
+   "components": {
+    "relative_low_1km": 0.966,
+    "relative_low_3km": 0.793,
+    "upstream_cells": 0.534,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.845
+   },
+   "index": 0.781,
+   "level": "high",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-KHB-03",
+   "name": "Ameerpet",
+   "zone": "Khairatabad",
+   "lat": 17.4375,
+   "lng": 78.4482,
+   "elevation_m": 535.0,
+   "relative_low_1km": -2.75,
+   "relative_low_3km": -7.93,
+   "upstream_cells": 36,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 44.8,
+   "era5_cell": [
+    17.469244,
+    78.445946
+   ],
+   "components": {
+    "relative_low_1km": 0.69,
+    "relative_low_3km": 0.759,
+    "upstream_cells": 0.862,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.672
+   },
+   "index": 0.721,
+   "level": "high",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SLP-04",
+   "name": "Miyapur",
+   "zone": "Serilingampally",
+   "lat": 17.4968,
+   "lng": 78.3614,
+   "elevation_m": 583.0,
+   "relative_low_1km": -1.92,
+   "relative_low_3km": -2.55,
+   "upstream_cells": 11,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 46.6,
+   "era5_cell": [
+    17.469244,
+    78.35907
+   ],
+   "components": {
+    "relative_low_1km": 0.621,
+    "relative_low_3km": 0.483,
+    "upstream_cells": 0.655,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.948
+   },
+   "index": 0.662,
+   "level": "high",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-SEC-03",
+   "name": "Tarnaka",
+   "zone": "Secunderabad",
+   "lat": 17.4281,
+   "lng": 78.539,
+   "elevation_m": 517.0,
+   "relative_low_1km": -5.42,
+   "relative_low_3km": -2.97,
+   "upstream_cells": 8,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 43.2,
+   "era5_cell": [
+    17.398945,
+    78.54388
+   ],
+   "components": {
+    "relative_low_1km": 0.897,
+    "relative_low_3km": 0.517,
+    "upstream_cells": 0.621,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.483
+   },
+   "index": 0.643,
+   "level": "high",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SEC-02",
+   "name": "Begumpet",
+   "zone": "Secunderabad",
+   "lat": 17.4447,
+   "lng": 78.4664,
+   "elevation_m": 524.0,
+   "relative_low_1km": -1.2,
+   "relative_low_3km": -5.99,
+   "upstream_cells": 34,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 44.8,
+   "era5_cell": [
+    17.469244,
+    78.445946
+   ],
+   "components": {
+    "relative_low_1km": 0.517,
+    "relative_low_3km": 0.655,
+    "upstream_cells": 0.828,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.672
+   },
+   "index": 0.638,
+   "level": "high",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-KHB-05",
+   "name": "Tolichowki",
+   "zone": "Khairatabad",
+   "lat": 17.3986,
+   "lng": 78.414,
+   "elevation_m": 533.0,
+   "relative_low_1km": -1.36,
+   "relative_low_3km": -16.06,
+   "upstream_cells": 20,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.6,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.552,
+    "relative_low_3km": 1.0,
+    "upstream_cells": 0.724,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.155
+   },
+   "index": 0.634,
+   "level": "high",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-CHR-04",
+   "name": "Attapur",
+   "zone": "Charminar",
+   "lat": 17.3724,
+   "lng": 78.4307,
+   "elevation_m": 504.5,
+   "relative_low_1km": -1.5,
+   "relative_low_3km": -11.11,
+   "upstream_cells": 24,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.3,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.586,
+    "relative_low_3km": 0.931,
+    "upstream_cells": 0.759,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.017
+   },
+   "index": 0.628,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-KHB-04",
+   "name": "Mehdipatnam",
+   "zone": "Khairatabad",
+   "lat": 17.3959,
+   "lng": 78.4312,
+   "elevation_m": 529.0,
+   "relative_low_1km": -3.5,
+   "relative_low_3km": -10.12,
+   "upstream_cells": 4,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.6,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.793,
+    "relative_low_3km": 0.862,
+    "upstream_cells": 0.379,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.155
+   },
+   "index": 0.576,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-KKP-03",
+   "name": "Moosapet",
+   "zone": "Kukatpally",
+   "lat": 17.4636,
+   "lng": 78.4258,
+   "elevation_m": 549.0,
+   "relative_low_1km": -1.18,
+   "relative_low_3km": -6.41,
+   "upstream_cells": 7,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 44.8,
+   "era5_cell": [
+    17.469244,
+    78.445946
+   ],
+   "components": {
+    "relative_low_1km": 0.483,
+    "relative_low_3km": 0.69,
+    "upstream_cells": 0.586,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.672
+   },
+   "index": 0.562,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-KHB-06",
+   "name": "Nampally",
+   "zone": "Khairatabad",
+   "lat": 17.389,
+   "lng": 78.468,
+   "elevation_m": 508.0,
+   "relative_low_1km": -4.27,
+   "relative_low_3km": -3.87,
+   "upstream_cells": 5,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.6,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.828,
+    "relative_low_3km": 0.586,
+    "upstream_cells": 0.466,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.155
+   },
+   "index": 0.557,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SEC-04",
+   "name": "Malkajgiri",
+   "zone": "Secunderabad",
+   "lat": 17.453,
+   "lng": 78.528,
+   "elevation_m": 546.0,
+   "relative_low_1km": -3.25,
+   "relative_low_3km": 3.42,
+   "upstream_cells": 6,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 44.7,
+   "era5_cell": [
+    17.469244,
+    78.532814
+   ],
+   "components": {
+    "relative_low_1km": 0.724,
+    "relative_low_3km": 0.276,
+    "upstream_cells": 0.534,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.569
+   },
+   "index": 0.526,
+   "level": "medium",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-CHR-03",
+   "name": "Malakpet",
+   "zone": "Charminar",
+   "lat": 17.373,
+   "lng": 78.5,
+   "elevation_m": 495.0,
+   "relative_low_1km": -3.3,
+   "relative_low_3km": -3.75,
+   "upstream_cells": 5,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.3,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.759,
+    "relative_low_3km": 0.552,
+    "upstream_cells": 0.466,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.017
+   },
+   "index": 0.516,
+   "level": "medium",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-CHR-06",
+   "name": "Himayatnagar",
+   "zone": "Charminar",
+   "lat": 17.401,
+   "lng": 78.487,
+   "elevation_m": 507.0,
+   "relative_low_1km": 0.0,
+   "relative_low_3km": -1.34,
+   "upstream_cells": 27,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.6,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.414,
+    "relative_low_3km": 0.448,
+    "upstream_cells": 0.793,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.155
+   },
+   "index": 0.503,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-LBN-02",
+   "name": "Dilsukhnagar",
+   "zone": "LB Nagar",
+   "lat": 17.3688,
+   "lng": 78.5247,
+   "elevation_m": 489.0,
+   "relative_low_1km": 3.5,
+   "relative_low_3km": -4.09,
+   "upstream_cells": 13,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 43.2,
+   "era5_cell": [
+    17.398945,
+    78.54388
+   ],
+   "components": {
+    "relative_low_1km": 0.276,
+    "relative_low_3km": 0.621,
+    "upstream_cells": 0.69,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.483
+   },
+   "index": 0.498,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SLP-02",
+   "name": "Kondapur",
+   "zone": "Serilingampally",
+   "lat": 17.4699,
+   "lng": 78.3578,
+   "elevation_m": 599.5,
+   "relative_low_1km": 1.23,
+   "relative_low_3km": 9.9,
+   "upstream_cells": 2,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 46.6,
+   "era5_cell": [
+    17.469244,
+    78.35907
+   ],
+   "components": {
+    "relative_low_1km": 0.379,
+    "relative_low_3km": 0.138,
+    "upstream_cells": 0.224,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.948
+   },
+   "index": 0.391,
+   "level": "medium",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SLP-03",
+   "name": "Madhapur",
+   "zone": "Serilingampally",
+   "lat": 17.4483,
+   "lng": 78.3915,
+   "elevation_m": 578.0,
+   "relative_low_1km": 7.5,
+   "relative_low_3km": -0.99,
+   "upstream_cells": 2,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 45.9,
+   "era5_cell": [
+    17.469244,
+    78.35907
+   ],
+   "components": {
+    "relative_low_1km": 0.034,
+    "relative_low_3km": 0.414,
+    "upstream_cells": 0.224,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.776
+   },
+   "index": 0.326,
+   "level": "medium",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-KKP-01",
+   "name": "Kukatpally",
+   "zone": "Kukatpally",
+   "lat": 17.4849,
+   "lng": 78.4138,
+   "elevation_m": 566.0,
+   "relative_low_1km": 3.9,
+   "relative_low_3km": 1.07,
+   "upstream_cells": 2,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 44.8,
+   "era5_cell": [
+    17.469244,
+    78.445946
+   ],
+   "components": {
+    "relative_low_1km": 0.241,
+    "relative_low_3km": 0.345,
+    "upstream_cells": 0.224,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.672
+   },
+   "index": 0.312,
+   "level": "low",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-KKP-02",
+   "name": "KPHB Colony",
+   "zone": "Kukatpally",
+   "lat": 17.4935,
+   "lng": 78.399,
+   "elevation_m": 589.0,
+   "relative_low_1km": 7.91,
+   "relative_low_3km": 11.24,
+   "upstream_cells": 4,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 45.9,
+   "era5_cell": [
+    17.469244,
+    78.35907
+   ],
+   "components": {
+    "relative_low_1km": 0.0,
+    "relative_low_3km": 0.103,
+    "upstream_cells": 0.379,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.776
+   },
+   "index": 0.3,
+   "level": "low",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-CHR-01",
+   "name": "Charminar",
+   "zone": "Charminar",
+   "lat": 17.3616,
+   "lng": 78.4747,
+   "elevation_m": 511.0,
+   "relative_low_1km": 4.4,
+   "relative_low_3km": 3.14,
+   "upstream_cells": 4,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 41.0,
+   "era5_cell": [
+    17.328646,
+    78.46821
+   ],
+   "components": {
+    "relative_low_1km": 0.172,
+    "relative_low_3km": 0.31,
+    "upstream_cells": 0.379,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.362
+   },
+   "index": 0.3,
+   "level": "low",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-LBN-01",
+   "name": "LB Nagar",
+   "zone": "LB Nagar",
+   "lat": 17.3457,
+   "lng": 78.5522,
+   "elevation_m": 510.0,
+   "relative_low_1km": 1.91,
+   "relative_low_3km": 0.89,
+   "upstream_cells": 1,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.9,
+   "era5_cell": [
+    17.328646,
+    78.55491
+   ],
+   "components": {
+    "relative_low_1km": 0.345,
+    "relative_low_3km": 0.379,
+    "upstream_cells": 0.052,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.293
+   },
+   "index": 0.26,
+   "level": "low",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-KHB-02",
+   "name": "Banjara Hills",
+   "zone": "Khairatabad",
+   "lat": 17.4156,
+   "lng": 78.4347,
+   "elevation_m": 588.0,
+   "relative_low_1km": -0.78,
+   "relative_low_3km": 31.07,
+   "upstream_cells": 2,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.6,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.448,
+    "relative_low_3km": 0.0,
+    "upstream_cells": 0.224,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.155
+   },
+   "index": 0.253,
+   "level": "low",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-KHB-01",
+   "name": "Jubilee Hills",
+   "zone": "Khairatabad",
+   "lat": 17.4325,
+   "lng": 78.4071,
+   "elevation_m": 596.0,
+   "relative_low_1km": 2.25,
+   "relative_low_3km": 18.32,
+   "upstream_cells": 2,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 42.9,
+   "era5_cell": [
+    17.398945,
+    78.37029
+   ],
+   "components": {
+    "relative_low_1km": 0.31,
+    "relative_low_3km": 0.069,
+    "upstream_cells": 0.224,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.414
+   },
+   "index": 0.252,
+   "level": "low",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-SEC-01",
+   "name": "Secunderabad",
+   "zone": "Secunderabad",
+   "lat": 17.4399,
+   "lng": 78.4983,
+   "elevation_m": 542.0,
+   "relative_low_1km": 4.5,
+   "relative_low_3km": 8.02,
+   "upstream_cells": 2,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 44.7,
+   "era5_cell": [
+    17.469244,
+    78.532814
+   ],
+   "components": {
+    "relative_low_1km": 0.138,
+    "relative_low_3km": 0.207,
+    "upstream_cells": 0.224,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.569
+   },
+   "index": 0.243,
+   "level": "low",
+   "named_in_2019_list": false
+  },
+  {
+   "id": "W-SLP-01",
+   "name": "Gachibowli",
+   "zone": "Serilingampally",
+   "lat": 17.4401,
+   "lng": 78.3489,
+   "elevation_m": 615.0,
+   "relative_low_1km": 6.1,
+   "relative_low_3km": 21.9,
+   "upstream_cells": 1,
+   "heavy_days_per_yr": 0.29,
+   "p99_daily_mm": 46.6,
+   "era5_cell": [
+    17.469244,
+    78.35907
+   ],
+   "components": {
+    "relative_low_1km": 0.103,
+    "relative_low_3km": 0.034,
+    "upstream_cells": 0.052,
+    "heavy_days_per_yr": 0.879,
+    "p99_daily_mm": 0.948
+   },
+   "index": 0.236,
+   "level": "low",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-CHR-05",
+   "name": "Abids",
+   "zone": "Charminar",
+   "lat": 17.392,
+   "lng": 78.476,
+   "elevation_m": 516.0,
+   "relative_low_1km": 4.09,
+   "relative_low_3km": 7.16,
+   "upstream_cells": 1,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 40.6,
+   "era5_cell": [
+    17.398945,
+    78.457085
+   ],
+   "components": {
+    "relative_low_1km": 0.207,
+    "relative_low_3km": 0.241,
+    "upstream_cells": 0.052,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.155
+   },
+   "index": 0.178,
+   "level": "low",
+   "named_in_2019_list": true
+  },
+  {
+   "id": "W-LBN-04",
+   "name": "Uppal",
+   "zone": "LB Nagar",
+   "lat": 17.4058,
+   "lng": 78.5591,
+   "elevation_m": 500.0,
+   "relative_low_1km": 6.4,
+   "relative_low_3km": 8.74,
+   "upstream_cells": 1,
+   "heavy_days_per_yr": 0.14,
+   "p99_daily_mm": 43.2,
+   "era5_cell": [
+    17.398945,
+    78.54388
+   ],
+   "components": {
+    "relative_low_1km": 0.069,
+    "relative_low_3km": 0.172,
+    "upstream_cells": 0.052,
+    "heavy_days_per_yr": 0.362,
+    "p99_daily_mm": 0.483
+   },
+   "index": 0.155,
+   "level": "low",
+   "named_in_2019_list": true
+  }
+ ]
+}

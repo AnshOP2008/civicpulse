@@ -48,6 +48,9 @@ import type {
   FloodForecast,
   NotificationGroup,
   OfficialAlerts,
+  RainImpact,
+  RainOutlook,
+  WaterloggingIndex,
   Post,
   PostComment,
   PostDetail,
@@ -339,6 +342,11 @@ export const api = {
   officialAlerts: (q: { lat?: number; lng?: number } = {}, signal?: AbortSignal) =>
     get<OfficialAlerts>('/climate/alerts', q, signal),
   climateModels: (signal?: AbortSignal) => get<Record<string, unknown>>('/climate/models', undefined, signal),
+  waterlogging: (signal?: AbortSignal) => get<WaterloggingIndex>('/climate/waterlogging', undefined, signal),
+  rainOutlook: (q: { lat?: number; lng?: number } = {}, signal?: AbortSignal) =>
+    get<RainOutlook>('/climate/rain-outlook', q, signal),
+  rainImpact: (q: { lat?: number; lng?: number } = {}, signal?: AbortSignal) =>
+    get<RainImpact>('/climate/rain-impact', q, signal),
 };
 
 export interface PostsQuery {
@@ -389,6 +397,9 @@ export const qk = {
     floods: ['jv', 'climate', 'floods'] as const,
     drought: ['jv', 'climate', 'drought'] as const,
     official: (q: object = {}) => ['jv', 'climate', 'official', q] as const,
+    waterlogging: ['jv', 'climate', 'waterlogging'] as const,
+    rainOutlook: (q: object = {}) => ['jv', 'climate', 'rain-outlook', q] as const,
+    rainImpact: (q: object = {}) => ['jv', 'climate', 'rain-impact', q] as const,
   },
   progress: ['jv', 'me', 'progress'] as const,
   meta: {

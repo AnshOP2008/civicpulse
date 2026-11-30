@@ -1,0 +1,102 @@
+{
+ "extra_features": [
+  "q_ratio",
+  "q_ratio_lag_1d",
+  "days_above_4d",
+  "flood_today",
+  "q_diff_ratio"
+ ],
+ "plus_features": [
+  "precip_roll_1d",
+  "precip_roll_3d",
+  "precip_roll_7d",
+  "precip_roll_14d",
+  "soil_moisture",
+  "soil_moisture_diff_3d",
+  "river_discharge",
+  "river_discharge_lag_1d",
+  "river_discharge_lag_2d",
+  "river_discharge_lag_3d",
+  "river_discharge_diff_1d",
+  "month",
+  "q_ratio",
+  "q_ratio_lag_1d",
+  "days_above_4d",
+  "flood_today",
+  "q_diff_ratio"
+ ],
+ "selected_on": "validation F2 2020-2021",
+ "trained_through": "2021-12-31",
+ "test_period": "2022-01-01 to 2026-11-22",
+ "horizons": {
+  "24h": {
+   "base": "plus",
+   "rule": "stack",
+   "params": {
+    "coef": [
+     1.2471161815542358,
+     0.8608095736202934,
+     -0.1708992964195117
+    ],
+    "intercept": -1.851620434713631,
+    "t": 0.14
+   },
+   "validation_f2": 0.8993,
+   "test": {
+    "f2": 0.9191,
+    "precision": 0.806,
+    "recall": 0.9526,
+    "false_alarms": 116,
+    "missed": 24,
+    "positives": 506,
+    "n": 7144
+   }
+  },
+  "48h": {
+   "base": "plus",
+   "rule": "stack",
+   "params": {
+    "coef": [
+     1.2390976036220478,
+     0.8121587904018921,
+     -0.008892796494472702
+    ],
+    "intercept": -2.1203188149861525,
+    "t": 0.16
+   },
+   "validation_f2": 0.8343,
+   "test": {
+    "f2": 0.8953,
+    "precision": 0.7812,
+    "recall": 0.9292,
+    "false_alarms": 147,
+    "missed": 40,
+    "positives": 565,
+    "n": 7140
+   }
+  },
+  "72h": {
+   "base": "plus",
+   "rule": "stack",
+   "params": {
+    "coef": [
+     1.6870873440305711,
+     0.7686727600653315,
+     -0.06293067041585926
+    ],
+    "intercept": -2.1219413448459594,
+    "t": 0.2
+   },
+   "validation_f2": 0.7994,
+   "test": {
+    "f2": 0.8664,
+    "precision": 0.7746,
+    "recall": 0.8929,
+    "false_alarms": 160,
+    "missed": 66,
+    "positives": 616,
+    "n": 7136
+   }
+  }
+ }
+}

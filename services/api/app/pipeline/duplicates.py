@@ -12,6 +12,7 @@ from ..core import clock
 from ..ml import embeddings
 from ..models import Grievance
 from ..refdata import haversine_m
+from . import clusters
 
 RADIUS_M = 500
 WINDOW_DAYS = 30
@@ -68,4 +69,6 @@ def find(db: Session, embedding: list[float], lat: float | None, lng: float | No
         if m["incident_id"]:
             m["support_count"] = db.scalar(select(func.sum(Grievance.support_count)).where(
                 Grievance.incident_id == m["incident_id"], Grievance.status != "merged")) or m["support_count"]
+        # "N people reported this": everyone in the match's location/time cluster (clusters.py), never fewer than above
+        m["people"] = max(clusters.people(clusters.cluster_of(db, db.get(Grievance, m["grievance_id"]))), m["support_count"])
     return out

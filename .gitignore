@@ -33,3 +33,5 @@ MASTER_PROMPT.md
 services/api/whisper-cache/
 data/raw/
 ml/models/routing_ft/model.safetensors
+handoff/
+ml/models/aqi/station/

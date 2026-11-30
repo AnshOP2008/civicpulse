@@ -728,5 +728,18 @@
       "signal": "Traffic signal"
     },
     "sheet_empty": "No reported assets yet. Enter asset IDs above."
+  },
+  "clusters": {
+    "title": "Same problem, reported nearby",
+    "hint": "Complaints of your department within 200 m of the first report and filed within 14 days of it. Resolving the first report notifies everyone in the group.",
+    "people_one": "{{count}} person reported this",
+    "people_other": "{{count}} people reported this",
+    "complaints_one": "{{count}} complaint",
+    "complaints_other": "{{count}} complaints",
+    "span": "{{from}} – {{to}}",
+    "merge_one": "Merge {{count}} complaint into the first report",
+    "merge_other": "Merge {{count}} complaints into the first report",
+    "merged_one": "{{count}} complaint merged",
+    "merged_other": "{{count}} complaints merged"
   }
 }

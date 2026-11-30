@@ -1,4 +1,5 @@
-// DuplicateSheet (features 89–96, 255): similar reports nearby → "Add my support" or "Mine is different".
+// DuplicateSheet (features 89–96, 255): similar reports nearby → "+1 / Me too" or "Mine is different".
+// "N people reported this" counts the match's whole location/time cluster (server: pipeline/clusters.py).
 // After supporting: a celebratory micro-animation and "You'll be notified when it's fixed" (feature 105).
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
@@ -41,7 +42,7 @@ export function DuplicateSheet({
           <ul className="space-y-2">
             {matches.map((m, i) => {
               const title = pickLocalized(m.title, i18n.language);
-              const affected = m.support_count + 1;
+              const people = m.people ?? m.support_count;
               return (
                 <li key={m.incident_id ?? m.grievance_id ?? i} className="bg-surface space-y-3 rounded-[var(--radius-lg)] border p-4">
                   <p className="font-medium" lang={title.lang} dir={title.dir}>
@@ -54,7 +55,7 @@ export function DuplicateSheet({
                     </span>
                     <span className="text-text inline-flex items-center gap-1 font-medium">
                       <Users className="size-4" aria-hidden />
-                      {t('dup.affected', { count: affected })}
+                      {t('dup.reported', { count: people })}
                     </span>
                     <StatusChip status={m.status} size="sm" />
                     <LangBadge lang={m.language} />
@@ -62,8 +63,9 @@ export function DuplicateSheet({
                   </div>
                   <Button className={cn('touch-target w-full text-base', easy ? 'h-16 rounded-2xl text-lg' : 'h-12')} disabled={busy} onClick={() => onSupport(m)} data-testid={`dup-support-${i}`}>
                     {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <HandHeart className="size-5" aria-hidden />}
-                    {t('dup.support')}
+                    {t('dup.me_too')}
                   </Button>
+                  <p className="text-muted-foreground text-center text-xs">{t('dup.me_too_hint')}</p>
                 </li>
               );
             })}

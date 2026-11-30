@@ -15,7 +15,8 @@
     "typecheck": "npm run typecheck -w apps/web",
     "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css,json}\" \"packages/contracts/**/*.ts\" \"e2e/**/*.ts\"",
     "test:voice": "npm run test:voice -w apps/web",
-    "test:i18n": "npm run test:i18n -w apps/web"
+    "test:i18n": "npm run test:i18n -w apps/web",
+    "e2e": "npx -w apps/web playwright test"
   },
   "devDependencies": {
     "prettier": "^3.9.10"

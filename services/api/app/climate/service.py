@@ -5,7 +5,7 @@ Warnings here are rules applied to the provider's forecast (thresholds below), l
 official warnings; official NDMA/IMD alerts are shown separately."""
 from datetime import datetime
 
-from . import providers
+from . import heat, providers, waterlogging
 
 HYDERABAD = {"lat": 17.385, "lng": 78.4867, "label": "Hyderabad"}
 
@@ -84,8 +84,16 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
             "rain_next_7d_mm": round(sum(a["rain_mm"] for a in ahead if a["rain_mm"] is not None), 1) if ahead else None,
         }
         out["warnings"] += forecast_warnings(ahead, out["weather"]["hourly"])
+        out["heat"] = heat.assess(ahead, lat, lng)
+        hw = heat.warnings(out["heat"])
+        if hw:                       # an IMD heatwave warning replaces the plain "very hot day" one for that date
+            dates = {x["date"] for x in hw}
+            out["warnings"] = [x for x in out["warnings"] if not (x["kind"] == "heat" and x.get("date") in dates)] + hw
+        out["rain_outlook"] = waterlogging.outlook_from_summary(out)
     else:
         out["weather"] = {"available": False, "error": w["error"], "source": w["source"]}
+        out["heat"] = {"available": False}
+        out["rain_outlook"] = {"available": False, "heavy_rain_expected": False}
 
     a = env["air"]
     if a["available"]:

@@ -19,14 +19,16 @@ def _make_engine(url: str):
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
     kw = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
-        kw["connect_args"] = {"check_same_thread": False}
+        kw["connect_args"] = {"check_same_thread": False, "timeout": 15}   # wait for a writer instead of "database is locked"
     eng = create_engine(url, **kw)
     if url.startswith("sqlite"):
         @event.listens_for(eng, "connect")
         def _fk(dbapi_conn, _):
             cur = dbapi_conn.cursor()
             cur.execute("PRAGMA foreign_keys=ON")
-            cur.execute("PRAGMA journal_mode=WAL")
+            cur.execute("PRAGMA journal_mode=WAL")      # readers never block the writer
+            cur.execute("PRAGMA busy_timeout=15000")
+            cur.execute("PRAGMA synchronous=NORMAL")    # safe with WAL; far fewer fsyncs per write
             cur.close()
     return eng
 

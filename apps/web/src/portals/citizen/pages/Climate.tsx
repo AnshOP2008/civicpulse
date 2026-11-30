@@ -1,15 +1,14 @@
 // Climate: conditions where you live (weather, air quality with health advice, rain), forecast-based warnings,
-// our flood model for four Godavari-basin districts (with "why"), the drought monitor, and official NDMA alerts.
+// heatwave check (IMD criteria), Hyderabad waterlogging risk index, complaints since the rain, our flood model for
+// four Godavari-basin districts (with "why"), the drought monitor, and official NDMA alerts.
 // Every block shows its source; when a provider fails the block says so instead of showing numbers.
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
   CloudRain,
   Droplets,
-  ExternalLink,
-  Info,
   LocateFixed,
   ShieldAlert,
   Thermometer,
@@ -25,6 +24,8 @@ import { api, qk } from '@/lib/api/endpoints';
 import { useLangFormat } from '@/lib/i18n/useLangFormat';
 import { pickRecord } from '@/lib/localized';
 import { cn } from '@/lib/utils';
+import { HeatCard, RainImpactSection, WaterloggingHotspots } from '../climate/Hazards';
+import { Section, Stat, Unavailable } from '../climate/Section';
 
 const AQI_TONE: Record<string, string> = {
   good: 'bg-success/12 text-success',
@@ -36,52 +37,11 @@ const AQI_TONE: Record<string, string> = {
 };
 const RISK_TONE = { low: 'bg-success/12 text-success', medium: 'bg-warning/15 text-warning', high: 'bg-danger/12 text-danger' };
 
-function Section({ id, title, icon: Icon, source, children, className }: {
-  id?: string; title: string; icon: typeof Info; source?: string; children: ReactNode; className?: string;
-}) {
-  const { t } = useTranslation('citizen');
-  return (
-    <section id={id} className={cn('bg-surface space-y-3 rounded-[var(--radius-xl)] border p-4 md:p-5', className)}>
-      <header className="flex items-center justify-between gap-2">
-        <h2 className="font-display inline-flex items-center gap-2 text-lg font-semibold">
-          <Icon className="text-primary size-5" aria-hidden />
-          {title}
-        </h2>
-        {source && (
-          <a href={source} target="_blank" rel="noreferrer" className="text-muted-foreground inline-flex items-center gap-1 text-xs hover:underline">
-            {t('climate.source')}
-            <ExternalLink className="size-3" aria-hidden />
-          </a>
-        )}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-function Unavailable({ text }: { text?: string }) {
-  const { t } = useTranslation('citizen');
-  return (
-    <p className="text-muted-foreground bg-surface-2 rounded-[var(--radius-lg)] p-3 text-sm" role="status">
-      {text || t('climate.unavailable')}
-    </p>
-  );
-}
-
 function BandChip({ band }: { band: AqiBand | null | undefined }) {
   const { i18n } = useTranslation();
   if (!band) return null;
   return (
     <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', AQI_TONE[band.key])}>{pickRecord(band.label, i18n.language)}</span>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="bg-surface-2 rounded-[var(--radius-lg)] px-3 py-2">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="tabular font-semibold">{value}</p>
-    </div>
   );
 }
 
@@ -173,7 +133,7 @@ function Air({ s }: { s: ClimateSummary }) {
             </LineChart>
           </ResponsiveContainer>
         </div>
-        <p className="text-muted-foreground text-xs">{a.basis}</p>
+        <p className="text-muted-foreground text-xs">{t('climate.aqi_basis')}</p>
       </div>
       <div className="bg-surface-2 space-y-1 rounded-[var(--radius-lg)] p-3 text-sm" data-testid="aqi-model">
         <p className="font-medium">{t('climate.our_model')}</p>
@@ -190,6 +150,12 @@ function Air({ s }: { s: ClimateSummary }) {
                   <p className="text-muted-foreground text-xs">
                     {t('climate.model_error', { mae: h.test_mae, base: h.persistence_mae })}
                   </p>
+                  {h.station_corrected ? (
+                    <p className="text-xs" data-testid="aqi-station-corrected">
+                      {t('climate.station_corrected', { v: Math.round(h.station_corrected.us_aqi), mae: h.station_corrected.test_mae_vs_station,
+                        raw: h.station_corrected.uncorrected_test_mae_vs_station, period: h.station_corrected.test_period.replace('>= ', '') })}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -323,8 +289,8 @@ function Floods() {
           <ul className="grid gap-2 sm:grid-cols-2">{q.data.districts.map((d) => <FloodCard key={d.id} d={d} />)}</ul>
           <details className="text-muted-foreground text-xs">
             <summary className="cursor-pointer">{t('climate.about_model')}</summary>
-            <p className="mt-1">{q.data.model.event_definition} {t('climate.trained_tested', { trained: q.data.model.trained, tested: q.data.model.tested })}</p>
-            <ul className="mt-1 list-disc ps-4">{q.data.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+            <p className="mt-1">{t('climate.flood_event_def')} {t('climate.trained_tested', { trained: q.data.model.trained, tested: q.data.model.tested })}</p>
+            <ul className="mt-1 list-disc ps-4">{[1, 2, 3].map((i) => <li key={i}>{t(`climate.flood_limit_${i}`)}</li>)}</ul>
           </details>
         </>
       )}
@@ -376,7 +342,7 @@ function Drought() {
               </tbody>
             </table>
           </div>
-          <p className="text-muted-foreground text-xs">{q.data.method} {q.data.limitations.join(' ')}</p>
+          <p className="text-muted-foreground text-xs">{t('climate.drought_note')}</p>
         </>
       )}
     </Section>
@@ -417,7 +383,7 @@ function Official({ lat, lng }: { lat?: number; lng?: number }) {
               <Button variant="ghost" size="sm" onClick={() => setAll((x) => !x)}>
                 {all ? t('climate.show_relevant') : t('climate.show_all', { count: q.data.alerts.length })}
               </Button>
-              <p className="text-muted-foreground text-xs">{q.data.notice}</p>
+              <p className="text-muted-foreground text-xs">{t('climate.official_notice')}</p>
             </>
           );
         })()
@@ -484,9 +450,12 @@ export default function Climate() {
             <Weather s={s!} />
             <Air s={s!} />
           </div>
+          {s!.heat && s!.heat.available && <HeatCard heat={s!.heat} />}
           <Rain s={s!} />
         </>
       )}
+      <RainImpactSection lat={here?.lat} lng={here?.lng} />
+      <WaterloggingHotspots />
       <Floods />
       <Drought />
       <Official lat={here?.lat} lng={here?.lng} />
