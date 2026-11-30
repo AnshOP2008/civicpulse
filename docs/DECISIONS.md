@@ -42,9 +42,12 @@ Choices made while building, with the reason for each.
   | small, language set, beam 5, VAD (old default) | 53.7% / 24.7% | 6.2% / 2.6% |
   | medium, language set | 38.6% / 17.1% | 5.0% / 2.3% |
   | **large-v3-turbo, language set (shipped)** | **28.6% / 10.8%** | **4.7% / 2.0%** |
+  | large-v3, language set | 25.5% / 9.8% | 4.6% / 2.1% |
 
   On this laptop's CPU, two Hindi clips of 12.9 s and 10.4 s took 3.8–7.7 s with `small`, 10.3 / 7.8 s with
   `medium` and 7.8 / 7.2 s with `large-v3-turbo`, so turbo costs about the same time as `medium` for far fewer errors.
+  `large-v3` is a little more accurate than turbo but took 1.7× as long per clip on the GPU (7.6 vs 4.6 s) and was
+  not timed on CPU; turbo was kept for speed.
   Setting the language helps Hindi a lot, which is why the app passes the user's UI language. Hindi is still much
   harder than English: roughly one word in four is wrong, so the transcript is shown to the citizen and every
   complaint goes through the confirmation card before it is filed.

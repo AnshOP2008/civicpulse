@@ -133,6 +133,28 @@
    "cer": 0.0204,
    "sec_per_clip": 1.145,
    "device": "cuda"
+  },
+  {
+   "model": "large-v3",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "hi",
+   "wer": 0.2554,
+   "cer": 0.0982,
+   "sec_per_clip": 7.568,
+   "device": "cuda"
+  },
+  {
+   "model": "large-v3",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "en",
+   "wer": 0.0459,
+   "cer": 0.0205,
+   "sec_per_clip": 1.679,
+   "device": "cuda"
   }
  ]
 }
