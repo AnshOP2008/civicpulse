@@ -197,3 +197,11 @@ differences of ±0.01 are within noise. The previous `flood_{h}.joblib` files st
 - **End-to-end tests** (`apps/web/e2e`, Playwright, desktop and phone sizes; `npm run e2e`): sign-up form, post / like
   / comment, filing a complaint through the chat (including the duplicate "+1 / Me too" path), climate / map /
   scorecard pages, no sideways scrolling on the main pages at phone width, and switching to Hindi.
+
+## Live deployment (Render free plan)
+- Light build (`deploy/render/`): TF-IDF router instead of the fine-tuned model, no server-side Whisper, 512 MB RAM.
+- Render's free plan shares one outgoing IP between many apps, and `api.open-meteo.com` answered it with HTTP 429.
+  The app now retries briefly, then asks Open-Meteo's `previous-runs-api` / `historical-forecast-api` hosts with the
+  same query (values checked identical), and only then serves the last real reading (<= 6 h, marked stale).
+- Checked on the live link: 51 API checks across citizen, officer, supervisor and admin, plus the full complaint loop
+  (file → auto-route → officer proof photo → resolve → citizen confirms → closed).
