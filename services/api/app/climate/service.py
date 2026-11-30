@@ -67,7 +67,7 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
                                                       daily.get("uv_index_max", [])) if t >= today]
         valid_past = [p["rain_mm"] for p in past if p["rain_mm"] is not None]
         out["weather"] = {
-            "available": True, "source": w["source"], "retrieved_at": w["retrieved_at"],
+            "available": True, "source": w["source"], "retrieved_at": w["retrieved_at"], "stale": bool(w.get("stale")),
             "current": {"temperature_c": cur.get("temperature_2m"), "feels_like_c": cur.get("apparent_temperature"),
                         "humidity_pct": cur.get("relative_humidity_2m"), "precipitation_mm": cur.get("precipitation"),
                         "wind_kmh": cur.get("wind_speed_10m"), "gust_kmh": cur.get("wind_gusts_10m"),
@@ -104,7 +104,7 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
               for t, q, p25, p10 in zip(hourly.get("time", []), hourly.get("us_aqi", []), hourly.get("pm2_5", []),
                                         hourly.get("pm10", [])) if t[:13] >= now_hour]
         next24 = [x["us_aqi"] for x in fc[:24] if x["us_aqi"] is not None]
-        out["air"] = {"available": True, "source": a["source"], "retrieved_at": a["retrieved_at"],
+        out["air"] = {"available": True, "source": a["source"], "retrieved_at": a["retrieved_at"], "stale": bool(a.get("stale")),
                       "basis": "CAMS model estimate (US AQI scale), not a ground-station reading.",
                       "current": {"us_aqi": cur.get("us_aqi"), "pm2_5": cur.get("pm2_5"), "pm10": cur.get("pm10"),
                                   "no2": cur.get("nitrogen_dioxide"), "o3": cur.get("ozone"), "co": cur.get("carbon_monoxide"),
@@ -122,7 +122,7 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
     r = env["river"]
     if r["available"]:
         daily = r["data"].get("daily", {})
-        out["river"] = {"available": True, "source": r["source"], "retrieved_at": r["retrieved_at"],
+        out["river"] = {"available": True, "source": r["source"], "retrieved_at": r["retrieved_at"], "stale": bool(r.get("stale")),
                         "basis": "GloFAS modelled discharge on a ~5 km grid; the nearest grid river may differ from yours.",
                         "series": [{"date": t, "discharge": q, "mean": m, "max": mx}
                                    for t, q, m, mx in zip(daily.get("time", []), daily.get("river_discharge", []),

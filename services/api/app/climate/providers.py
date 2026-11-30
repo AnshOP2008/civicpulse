@@ -1,7 +1,9 @@
 """Keyless live providers: Open-Meteo weather, CAMS air quality, GloFAS river discharge.
 
-Every result says whether it is available. A failed call is reported as unavailable; no reading is ever
-substituted or invented."""
+Every result says whether it is available. A failed call is retried briefly; if the provider is still down, the last
+real response for the same request (at most 6 h old) is served, marked stale with its original time. Nothing is
+ever invented, and with no earlier response the result is reported as unavailable."""
+import logging
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +16,10 @@ USER_AGENT = "civic-climate-app/1.0 (community climate prototype)"
 TZ = "Asia/Kolkata"
 _cache: dict[tuple, tuple[float, object]] = {}
 _lock = threading.Lock()
+_last_good: dict[str, tuple[float, str, dict]] = {}     # url -> (epoch, iso time, response)
+STALE_MAX_S = 6 * 3600
+RETRY_WAITS = (1.0, 3.0)
+log = logging.getLogger("app.climate")
 
 SOURCES = {
     "weather": "https://open-meteo.com/en/docs",
@@ -26,7 +32,7 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def fetch_json(url: str, *, timeout: float = 12) -> dict:
+def _get_once(url: str, timeout: float) -> dict:
     r = httpx.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     r.raise_for_status()
     if len(r.content) > 20_000_000:
@@ -35,6 +41,37 @@ def fetch_json(url: str, *, timeout: float = 12) -> dict:
     if not isinstance(data, dict) or data.get("error"):
         raise ValueError(str(data.get("reason") if isinstance(data, dict) else "bad response"))
     return data
+
+
+def _retryable(e: Exception) -> bool:
+    if isinstance(e, httpx.HTTPStatusError):
+        return e.response.status_code == 429 or e.response.status_code >= 500
+    return isinstance(e, (httpx.TimeoutException, httpx.TransportError))
+
+
+def fetch_json(url: str, *, timeout: float = 20) -> dict:
+    """GET JSON with brief retries (rate limits, timeouts, 5xx). Falls back to the last real response for the same URL
+    (<= 6 h old) with "_stale_from" set to its original time; raises if there is none."""
+    host = url.split("/")[2]
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            data = _get_once(url, timeout)
+            with _lock:
+                if len(_last_good) > 256:
+                    _last_good.clear()
+                _last_good[url] = (time.time(), now_iso(), data)
+            return data
+        except (httpx.HTTPError, ValueError, OSError) as e:
+            code = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else type(e).__name__
+            log.warning("provider %s failed (%s), attempt %d", host, code, attempt + 1)
+            if attempt < len(RETRY_WAITS) and _retryable(e):
+                time.sleep(RETRY_WAITS[attempt])
+                continue
+            with _lock:
+                hit = _last_good.get(url)
+            if hit and time.time() - hit[0] <= STALE_MAX_S:
+                return {**hit[2], "_stale_from": hit[1]}
+            raise
 
 
 def cached(key: tuple, ttl: float, loader):
@@ -52,7 +89,10 @@ def cached(key: tuple, ttl: float, loader):
 
 def _one(name: str, url: str) -> dict:
     try:
-        return {"available": True, "data": fetch_json(url), "source": SOURCES[name], "retrieved_at": now_iso()}
+        data = fetch_json(url)
+        stale = data.pop("_stale_from", None)
+        return {"available": True, "data": data, "source": SOURCES[name], "retrieved_at": stale or now_iso(),
+                **({"stale": True} if stale else {})}
     except (httpx.HTTPError, ValueError, OSError):
         return {"available": False, "error": "Live data is temporarily unavailable. Retry later.",
                 "source": SOURCES[name], "retrieved_at": now_iso()}

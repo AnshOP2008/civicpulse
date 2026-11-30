@@ -265,7 +265,7 @@ export interface ClimateWarning {
 }
 export interface Unavailable { available: false; error?: string; reason?: string; source?: string }
 export interface ClimateWeather {
-  available: true; source: string; retrieved_at: string;
+  available: true; source: string; retrieved_at: string; stale?: boolean;
   current: { temperature_c: number | null; feels_like_c: number | null; humidity_pct: number | null;
              precipitation_mm: number | null; wind_kmh: number | null; gust_kmh: number | null;
              wind_dir_deg: number | null; is_day: number | null; weather_code: number | null; weather: Bilingual; time: string };
@@ -277,7 +277,7 @@ export interface ClimateWeather {
   rain_last_30d_mm: number | null; rain_next_7d_mm: number | null;
 }
 export interface ClimateAir {
-  available: true; source: string; retrieved_at: string; basis: string;
+  available: true; source: string; retrieved_at: string; stale?: boolean; basis: string;
   current: { us_aqi: number | null; pm2_5: number | null; pm10: number | null; no2: number | null; o3: number | null;
              co: number | null; so2: number | null; band: AqiBand | null; time: string };
   forecast: { time: string; us_aqi: number | null; pm2_5: number | null; pm10: number | null }[];

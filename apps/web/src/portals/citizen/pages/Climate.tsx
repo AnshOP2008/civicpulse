@@ -82,7 +82,10 @@ function Weather({ s }: { s: ClimateSummary }) {
           </li>
         ))}
       </ol>
-      <p className="text-muted-foreground text-xs">{t('climate.updated', { time: fmt.time(w.retrieved_at) })}</p>
+      <p className="text-muted-foreground text-xs">
+        {t('climate.updated', { time: fmt.time(w.retrieved_at) })}
+        {w.stale ? ` · ${t('climate.stale_note')}` : ''}
+      </p>
     </Section>
   );
 }

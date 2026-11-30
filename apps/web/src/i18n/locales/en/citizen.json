@@ -853,7 +853,8 @@
     "flood_limit_2": "GloFAS discharge is a ~5 km modelled grid, not a river gauge; an event here is high modelled flow, not a confirmed inundation.",
     "flood_limit_3": "Follow official warnings (IMD, CWC, NDMA Sachet) for evacuation decisions.",
     "drought_note": "SPI-1/SPI-3 (gamma fit, 2015–2021 calendar-month baseline) and soil-moisture z-score; class = worst of SPI-3 and soil anomaly. Seven-year baseline: indicative, not an official drought declaration.",
-    "official_notice": "Read agency instructions and the official source. A missing, expired or unavailable alert never means all-clear; check the official portal for the current situation."
+    "official_notice": "Read agency instructions and the official source. A missing, expired or unavailable alert never means all-clear; check the official portal for the current situation.",
+    "stale_note": "the weather service is not answering, so this is the latest reading we have"
   },
   "profile": {
     "level": "Level {{n}}",
