@@ -28,8 +28,26 @@ Choices made while building, with the reason for each.
   the citizen confirms the fix.
 
 ## Speech
-- Primary: the browser's Web Speech API (`hi-IN` / `en-IN`). Fallback: local faster-whisper (`small`, CPU),
-  loaded on first use; `WHISPER_MODEL=` disables it. Typing always works.
+- Primary: the browser's Web Speech API (`hi-IN` / `en-IN`). Fallback: local faster-whisper (`large-v3-turbo`, CPU
+  int8), loaded on first use; `WHISPER_MODEL=` disables it (the free Render build does). Typing always works.
+- **Measured** (`ml/speech/eval_whisper.py`, `ml/speech/results.json`): 120 random clips per language from the Google
+  FLEURS test split (read speech): Hindi `hi_in`, English `en_us` (FLEURS has no Indian-English set; no open Hinglish
+  speech test set was found, so code-mixed speech is not measured). Word error rate (WER) / character error rate:
+
+  | Model, settings | Hindi WER / CER | English WER / CER |
+  |---|---|---|
+  | small, language auto-detected | 61.1% / 32.8% | 6.0% / 2.5% |
+  | small, language set, beam 5 | 54.3% / 24.8% | 6.0% / 2.5% |
+  | small, language set, beam 1 | 56.0% / 26.0% | 6.6% / 2.8% |
+  | small, language set, beam 5, VAD (old default) | 53.7% / 24.7% | 6.2% / 2.6% |
+  | medium, language set | 38.6% / 17.1% | 5.0% / 2.3% |
+  | **large-v3-turbo, language set (shipped)** | **28.6% / 10.8%** | **4.7% / 2.0%** |
+
+  On this laptop's CPU, two Hindi clips of 12.9 s and 10.4 s took 3.8–7.7 s with `small`, 10.3 / 7.8 s with
+  `medium` and 7.8 / 7.2 s with `large-v3-turbo`, so turbo costs about the same time as `medium` for far fewer errors.
+  Setting the language helps Hindi a lot, which is why the app passes the user's UI language. Hindi is still much
+  harder than English: roughly one word in four is wrong, so the transcript is shown to the citizen and every
+  complaint goes through the confirmation card before it is filed.
 
 ## Community feed
 - Posts are flagged / solved / update, with up to four photos (re-encoded to WebP, EXIF removed), a category, and

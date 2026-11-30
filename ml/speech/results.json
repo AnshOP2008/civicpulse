@@ -1,0 +1,138 @@
+{
+ "dataset": "google/fleurs test (hi_in, en_us)",
+ "n_per_language": 120,
+ "results": [
+  {
+   "model": "small",
+   "forced_language": false,
+   "beam": 5,
+   "vad": false,
+   "lang": "hi",
+   "wer": 0.6105,
+   "cer": 0.3278,
+   "sec_per_clip": 5.131,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": false,
+   "beam": 5,
+   "vad": false,
+   "lang": "en",
+   "wer": 0.0599,
+   "cer": 0.025,
+   "sec_per_clip": 1.004,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "hi",
+   "wer": 0.543,
+   "cer": 0.2484,
+   "sec_per_clip": 6.027,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "en",
+   "wer": 0.0599,
+   "cer": 0.025,
+   "sec_per_clip": 1.057,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": true,
+   "beam": 1,
+   "vad": false,
+   "lang": "hi",
+   "wer": 0.5597,
+   "cer": 0.2597,
+   "sec_per_clip": 4.957,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": true,
+   "beam": 1,
+   "vad": false,
+   "lang": "en",
+   "wer": 0.0657,
+   "cer": 0.0284,
+   "sec_per_clip": 0.438,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": true,
+   "beam": 5,
+   "vad": true,
+   "lang": "hi",
+   "wer": 0.5369,
+   "cer": 0.2468,
+   "sec_per_clip": 6.27,
+   "device": "cuda"
+  },
+  {
+   "model": "small",
+   "forced_language": true,
+   "beam": 5,
+   "vad": true,
+   "lang": "en",
+   "wer": 0.0624,
+   "cer": 0.0263,
+   "sec_per_clip": 1.109,
+   "device": "cuda"
+  },
+  {
+   "model": "medium",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "hi",
+   "wer": 0.3862,
+   "cer": 0.1708,
+   "sec_per_clip": 7.134,
+   "device": "cuda"
+  },
+  {
+   "model": "medium",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "en",
+   "wer": 0.0499,
+   "cer": 0.0232,
+   "sec_per_clip": 1.375,
+   "device": "cuda"
+  },
+  {
+   "model": "large-v3-turbo",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "hi",
+   "wer": 0.2862,
+   "cer": 0.1075,
+   "sec_per_clip": 4.55,
+   "device": "cuda"
+  },
+  {
+   "model": "large-v3-turbo",
+   "forced_language": true,
+   "beam": 5,
+   "vad": false,
+   "lang": "en",
+   "wer": 0.0474,
+   "cer": 0.0204,
+   "sec_per_clip": 1.145,
+   "device": "cuda"
+  }
+ ]
+}

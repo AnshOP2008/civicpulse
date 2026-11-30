@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     database_url: str = SQLITE_URL
     auto_seed: bool = False                # seed the demo city at startup when an empty SQLite database is in use
     public_api_url: str = ""               # base of Media.url; defaults to the request host
-    whisper_model: str = "small"          # faster-whisper size for /speech/transcribe; "" disables it
+    whisper_model: str = "large-v3-turbo"  # faster-whisper size (chosen in ml/speech/eval_whisper.py) for /speech/transcribe; "" disables it
     whisper_device: str = "cpu"
     embedding_model: str = "intfloat/multilingual-e5-small"
     use_embeddings: bool = True            # try sentence-transformers; fall back to lexical

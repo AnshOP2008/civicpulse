@@ -57,7 +57,7 @@ npm run typecheck; npm run test:i18n; npm run build
 ## Optional settings
 
 See `services/api/.env.example` and `apps/web/.env.example`. Nothing needs an API key. Speech-to-text uses the
-browser's speech input; a local Whisper model (`WHISPER_MODEL`, default `small`) is the fallback and is downloaded
+browser's speech input; a local Whisper model (`WHISPER_MODEL`, default `large-v3-turbo`, ~1.6 GB) is the fallback and is downloaded
 on its first use.
 
 ## Routing model weights
