@@ -5,7 +5,8 @@
   status mix, log-normal resolution times, ratings 3–5, real hash-chained timelines, embeddings.
 - Story scenarios: live wire (Kukatpally), Miyapur pothole incident (32 supporters), Charminar/Falaknuma
   contaminated-water spike (last 48 h), suspicious streetlight closure (Ameerpet), Malakpet drainage reopened 3x.
-- model_versions v1. Demo accounts sign in with a username and the shared demo password (see RUNNING.md).
+- model_versions v1. Every demo account's password is its username (demo data only; see DEMO_ACCOUNTS.md).
+- Staff work: officer messages, supervisor routing corrections and review decisions, decided appeals, reassignments.
 Usage: python ml/seed_db.py [--n 600]
 """
 import argparse
@@ -34,12 +35,20 @@ from app.models import (AlertRow, Comment, Post, PostLike, RewardEvent, Appeal, 
 from app.pipeline import audit, scoring  # noqa: E402
 from app.refdata import departments, wards  # noqa: E402
 
-PASSWORD = "Demo@2026"
+
+
+def password_for(username: str) -> str:
+    """Demo accounts only: the password is the username, so anyone trying the demo can sign in."""
+    return username
+
+
 DEPTS = [d["id"] for d in departments() if d["id"] != "other"]
 ZONE_CODE = {"Serilingampally": "SLP", "Kukatpally": "KKP", "Khairatabad": "KHB", "Secunderabad": "SEC", "Charminar": "CHR", "LB Nagar": "LBN"}
 DEMO = [
     ("citizen", "lakshmi", "Lakshmi Devi", "en", None, [], "Kukatpally", None),
     ("citizen", "imran", "Imran Khan", "hi", None, [], "Charminar", None),
+    ("citizen", "bob", "Bob Mathew", "en", None, [], "Kondapur", None),
+    ("citizen", "sunita", "Sunita Rao", "hi", None, [], "LB Nagar", None),
     ("officer", "ravi.roads", "Ravi Kumar", "en", "roads", ["Kukatpally", "Serilingampally"], "Kukatpally", "AE Roads"),
     ("officer", "sunitha.lights", "Sunitha Reddy", "en", "streetlights", ["Kukatpally", "Khairatabad", "Serilingampally"], "Khairatabad", "AE Electrical"),
     ("officer", "farhan.water", "Farhan Ali", "en", "water", ["Charminar"], "Charminar", "Manager, Water Supply"),
@@ -80,10 +89,12 @@ def wipe(db):
 
 def seed_people(db, rng):
     people = {}
-    pw = hash_password(PASSWORD)
     for role, uname, name, lang, dep, zones, home, desig in DEMO:
         wids = [w["id"] for w in wards() if w["zone"] in zones]
-        p = Profile(id=local_id(uname), role=role, name=name, username=uname, password_hash=pw, preferred_language=lang,
+        hw = ward_by_name(home) if role == "citizen" and home else None
+        p = Profile(id=local_id(uname), role=role, name=name, username=uname, password_hash=hash_password(password_for(uname)),
+                    preferred_language=lang, home_lat=hw["lat"] if hw else None, home_lng=hw["lng"] if hw else None,
+                    home_label=home if hw else None,
                     department_id=dep, ward_ids=wids, zone=zones[0] if zones else None, designation=desig,
                     office_name=f"GHMC {home} Circle Office" if home else "GHMC Head Office", office_phone=None)
         db.add(p)
@@ -95,7 +106,8 @@ def seed_people(db, rng):
                 continue
             nm = f"{rng.choice(FIRST)} {rng.choice(LAST)}"
             uname = f"{dep}.{code.lower()}"
-            db.add(Profile(id=local_id(uname), role="officer", name=nm, username=uname, password_hash=pw, department_id=dep,
+            db.add(Profile(id=local_id(uname), role="officer", name=nm, username=uname, password_hash=hash_password(password_for(uname)),
+                           department_id=dep,
                            ward_ids=[w["id"] for w in wards() if w["zone"] == zone], zone=zone,
                            designation=f"AE {dep.replace('_', ' ').title()}", office_name=f"{zone} Zonal Office"))
     db.flush()
@@ -313,6 +325,157 @@ def seed_stories(db, rng, rows, people, nid):
     db.add(AlertRow(kind="repeated_reopen", severity="warning", title_en=f"{g5.id} reopened 3 times",
                     detail_en="Citizen rejected the resolution 3 times; supervisor review needed.", grievance_ids=[g5.id],
                     dedupe_key=f"reopen:{g5.id}:3", ward_id=mk["id"], category="drainage", created_at=now - timedelta(days=7)))
+    # 6. Genuinely ambiguous complaints (two departments could own them). They go to the supervisor; a routing
+    #    correction is recorded only where the model's own choice differs from the department a supervisor picks.
+    ambiguous = [
+        ("Water from a burst pipe has washed away part of the road near the bus stop", "en", "water", "Ameerpet", "high"),
+        ("Garbage is blocking the storm drain and the whole street floods when it rains", "en", "drainage", "Malakpet", "high"),
+        ("The traffic signal has had no power since the transformer near it blew up", "en", "power", "Kukatpally", "high"),
+        ("Open drain ke paas ruke paani mein machhar pal rahe hain, school ke bachche bimar ho rahe hain", "code_mixed", "health", "Uppal", "high"),
+        ("The street light pole is leaning dangerously over the footpath", "en", "streetlights", "Madhapur", "high"),
+        ("हमारी गली में पीने के पानी में सीवर का गंदा पानी मिल रहा है", "hi", "water", "Falaknuma", "critical"),
+        ("Illegal construction has blocked the nala and rain water is entering houses", "en", "town_planning", "LB Nagar", "medium"),
+        ("Toote hue footpath ki wajah se log road par chalne ko majboor hain, traffic bhi ruk jaata hai", "code_mixed", "roads", "Begumpet", "medium"),
+    ]
+    for k, (text, bucket, cat, place, urg) in enumerate(ambiguous):
+        w = ward_by_name(place)
+        row = {"text_original": text, "language": "en" if bucket == "en" else "hi", "lang_bucket": bucket,
+               "script": "native" if bucket != "code_mixed" else "latin", "is_code_mixed": bucket == "code_mixed",
+               "text_en": text, "category": cat, "sub_department": None, "urgency": urg, "hazards": [], "ward_id": w["id"]}
+        make_grievance(db, nid(), row, now - timedelta(hours=6 + 9 * k), "needs_review", rng,
+                       citizen=[lak, imr, people["bob"], people["sunita"]][k % 4], w=w)
+
+
+# Officer replies (English, Hindi) per department: what officers actually say when they pick up a complaint.
+OFFICER_MSGS = {
+    "roads": [("Our team inspected the spot today. Patching is scheduled for tomorrow morning.",
+               "हमारी टीम ने आज जगह का निरीक्षण किया। कल सुबह मरम्मत का काम होगा।"),
+              ("Material has been ordered; the road will be repaired within two days.",
+               "सामग्री मँगा ली गई है; दो दिन में सड़क की मरम्मत हो जाएगी।")],
+    "streetlights": [("The fitting has been checked. A new lamp will be installed this evening.",
+                      "फिटिंग की जाँच हो गई है। आज शाम नया लैंप लगा दिया जाएगा।"),
+                     ("A cable fault was found; the electrical team is replacing it today.",
+                      "केबल में खराबी मिली है; बिजली टीम आज उसे बदल रही है।")],
+    "water": [("Samples have been taken for testing. Please boil drinking water until we confirm it is safe.",
+               "पानी के नमूने जाँच के लिए लिए गए हैं। पुष्टि होने तक पानी उबालकर पिएँ।"),
+              ("A leaking valve was found and is being repaired. Supply will be normal by tonight.",
+               "एक लीक वाल्व मिला है, उसकी मरम्मत हो रही है। आज रात तक पानी सामान्य हो जाएगा।")],
+    "drainage": [("A desilting crew has been sent. The drain will be cleared today.",
+                  "नाली साफ़ करने वाली टीम भेज दी गई है। आज नाली साफ़ हो जाएगी।"),
+                 ("The blockage is deep inside the line; a jetting machine is booked for tomorrow.",
+                  "रुकावट लाइन के अंदर गहरी है; कल जेटिंग मशीन लगाई जाएगी।")],
+    "sanitation": [("The garbage point has been added to today's collection route.",
+                    "इस कूड़े की जगह को आज के कलेक्शन रूट में जोड़ दिया गया है।")],
+    "power": [("A lineman has been assigned and will visit within four hours.",
+               "एक लाइनमैन को काम सौंपा गया है, वह चार घंटे में पहुँचेगा।")],
+    "traffic": [("The signal controller has been reset; a technician will check it again tomorrow.",
+                 "सिग्नल कंट्रोलर रीसेट कर दिया गया है; कल तकनीशियन फिर से जाँच करेगा।")],
+}
+GENERIC_MSG = ("We have received your complaint and the field team will visit soon.",
+               "आपकी शिकायत मिल गई है, फ़ील्ड टीम जल्द ही आएगी।")
+APPEAL_REASONS = ["The officer marked it fixed, but the problem is still there.",
+                  "Nobody came to the site; it was closed without any work."]
+APPEAL_NOTES = {"upheld": "Site visit confirmed the problem is still there; reopened.",
+                "dismissed": "Proof photo and site visit show the work was done."}
+
+
+def _after_last_event(db, gid, rng, max_h=20):
+    from sqlalchemy import func, select
+    last = db.scalar(select(func.max(TimelineEvent.created_at)).where(TimelineEvent.grievance_id == gid))
+    now = clock.now()
+    t = (last or now) + timedelta(minutes=rng.randint(20, max_h * 60))
+    return min(t, now - timedelta(minutes=rng.randint(5, 90)))
+
+
+def _note(db, user_id, gid, type_, en, hi, body_en, body_hi, lang, t, read):
+    use_hi = lang == "hi"
+    db.add(Notification(user_id=user_id, grievance_id=gid, type=type_, link=f"/app/complaints/{gid}", read=read, created_at=t,
+                        title={"original": hi if use_hi else en, "en": en, "lang": "hi" if use_hi else "en"},
+                        body={"original": body_hi if use_hi else body_en, "en": body_en, "lang": "hi" if use_hi else "en"}))
+
+
+def seed_staff_work(db, rng, people):
+    """What officers, the supervisor and the administrator did in this demo city, recorded the way the real endpoints
+    record it: messages to citizens, routing corrections, review-queue decisions, appeals and reassignments."""
+    from sqlalchemy import select
+    sup = people["supervisor"]
+    db.flush()
+    gs = db.execute(select(Grievance).order_by(Grievance.id)).scalars().all()
+    # 1. Officers reply to citizens on complaints they are working on (citizen-owned ones first).
+    working = [g for g in gs if g.status in ("in_progress", "assigned") and g.assigned_officer_id]
+    working.sort(key=lambda g: (g.citizen_id is None, g.created_at))
+    for g in working[:70]:
+        off = db.get(Profile, g.assigned_officer_id)
+        en, hi = rng.choice(OFFICER_MSGS.get(g.category, [GENERIC_MSG]))
+        t = _after_last_event(db, g.id, rng)
+        lang = "hi" if g.language == "hi" else "en"
+        db.add(Message(grievance_id=g.id, sender="officer", sender_name=off.name, created_at=t,
+                       text={"original": hi if lang == "hi" else en, "en": en, "lang": lang}))
+        g.first_response_at = g.first_response_at or t
+        audit.add_event(db, g.id, "message", "Officer sent a message to the citizen", actor_role="officer", actor_id=off.id,
+                        actor_name=off.name, at=t)
+        if g.citizen_id:
+            _note(db, g.citizen_id, g.id, "message", "New message from the officer", "अधिकारी का नया संदेश", en, hi, lang, t,
+                  read=rng.random() < 0.5)
+    # 2. Supervisor corrections of the routing model (these feed the admin's "retrain" button).
+    def suggested(g):
+        e = (g.routing or {}).get("explanation_en", "")
+        return e.split("model suggested ")[-1].rstrip(")") if "model suggested" in e else None
+
+    def correct(g, frm, t):
+        db.add(RoutingCorrection(grievance_id=g.id, from_department=frm, to_department=g.category,
+                                 text_original=g.description_masked, by_user=sup.id, created_at=t))
+        audit.add_event(db, g.id, "reassigned", f"Department changed {frm} → {g.category}: Supervisor routing decision",
+                        actor_role="supervisor", actor_id=sup.id, actor_name=sup.name, at=t)
+
+    for g in [x for x in gs if x.status != "needs_review" and suggested(x)][:40]:
+        correct(g, suggested(g), _after_last_event(db, g.id, rng, 2))
+    # 3. Review queue: the supervisor decided all but the 4 newest low-confidence complaints (left for the demo).
+    queue = sorted([g for g in gs if g.status == "needs_review"], key=lambda g: g.created_at)
+    for g in queue[:-4]:
+        t = _after_last_event(db, g.id, rng, 6)
+        frm = suggested(g)
+        g.routing = {**g.routing, "method": "human", "needs_review": False}
+        if frm:
+            correct(g, frm, t)
+        else:
+            audit.add_event(db, g.id, "route_decided", f"Supervisor confirmed the department: {g.category}",
+                            actor_role="supervisor", actor_id=sup.id, actor_name=sup.name, at=t)
+        off = officer_for(db, g.category, g.ward_id)
+        if off:
+            g.status, g.assigned_officer_id = "assigned", off.id
+            audit.add_event(db, g.id, "assigned", f"Assigned to {off.name} ({off.designation})",
+                            payload={"officer_id": off.id}, at=t + timedelta(minutes=1))
+    # 4. Appeals: citizens appealed some closures; the supervisor upheld one (reopened) and dismissed the others.
+    closed = [g for g in gs if g.status == "closed" and g.citizen_id][:4]
+    for k, g in enumerate(closed):
+        t = _after_last_event(db, g.id, rng, 30)
+        decision = "upheld" if k == 0 else "dismissed"
+        reason, note = APPEAL_REASONS[k % 2], APPEAL_NOTES[decision]
+        db.add(Appeal(grievance_id=g.id, reason={"original": reason, "en": reason, "lang": "en"}, status=decision,
+                      decision_note={"original": note, "en": note, "lang": "en"}, decided_by=sup.id, created_at=t,
+                      decided_at=t + timedelta(hours=5)))
+        audit.add_event(db, g.id, "appeal_filed", "Citizen filed an appeal", actor_role="citizen", actor_id=g.citizen_id, at=t)
+        audit.add_event(db, g.id, "appeal_decided", f"Appeal {decision}: {note}", actor_role="supervisor", actor_id=sup.id,
+                        actor_name=sup.name, at=t + timedelta(hours=5))
+        if decision == "upheld":
+            g.status, g.reopen_count, g.closed_at = "reopened", (g.reopen_count or 0) + 1, None
+            g.escalation_level = max(1, g.escalation_level or 0)
+            audit.add_event(db, g.id, "reopened", "Reopened (appeal upheld by supervisor)", at=t + timedelta(hours=5, minutes=1))
+        hi_word = "स्वीकार" if decision == "upheld" else "अस्वीकार"
+        _note(db, g.citizen_id, g.id, "status", "Appeal decided", "अपील पर फ़ैसला", f"Your appeal on {g.id} was {decision}.",
+              f"{g.id} पर आपकी अपील {hi_word} की गई।", "en", t + timedelta(hours=5), read=False)
+    # 5. Workload balancing: a few complaints moved between officers of the same department.
+    for g in [x for x in working if x.citizen_id is None][70:82]:
+        cands = db.execute(select(Profile).where(Profile.role == "officer", Profile.department_id == g.category,
+                                                 Profile.id != g.assigned_officer_id)).scalars().all()
+        cands = [o for o in cands if g.ward_id in (o.ward_ids or [])] or cands
+        if not cands:
+            continue
+        o = rng.choice(cands)
+        g.assigned_officer_id = o.id
+        audit.add_event(db, g.id, "reassigned", f"Assigned to {o.name} ({o.designation}) to balance workload",
+                        actor_role="supervisor", actor_id=sup.id, actor_name=sup.name, at=_after_last_event(db, g.id, rng, 10))
 
 
 def main(quick=False, n_grievances=600, seed=2026):
@@ -327,7 +490,7 @@ def main(quick=False, n_grievances=600, seed=2026):
         people = seed_people(db, rng)
         assets = seed_assets(db, rng)
         nid = Ids()
-        citizens = [people["lakshmi"], people["imran"]]
+        citizens = [people[u] for u in ("lakshmi", "imran", "bob", "sunita")]
         pool = rng.sample(rows, min(n_grievances, len(rows)))
         statuses, weights = zip(*STATUS_MIX)
         for i, r in enumerate(pool):
@@ -342,10 +505,11 @@ def main(quick=False, n_grievances=600, seed=2026):
             if r["category"] in ASSET_TYPES and rng.random() < 0.25:
                 cand = [a for d, a in assets if d == r["category"] and a.ward_id == r["ward_id"]]
                 asset = cand[0].id if cand else None
-            make_grievance(db, nid(), r, c, st, rng, citizen=citizens[i % 2] if i % 9 == 0 else None, asset=asset)
+            make_grievance(db, nid(), r, c, st, rng, citizen=citizens[(i // 4) % len(citizens)] if i % 4 == 0 else None, asset=asset)
         seed_stories(db, rng, rows, people, nid)
+        seed_staff_work(db, rng, people)
         from seed_feed import seed_feed
-        n_posts = seed_feed(db, rng, people, PASSWORD)
+        n_posts = seed_feed(db, rng, people)
         m = classifier.metrics()
         db.add(ModelVersion(version=m.get("model_version", "v1"), metrics={k: m.get(k) for k in ("accuracy", "macro_f1", "n_train", "n_test")},
                             corrections_used=0, is_active=True))

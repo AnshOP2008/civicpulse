@@ -75,7 +75,12 @@
     "no_account": "New here?",
     "create_link": "Create an account",
     "have_account": "Already have an account?",
-    "sign_in_link": "Sign in"
+    "sign_in_link": "Sign in",
+    "demo_hint": "Demo city — tap an account to fill it in (the password is the same as the username):",
+    "demo_role_citizen": "citizen",
+    "demo_role_officer": "officer",
+    "demo_role_supervisor": "supervisor",
+    "demo_role_admin": "admin"
   },
   "onboarding": {
     "title": "Choose your language",
@@ -336,7 +341,7 @@
     "will_go_to": "Will go to: {{dept}}{{zone}} · {{officer}}",
     "zone": " · {{zone}} zone",
     "officer_tbd": "an officer will be assigned",
-    "confidence": "Model confidence",
+    "confidence": "How sure the app is",
     "needs_review": "Our model is not sure about the department. A supervisor will check it before it is assigned.",
     "priority": "Priority",
     "sla": "Should be resolved within {{hours}} hours",
@@ -809,7 +814,7 @@
     "air": "Air quality",
     "units_ugm3": "Pollutants in µg/m³.",
     "aqi_forecast": "Air quality forecast (next 72 hours)",
-    "our_model": "Our air-quality model",
+    "our_model": "Air quality ahead",
     "in_hours": "in {{h}} h",
     "rain": "Rainfall",
     "rain_30d": "Last 30 days",
@@ -845,7 +850,7 @@
     "no_warnings": "No storm, heavy-rain, heat or poor-air warnings for your area in the forecast.",
     "rain_unit": "Daily rain in mm",
     "model_error": "Typical error ±{{mae}} (±{{base}} if we assumed no change)",
-    "model_note": "Trained on 10 Telangana cities; errors measured on unseen data ({{period}}). Forecasts the CAMS model AQI.",
+    "model_note": "Our own forecast, trained on 10 Telangana cities and checked on data it had never seen ({{period}}). \"Usually within ±\" is its average error on that check.",
     "aqi_basis": "CAMS model estimate (US AQI scale), not a ground-station reading.",
     "station_corrected": "Adjusted to Hyderabad's ground monitor: {{v}} (typical error ±{{mae}}, vs ±{{raw}} unadjusted; tested {{period}})",
     "flood_event_def": "An event is river discharge above the 95th percentile of 2015–2021 for that district.",
@@ -854,7 +859,13 @@
     "flood_limit_3": "Follow official warnings (IMD, CWC, NDMA Sachet) for evacuation decisions.",
     "drought_note": "SPI-1/SPI-3 (gamma fit, 2015–2021 calendar-month baseline) and soil-moisture z-score; class = worst of SPI-3 and soil anomaly. Seven-year baseline: indicative, not an official drought declaration.",
     "official_notice": "Read agency instructions and the official source. A missing, expired or unavailable alert never means all-clear; check the official portal for the current situation.",
-    "stale_note": "the weather service is not answering, so this is the latest reading we have"
+    "stale_note": "the weather service is not answering, so this is the latest reading we have",
+    "how_it_works": "How this works",
+    "day_24": "Tomorrow",
+    "day_48": "In 2 days",
+    "day_72": "In 3 days",
+    "usually_within": "Usually within ±{{v}}",
+    "station_info": "Near the Hyderabad US-consulate air monitor, the forecast is adjusted to that real monitor: the public model usually reads too low there."
   },
   "profile": {
     "level": "Level {{n}}",
@@ -934,20 +945,30 @@
     "col_filed": "Filed",
     "col_open": "Open",
     "col_resolved": "Resolved",
-    "col_median": "Median time to resolve",
-    "col_sla": "Resolved within SLA",
+    "col_median": "Typical time to fix",
+    "col_sla": "Fixed on time",
     "col_reopen": "Reopened",
     "col_appeal": "Appealed",
     "filed_one": "{{count}} complaint",
     "filed_other": "{{count}} complaints",
     "low_sample": "Fewer than 5 complaints: read these numbers with care.",
     "na": "–",
-    "legend": "Median time and SLA use resolved complaints only. Reopened and appealed are shares of all complaints filed in the period. “–” means there is nothing to measure yet."
+    "legend": "Time to fix and on-time share count fixed complaints only. Reopened and appealed are shares of all complaints filed in the period. “–” means there is nothing to measure yet."
   },
   "cluster": {
     "people_one": "{{count}} person reported this",
     "people_other": "{{count}} people reported this",
     "complaints_one": "({{count}} complaint)",
     "complaints_other": "({{count}} complaints nearby)"
+  },
+  "demo_limit": {
+    "short_routing": "Demo server: simpler department-matching model",
+    "short_speech": "Demo server: voice works in Chrome/Edge only",
+    "why": "Why is this limited?",
+    "title": "Limited on this free demo server",
+    "long_routing": "The free hosting has only 512 MB of memory, so it runs a smaller model to choose the department. It is right about 3 times in 4. The full model (about 94% correct) needs more memory.",
+    "long_speech": "Voice input uses your browser's own speech recognition (Chrome or Edge). The backup speech model that works in every browser is too large for the free server.",
+    "run_local": "To try every feature at full strength, run the app on your own computer — the steps are in the project's README.",
+    "readme": "Open the README on GitHub"
   }
 }

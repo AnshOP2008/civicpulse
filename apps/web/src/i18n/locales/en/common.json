@@ -185,7 +185,8 @@
   },
   "map": {
     "label": "Map",
-    "approximate_boundaries": "Approximate demo boundaries"
+    "approximate_boundaries": "Approximate demo boundaries",
+    "zoom_hint": "Pinch, or hold Ctrl and scroll, to zoom the map"
   },
   "placeholder": {
     "coming_soon": "This screen is being built.",

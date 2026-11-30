@@ -38,3 +38,4 @@ ml/models/aqi/station/
 # private notes, never published
 DEMO_SCRIPT.md
 INTERVIEW.md
+.e2e/

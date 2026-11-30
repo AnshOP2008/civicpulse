@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // One fresh citizen per test run, English UI. Covers the main citizen journeys end to end against the real API.
-const user = `e2e${Date.now().toString(36)}`;
+const user = `asha${Date.now().toString(36)}`;
 const password = 'E2e@12345';
 
 async function signIn(page: Page) {
@@ -11,7 +11,7 @@ async function signIn(page: Page) {
   });
   const r = await page.request.post('/api/v1/auth/login', { data: { username: user, password } });
   if (r.status() === 401) {
-    const s = await page.request.post('/api/v1/auth/signup', { data: { username: user, password, name: 'E2E Citizen' } });
+    const s = await page.request.post('/api/v1/auth/signup', { data: { username: user, password, name: 'Asha Verma' } });
     expect(s.status()).toBeLessThan(400);
   }
 }
@@ -22,7 +22,7 @@ test('sign up through the form', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one account is enough');
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
   await page.goto('/signup');
-  await page.locator('#name').fill('E2E Citizen');
+  await page.locator('#name').fill('Asha Verma');
   await page.locator('#username').fill(user);
   await page.locator('#password').fill(password);
   await page.locator('form button[type=submit]').click();
@@ -35,13 +35,13 @@ test('feed: post, like, comment', async ({ page }) => {
   await page.goto('/app');
   await expect(page.getByRole('heading').first()).toBeVisible();
   const r = await page.request.post('/api/v1/posts', {
-    data: { kind: 'flagged', category: 'roads', text: `E2E pothole check ${Date.now()}` },
+    data: { kind: 'flagged', category: 'roads', text: `Pothole near the bus stop ${Date.now()}` },
   });
   expect(r.status(), await r.text()).toBeLessThan(400);
   const post = await r.json();
   const id = post.id ?? post.post?.id;
   await page.goto(`/app/posts/${id}`);
-  await expect(page.getByText('E2E pothole check')).toBeVisible();
+  await expect(page.getByText('Pothole near the bus stop')).toBeVisible();
   const like = await page.request.post(`/api/v1/posts/${id}/like`);
   expect(like.status()).toBeLessThan(400);
   const c = await page.request.post(`/api/v1/posts/${id}/comments`, { data: { text: 'Seen it too' } });
@@ -74,7 +74,7 @@ test('report a complaint by text', async ({ page }) => {
   const sheet = page.getByTestId('duplicate-sheet');
   await expect(filed.or(sheet)).toBeVisible();
   if (await sheet.isVisible()) {
-    await expect(sheet).toContainText(/people reported this/i);
+    await expect(sheet).toContainText(/(person|people) reported this/i);
     await page.getByTestId('dup-support-0').click();
     await expect(page.getByTestId('support-celebration')).toBeVisible();
   }

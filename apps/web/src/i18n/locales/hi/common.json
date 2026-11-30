@@ -185,7 +185,8 @@
   },
   "map": {
     "label": "नक्शा",
-    "approximate_boundaries": "अनुमानित डेमो सीमाएँ"
+    "approximate_boundaries": "अनुमानित डेमो सीमाएँ",
+    "zoom_hint": "नक्शा ज़ूम करने के लिए दो उँगलियों से पिंच करें, या Ctrl दबाकर स्क्रॉल करें"
   },
   "placeholder": {
     "coming_soon": "यह स्क्रीन बन रही है।",

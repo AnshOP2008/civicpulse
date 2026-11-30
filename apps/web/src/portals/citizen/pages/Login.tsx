@@ -15,6 +15,15 @@ import { useAuth } from '@/lib/auth/useAuth';
 import { homeForRole, type Profile } from '@/lib/auth/types';
 import { usePrefs } from '@/lib/prefs/store';
 
+// Demo city accounts (password = username). Full list: DEMO_ACCOUNTS.md in the repository.
+const DEMO_ACCOUNTS: [string, 'citizen' | 'officer' | 'supervisor' | 'admin'][] = [
+  ['lakshmi', 'citizen'],
+  ['bob', 'citizen'],
+  ['sunitha.lights', 'officer'],
+  ['supervisor', 'supervisor'],
+  ['admin', 'admin'],
+];
+
 export default function Login() {
   const { t, i18n } = useTranslation('citizen');
   const auth = useAuth();
@@ -119,7 +128,7 @@ export default function Login() {
               type="password"
               autoComplete={signup ? 'new-password' : 'current-password'}
               required
-              minLength={signup ? 6 : 1}
+              minLength={1}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -128,6 +137,26 @@ export default function Login() {
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {signup ? t('login.create_cta') : t('login.sign_in_cta')}
           </Button>
+          {!signup && (
+            <div className="bg-surface-2 space-y-2 rounded-[var(--radius-lg)] p-3" data-testid="demo-accounts">
+              <p className="text-muted-foreground text-xs">{t('login.demo_hint')}</p>
+              <div className="flex flex-wrap gap-2">
+                {DEMO_ACCOUNTS.map(([u, role]) => (
+                  <button
+                    key={u}
+                    type="button"
+                    className="border-border bg-surface hover:border-primary rounded-full border px-3 py-1 text-xs"
+                    onClick={() => {
+                      setUsername(u);
+                      setPassword(u);
+                    }}
+                  >
+                    <span className="font-medium">{u}</span> · {t(`login.demo_role_${role}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="text-muted-foreground text-center text-sm">
             {signup ? t('login.have_account') : t('login.no_account')}{' '}
             <Link className="text-primary font-medium underline-offset-4 hover:underline" to={`${signup ? '/login' : '/signup'}${keep}`}>

@@ -156,3 +156,16 @@ def public_nearby(request: Request, lat: float, lng: float, radius_m: int = 1000
             out.append({"title": {**(g.title or {}), "lang": g.language}, "category": g.category, "status": g.status,
                         "distance_m": round(dist), "support_count": g.support_count, "grievance_id": g.id})
     return sorted(out, key=lambda x: x["distance_m"])[:50]
+
+
+@router.get("/meta/deployment")
+def meta_deployment():
+    """Which features run at full strength on this server. The free hosted demo has 512 MB of memory, so it uses a
+    simpler routing model and no server-side speech fallback; the web app shows a note on those screens."""
+    from ..ml import speech
+    limits = []
+    if classifier.active_features() == "tfidf":
+        limits.append("routing")
+    if not speech.enabled():
+        limits.append("speech")
+    return {"light": bool(limits), "limits": limits, "repo_url": "https://github.com/AnshOP2008/civicpulse#run-it-locally"}

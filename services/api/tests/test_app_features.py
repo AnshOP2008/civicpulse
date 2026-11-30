@@ -43,7 +43,9 @@ def test_signup_rejects_taken_and_bad_usernames(client, seeded):
     limiter.reset()
     assert c.post(f"{API}/auth/signup", json={"username": prof["username"], "password": "secret12", "name": "x"}).status_code == 409
     assert c.post(f"{API}/auth/signup", json={"username": "has space", "password": "secret12", "name": "x"}).status_code == 422
-    assert c.post(f"{API}/auth/signup", json={"username": "okname", "password": "short", "name": "x"}).status_code == 422
+    assert c.post(f"{API}/auth/signup", json={"username": "okname", "password": "", "name": "x"}).status_code == 422
+    # demo app: no minimum length, so the password may equal a short username
+    assert c.post(f"{API}/auth/signup", json={"username": "bobby", "password": "bobby", "name": "Bobby"}).status_code == 201
 
 
 def test_passwords_are_hashed():
@@ -284,3 +286,18 @@ def test_finetuned_router_loads_calibrated_and_scores_on_held_out_set():
     probs = m.predict_proba([r["text"] for r in rows])
     acc = sum(m.classes_[p.argmax()] == r["category"] for p, r in zip(probs, rows)) / len(rows)
     assert acc >= 0.85 and abs(probs.sum(1) - 1).max() < 1e-4
+
+
+def test_deployment_reports_reduced_features(client):
+    # The test server runs without the embedding model and without Whisper, like the free hosted demo.
+    d = client.get(f"{API}/meta/deployment").json()
+    assert d["light"] is True and set(d["limits"]) == {"routing", "speech"} and d["repo_url"].startswith("https://")
+
+
+def test_demo_accounts_use_username_as_password(client, seeded):
+    from app.core.ratelimit import limiter
+    limiter.reset()
+    for u in ("lakshmi", "bob", "sunitha.lights", "supervisor", "admin"):
+        r = client.post(f"{API}/auth/login", json={"username": u, "password": u})
+        assert r.status_code == 200, (u, r.text)
+    client.cookies.clear()

@@ -55,6 +55,9 @@ export default function CitizenRoutes() {
           <Route path="map" element={<CivicMap />} />
           <Route path="scorecard" element={<Scorecard />} />
           <Route path="settings" element={<Settings />} />
+          {/* signed-in copies keep the sidebar; /track and /guide stay public for visitors */}
+          <Route path="track" element={<Track />} />
+          <Route path="guide" element={<Guide />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

@@ -25,6 +25,7 @@ import {
 } from './ChatChrome';
 import { MessageList } from './MessageList';
 import { RainBanner } from '../climate/RainBanner';
+import { DemoLimitNote } from '../components/DemoLimitNote';
 import { LocationButton, LocationSheet, locationLabel } from './LocationSheet';
 import { PhotoButton, PhotoTray, usePhotoUpload } from './PhotoAttach';
 import { isActionValue, useChatSession } from './useChatSession';
@@ -262,6 +263,7 @@ export default function ReportPage() {
         </div>
       </header>
       <RainBanner showCta={false} className="mb-3" />
+      <DemoLimitNote features={['routing', 'speech']} className="mb-3" />
 
       {asset.data && (
         <p className="bg-surface-2 mb-3 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-sm">

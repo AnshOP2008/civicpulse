@@ -40,7 +40,7 @@ def token(client, who):
     limiter.reset()                  # tests sign in far more often than the per-minute login limit allows
     user = who.split("@")[0]
     user = RENAMED.get(user, user)
-    r = client.post("/api/v1/auth/login", json={"username": user, "password": seed_db.PASSWORD})
+    r = client.post("/api/v1/auth/login", json={"username": user, "password": seed_db.password_for(user)})
     assert r.status_code == 200, r.text
     tok = r.cookies.get("session") or client.cookies.get("session")
     client.cookies.clear()

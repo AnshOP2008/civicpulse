@@ -242,6 +242,8 @@ export const api = {
     get<WardsGeoJSON>('/meta/wards.geojson', undefined, signal),
   /* 23 */ emergencyContacts: (signal?: AbortSignal) =>
     get<EmergencyContact[]>('/meta/emergency-contacts', undefined, signal),
+  deployment: (signal?: AbortSignal) =>
+    get<{ light: boolean; limits: ('routing' | 'speech')[]; repo_url: string }>('/meta/deployment', undefined, signal),
   /* 24 */ asset: (id: string, signal?: AbortSignal) =>
     get<Asset>(`/meta/assets/${enc(id)}`, undefined, signal),
 
@@ -391,6 +393,7 @@ export const qk = {
     list: (q: PostsQuery = {}) => ['jv', 'feed', 'list', q] as const,
     post: (id: string) => ['jv', 'feed', 'post', id] as const,
   },
+  deployment: ['jv', 'deployment'] as const,
   climate: {
     all: ['jv', 'climate'] as const,
     summary: (q: object = {}) => ['jv', 'climate', 'summary', q] as const,

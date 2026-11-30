@@ -21,18 +21,17 @@ Open http://127.0.0.1:5173. Create your own account on the sign-up screen, or us
 
 ## Demo accounts
 
-All demo accounts use the password `Demo@2026` (local demo data only).
+Made-up accounts for demonstration only. **Every password is the same as the username.** The full list (12 citizens,
+57 officers, supervisor, admin) and what to try with each is in [`DEMO_ACCOUNTS.md`](DEMO_ACCOUNTS.md).
 
-| Username | Role | What to try |
-|---|---|---|
-| `lakshmi`, `imran` | Citizen | Feed, report a problem, track complaints, inbox |
-| `anil.rao`, `priya.s`, `ayesha.k`, … | Citizen (neighbours) | Posts, likes and comments in the feed |
-| `ravi.roads` | Roads officer (Kukatpally, Serilingampally) | Department inbox, status updates, proof of work |
-| `sunitha.lights` | Streetlights officer | |
-| `farhan.water` | Water officer (Charminar) | |
-| `power.kkp`, `roads.chr`, … | One officer per department and zone (`<department>.<zone code>`) | |
-| `supervisor` | Supervisor | Review queues, emergencies, appeals |
-| `admin` | Administrator | Dashboards, routing model, audit chain |
+| Username = password | Role |
+|---|---|
+| `lakshmi`, `bob`, `imran`, `sunita` | Citizens with complaints, posts and officer replies |
+| `anil`, `priya`, `ayesha`, `kiran`, … | Neighbours in the feed |
+| `ravi.roads`, `sunitha.lights`, `farhan.water` | Officers (roads, streetlights, water) |
+| `<department>.<zone>` e.g. `drainage.chr` | One officer per department and zone |
+| `supervisor` | Review queue, appeals, escalations |
+| `admin` | Dashboards, routing model, audit log |
 
 Zone codes: `slp` Serilingampally, `kkp` Kukatpally, `khb` Khairatabad, `sec` Secunderabad, `chr` Charminar, `lbn` LB Nagar.
 

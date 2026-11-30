@@ -28,6 +28,7 @@ export function HeatCard({ heat }: { heat: HeatOutlook }) {
       title={t('climate.heat_title')}
       icon={Sun}
       source="https://open-meteo.com/en/docs/historical-weather-api"
+      info={<p>{t('climate.heat_criteria')} {heat.normals_apply ? t('climate.heat_normals_note') : t('climate.heat_far')}</p>}
       className={heat.level ? (heat.level === 'severe' ? 'border-danger/60' : 'border-warning/60') : undefined}
     >
       {heat.level ? (
@@ -69,9 +70,6 @@ export function HeatCard({ heat }: { heat: HeatOutlook }) {
           ))}
         </ul>
       </details>
-      <p className="text-muted-foreground text-xs">
-        {t('climate.heat_criteria')} {heat.normals_apply ? t('climate.heat_normals_note') : t('climate.heat_far')}
-      </p>
     </Section>
   );
 }
@@ -138,7 +136,23 @@ export function WaterloggingHotspots() {
   const { t } = useTranslation('citizen');
   const q = useQuery({ queryKey: qk.climate.waterlogging, queryFn: ({ signal }) => api.waterlogging(signal), staleTime: 3_600_000 });
   return (
-    <Section id="waterlogging" title={t('climate.hz_wl_title')} icon={Droplets} source={q.data?.inputs.elevation_source_url}>
+    <Section
+      id="waterlogging"
+      title={t('climate.hz_wl_title')}
+      icon={Droplets}
+      source={q.data?.inputs.elevation_source_url}
+      info={
+        q.data ? (
+          <p>
+            {t('climate.hz_alert_rule', {
+              day: q.data.thresholds.heavy_day_mm,
+              hour: q.data.thresholds.intense_hourly_mm,
+              km: q.data.thresholds.near_hotspot_km,
+            })}
+          </p>
+        ) : undefined
+      }
+    >
       <p className="text-muted-foreground text-sm">{t('climate.hz_wl_intro')}</p>
       {q.isPending ? (
         <Skeleton className="h-80" />
@@ -177,14 +191,10 @@ export function WaterloggingHotspots() {
                       </div>
                       <span className="flex shrink-0 flex-col items-end gap-1">
                         <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', LEVEL_TONE[x.level])}>{t(`climate.hz_level_${x.level}`)}</span>
-                        <span className="tabular text-muted-foreground text-xs">{t('climate.hz_score')} {x.score.toFixed(2)}</span>
                       </span>
                     </li>
                   ))}
               </ol>
-              <p className="text-sm">
-                {t('climate.hz_alert_rule', { day: d.thresholds.heavy_day_mm, hour: d.thresholds.intense_hourly_mm, km: d.thresholds.near_hotspot_km })}
-              </p>
               <details className="bg-surface-2 rounded-[var(--radius-lg)] p-3 text-sm" data-testid="wl-how">
                 <summary className="cursor-pointer font-medium">{t('climate.hz_how')}</summary>
                 <ul className="mt-2 list-disc space-y-1 ps-5">

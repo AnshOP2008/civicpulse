@@ -10,14 +10,32 @@ risk — and alerts that reach people where they live.
 **Live demo:** https://civicpulse-yl99.onrender.com
 (free hosting: the first visit after 15 idle minutes takes about a minute to wake up; demo data resets on restart)
 
-| Demo account | Password | Role |
-|---|---|---|
-| `lakshmi` | `Demo@2026` | Citizen |
-| `sunitha.lights` | `Demo@2026` | Streetlights officer |
-| `supervisor` | `Demo@2026` | Supervisor (review queue, escalations) |
-| `admin` | `Demo@2026` | Administrator (dashboards, audit, routing model) |
+### Demo accounts
 
-Anyone can also create their own account (no email or phone needed).
+The app comes with a **made-up demo city** — fake citizens, officers and complaints created only to show how
+everything works. **Every password is the same as its username**, and the sign-in page has one-tap buttons for these:
+
+| Username = password | Role | Try |
+|---|---|---|
+| `lakshmi`, `bob`, `imran`, `sunita` | Citizens | Feed, report a problem, ~40 complaints each with officer replies, inbox |
+| `sunitha.lights`, `ravi.roads`, `farhan.water` | Officers | Department inbox, replies, resolving with proof |
+| `supervisor` | Supervisor | Review queue (unclear complaints), appeals, escalations |
+| `admin` | Administrator | Dashboards, routing model, audit-log check |
+
+All 71 accounts (12 citizens, 57 officers, supervisor, admin) and what the demo data contains are listed in
+[`DEMO_ACCOUNTS.md`](DEMO_ACCOUNTS.md). Anyone can also create their own account (no email or phone needed).
+
+### What is limited on the free live demo
+
+The free server has 512 MB of memory, so two things run in a reduced form there — the app shows a
+**"Demo server" note with an (i)** on the screens they affect:
+
+- **Choosing the department** uses a smaller model (right about 3 times in 4) instead of the full one (about 94%).
+- **Voice input** relies on the browser's own speech recognition (Chrome or Edge); the backup speech model that works
+  in every browser is not installed there.
+
+Everything else runs fully. To use **every feature at full strength, run it locally** — see
+[Run it locally](#run-it-locally) below.
 
 ---
 

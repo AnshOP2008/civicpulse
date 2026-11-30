@@ -51,8 +51,8 @@ const MORE = [
   { to: '/app/nearby', key: 'nearby', icon: MapPinned },
   { to: '/app/map', key: 'map', icon: MapIcon },
   { to: '/app/scorecard', key: 'scorecard', icon: BarChart3 },
-  { to: '/track', key: 'track', icon: Search },
-  { to: '/guide', key: 'guide', icon: BookOpen },
+  { to: '/app/track', key: 'track', icon: Search },
+  { to: '/app/guide', key: 'guide', icon: BookOpen },
   { to: '/app/settings', key: 'settings', icon: Settings },
 ] as const;
 

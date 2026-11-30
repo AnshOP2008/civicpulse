@@ -41,7 +41,30 @@ function BandChip({ band }: { band: AqiBand | null | undefined }) {
   const { i18n } = useTranslation();
   if (!band) return null;
   return (
-    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', AQI_TONE[band.key])}>{pickRecord(band.label, i18n.language)}</span>
+    <span className={cn('inline-block rounded-[var(--radius-md)] px-2 py-1 text-xs leading-snug font-semibold', AQI_TONE[band.key])}>
+      {pickRecord(band.label, i18n.language)}
+    </span>
+  );
+}
+
+const AQI_DOT: Record<string, string> = {
+  good: 'bg-success',
+  moderate: 'bg-warning',
+  sensitive: 'bg-prio-high',
+  unhealthy: 'bg-danger',
+  very_unhealthy: 'bg-danger',
+  hazardous: 'bg-danger',
+};
+
+/** Coloured dot + plain label; wraps cleanly however long the label is. */
+function BandLabel({ band }: { band: AqiBand | null | undefined }) {
+  const { i18n } = useTranslation();
+  if (!band) return null;
+  return (
+    <span className="flex items-start gap-1.5 text-xs leading-snug">
+      <span className={cn('mt-1 size-2 shrink-0 rounded-full', AQI_DOT[band.key])} aria-hidden />
+      <span>{pickRecord(band.label, i18n.language)}</span>
+    </span>
   );
 }
 
@@ -99,7 +122,21 @@ function Air({ s }: { s: ClimateSummary }) {
   const data = a.forecast.filter((_, i) => i % 2 === 0).map((x) => ({ time: x.time, aqi: x.us_aqi }));
   const model = s.aqi_model;
   return (
-    <Section id="air" title={t('climate.air')} icon={Wind} source={a.source}>
+    <Section
+      id="air"
+      title={t('climate.air')}
+      icon={Wind}
+      source={a.source}
+      info={
+        <>
+          <p className="font-medium">{t('climate.how_it_works')}</p>
+          <p>{t('climate.aqi_basis')}</p>
+          {model.available && <p>{t('climate.model_note', { period: model.test_period })}</p>}
+          {model.horizons?.some((h) => h.station_corrected) && <p>{t('climate.station_info')}</p>}
+          <p>{t('climate.units_ugm3')}</p>
+        </>
+      }
+    >
       <div className="flex flex-wrap items-center gap-4">
         <div>
           <p className="text-muted-foreground text-xs">US AQI</p>
@@ -118,7 +155,6 @@ function Air({ s }: { s: ClimateSummary }) {
         <Stat label="SO₂" value={fmtNum(c.so2, '', 1)} />
         <Stat label="CO" value={fmtNum(c.co, '', 0)} />
       </div>
-      <p className="text-muted-foreground text-xs">{t('climate.units_ugm3')}</p>
       <div>
         <p className="mb-1 text-sm font-medium">{t('climate.aqi_forecast')}</p>
         <div className="h-44" role="img" aria-label={t('climate.aqi_forecast')}>
@@ -136,33 +172,26 @@ function Air({ s }: { s: ClimateSummary }) {
             </LineChart>
           </ResponsiveContainer>
         </div>
-        <p className="text-muted-foreground text-xs">{t('climate.aqi_basis')}</p>
       </div>
-      <div className="bg-surface-2 space-y-1 rounded-[var(--radius-lg)] p-3 text-sm" data-testid="aqi-model">
+      <div className="bg-surface-2 space-y-2 rounded-[var(--radius-lg)] p-3 text-sm" data-testid="aqi-model">
         <p className="font-medium">{t('climate.our_model')}</p>
         {model.available && model.horizons ? (
           <>
-            <ul className="grid gap-2 sm:grid-cols-3">
-              {model.horizons.map((h) => (
-                <li key={h.hours} className="bg-surface rounded-[var(--radius-lg)] p-2">
-                  <p className="text-muted-foreground text-xs">{t('climate.in_hours', { h: h.hours })}</p>
-                  <p className="flex items-center gap-2">
-                    <span className="tabular text-lg font-semibold">{Math.round(h.us_aqi)}</span>
-                    <BandChip band={h.band} />
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {t('climate.model_error', { mae: h.test_mae, base: h.persistence_mae })}
-                  </p>
-                  {h.station_corrected ? (
-                    <p className="text-xs" data-testid="aqi-station-corrected">
-                      {t('climate.station_corrected', { v: Math.round(h.station_corrected.us_aqi), mae: h.station_corrected.test_mae_vs_station,
-                        raw: h.station_corrected.uncorrected_test_mae_vs_station, period: h.station_corrected.test_period.replace('>= ', '') })}
-                    </p>
-                  ) : null}
-                </li>
-              ))}
+            <ul className="grid grid-cols-3 gap-2">
+              {model.horizons.map((h) => {
+                const c = h.station_corrected;
+                const v = c ? c.us_aqi : h.us_aqi;
+                const err = c ? c.test_mae_vs_station : h.test_mae;
+                return (
+                  <li key={h.hours} className="bg-surface min-w-0 space-y-1 rounded-[var(--radius-lg)] p-2.5">
+                    <p className="text-muted-foreground text-xs">{t(`climate.day_${h.hours}`)}</p>
+                    <p className="tabular font-display text-2xl leading-none font-semibold">{Math.round(v)}</p>
+                    <BandLabel band={c ? c.band : h.band} />
+                    <p className="text-muted-foreground text-xs">{t('climate.usually_within', { v: Math.round(err) })}</p>
+                  </li>
+                );
+              })}
             </ul>
-            <p className="text-muted-foreground text-xs">{t('climate.model_note', { period: model.test_period })}</p>
           </>
         ) : (
           <p className="text-muted-foreground">{model.reason ?? t('climate.unavailable')}</p>
@@ -237,8 +266,8 @@ function FloodCard({ d }: { d: FloodDistrict }) {
         {(['24h', '48h', '72h'] as const).map((h) => {
           const p = d.horizons![h].probability;
           return (
-            <li key={h} className="grid grid-cols-[3rem_1fr_3.5rem] items-center gap-2 text-sm">
-              <span className="text-muted-foreground">{h}</span>
+            <li key={h} className="grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-2 text-sm">
+              <span className="text-muted-foreground">{t(`climate.day_${h.slice(0, 2)}`)}</span>
               <span className="bg-surface h-2 overflow-hidden rounded-full" aria-hidden>
                 <span className={cn('block h-full rounded-full', p >= 0.6 ? 'bg-danger' : p >= 0.3 ? 'bg-warning' : 'bg-success')} style={{ width: `${Math.max(2, p * 100)}%` }} />
               </span>
@@ -306,7 +335,12 @@ function Drought() {
   const q = useQuery({ queryKey: qk.climate.drought, queryFn: ({ signal }) => api.drought(signal), staleTime: 3_600_000 });
   const tone = { Normal: 'bg-success/12 text-success', Moderate: 'bg-warning/15 text-warning', Severe: 'bg-danger/12 text-danger' };
   return (
-    <Section title={t('climate.drought')} icon={Droplets} source="https://open-meteo.com/en/docs/historical-weather-api">
+    <Section
+      title={t('climate.drought')}
+      icon={Droplets}
+      source="https://open-meteo.com/en/docs/historical-weather-api"
+      info={<p>{t('climate.drought_note')}</p>}
+    >
       {q.isPending ? (
         <Skeleton className="h-32" />
       ) : q.isError ? (
@@ -319,8 +353,6 @@ function Drought() {
                 <tr className="text-start">
                   <th className="py-1 text-start font-medium">{t('climate.district')}</th>
                   <th className="py-1 text-end font-medium">{t('climate.rain_90')}</th>
-                  <th className="py-1 text-end font-medium">SPI-3</th>
-                  <th className="py-1 text-end font-medium">{t('climate.soil')}</th>
                   <th className="py-1 text-end font-medium">{t('climate.status')}</th>
                 </tr>
               </thead>
@@ -331,21 +363,18 @@ function Drought() {
                     {d.available ? (
                       <>
                         <td className="tabular py-2 text-end">{`${d.rain_90d_mm} mm`}</td>
-                        <td className="tabular py-2 text-end">{d.spi_3 ?? '—'}</td>
-                        <td className="tabular py-2 text-end">{d.soil_moisture_z ?? '—'}</td>
                         <td className="py-2 text-end">
                           <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', tone[d.class!])}>{pickRecord(d.class_label, i18n.language)}</span>
                         </td>
                       </>
                     ) : (
-                      <td colSpan={4} className="text-muted-foreground py-2 text-end text-xs">{d.error}</td>
+                      <td colSpan={2} className="text-muted-foreground py-2 text-end text-xs">{d.error}</td>
                     )}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-muted-foreground text-xs">{t('climate.drought_note')}</p>
         </>
       )}
     </Section>
@@ -358,7 +387,7 @@ function Official({ lat, lng }: { lat?: number; lng?: number }) {
   const q = useQuery({ queryKey: qk.climate.official({ lat, lng }), queryFn: ({ signal }) => api.officialAlerts({ lat, lng }, signal), staleTime: 600_000 });
   const [all, setAll] = useState(false);
   return (
-    <Section id="official" title={t('climate.official')} icon={ShieldAlert} source="https://sachet.ndma.gov.in/">
+    <Section id="official" title={t('climate.official')} icon={ShieldAlert} source="https://sachet.ndma.gov.in/" info={<p>{t('climate.official_notice')}</p>}>
       {q.isPending ? (
         <Skeleton className="h-24" />
       ) : q.isError ? (
@@ -386,7 +415,6 @@ function Official({ lat, lng }: { lat?: number; lng?: number }) {
               <Button variant="ghost" size="sm" onClick={() => setAll((x) => !x)}>
                 {all ? t('climate.show_relevant') : t('climate.show_all', { count: q.data.alerts.length })}
               </Button>
-              <p className="text-muted-foreground text-xs">{t('climate.official_notice')}</p>
             </>
           );
         })()

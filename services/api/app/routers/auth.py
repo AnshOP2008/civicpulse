@@ -26,7 +26,7 @@ def profile_dict(p: Profile) -> dict:
 
 class SignupIn(BaseModel):
     username: str = Field(..., min_length=3, max_length=30)
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(..., min_length=1, max_length=128)   # demo app: no minimum length (by request)
     name: str = Field(..., min_length=1, max_length=80)
     preferred_language: str = "en"
 
