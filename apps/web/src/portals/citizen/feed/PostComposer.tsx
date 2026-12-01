@@ -20,11 +20,11 @@ const KINDS: { kind: PostKind; icon: typeof Flag }[] = [
   { kind: 'update', icon: Megaphone },
 ];
 
-export function PostComposer({ onPosted }: { onPosted?: () => void }) {
+export function PostComposer({ onPosted, initialOpen = false }: { onPosted?: () => void; initialOpen?: boolean }) {
   const { t } = useTranslation('citizen');
   const qc = useQueryClient();
   const meta = useQuery({ queryKey: qk.feed.meta, queryFn: ({ signal }) => api.feedMeta(signal), staleTime: Infinity });
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [kind, setKind] = useState<PostKind>('flagged');
   const [text, setText] = useState('');
   const [category, setCategory] = useState('other');

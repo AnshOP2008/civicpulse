@@ -1,5 +1,4 @@
 """PII masking, emergency keywords (true + false positives), language identification, meta + health endpoints."""
-from app.core.config import get_settings
 from app.pipeline import safety
 
 
@@ -36,8 +35,8 @@ def test_health_and_meta(client):
     h = client.get("/api/v1/health").json()
     assert h["status"] in ("ok", "degraded") and set(h["providers"]) >= {"db", "embeddings", "classifier"}
     deps = client.get("/api/v1/meta/departments").json()
-    assert len(deps) == 11 and all(set(d["name"]) == {"en", "hi"} for d in deps)
-    assert all(set(q["question"]) == {"en", "hi"} for d in deps for q in d["required_fields"])
+    assert len(deps) == 11 and all(set(d["name"]) == {"en", "hi", "te", "ur"} for d in deps)
+    assert all(set(q["question"]) == {"en", "hi", "te", "ur"} for d in deps for q in d["required_fields"])
     assert len(client.get("/api/v1/meta/wards").json()) == 30
     gj = client.get("/api/v1/meta/wards.geojson").json()
     assert gj["type"] == "FeatureCollection" and len(gj["features"]) == 30

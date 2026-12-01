@@ -1,5 +1,5 @@
 {
- "_note": "Native-script spellings of ward names for text location matching. Matching ignores zero-width joiners. Keep demo-story spellings in line with the frontend mocks (WARD_ALIASES).",
+ "_note": "Native-script spellings of ward names for text location matching. Matching ignores zero-width joiners.",
  "Gachibowli": ["గచ్చిబౌలి", "गाचीबोवली", "گچی باؤلی"],
  "Kondapur": ["కొండాపూర్", "कोंडापुर", "کونڈاپور"],
  "Madhapur": ["మాదాపూర్", "माधापुर", "مادھاپور"],

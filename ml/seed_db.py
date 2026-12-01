@@ -346,6 +346,56 @@ def seed_stories(db, rng, rows, people, nid):
                        citizen=[lak, imr, people["bob"], people["sunita"]][k % 4], w=w)
 
 
+# Made-up civic issues around one spot, so the "Issues near you" page has something to show where the demo video is
+# recorded: 1 within 250 m, 5 within 1 km, 9 within 2 km, and 2 farther away. The spot is read from
+# ml/nearby_demo.local.json ({"lat": .., "lng": .., "name": ".."}, git-ignored: it is the presenter's own location);
+# without it a neutral default outside Hyderabad is used. The area is not a Hyderabad ward, so the scorecard leaves
+# these out.
+def _nearby_spot():
+    f = ROOT / "ml" / "nearby_demo.local.json"
+    if f.exists():
+        d = json.loads(f.read_text(encoding="utf-8"))
+        return (float(d["lat"]), float(d["lng"])), str(d.get("name") or "Demo area")
+    return (17.9689, 79.5941), "Warangal"
+
+
+NEARBY_DEMO_CENTER, _NEARBY_NAME = _nearby_spot()
+NEARBY_DEMO_AREA = {"id": "DEMO-NEARBY", "name": f"{_NEARBY_NAME} (demo)", "zone": f"{_NEARBY_NAME} (demo)"}
+NEARBY_DEMO = [
+    # metres, bearing, department, bucket, text, landmark, people affected, urgency
+    (150, 40, "streetlights", "en", "Street light not working outside the main gate for a week, the road is completely dark at night", "Main gate", 3, "medium"),
+    (350, 200, "sanitation", "code_mixed", "Bus stop ke paas kachre ka dher lag gaya hai, bahut badboo aa rahi hai", "Bus stop", 2, "medium"),
+    (480, 300, "drainage", "hi", "मेन रोड पर नाली ओवरफ़्लो हो रही है, गंदा पानी सड़क पर बह रहा है", "Main road", 4, "high"),
+    (700, 120, "roads", "en", "Big pothole on the approach road, two-wheelers are slipping when it rains", "Approach road", 2, "high"),
+    (900, 20, "water", "en", "Water pipeline leaking near the market for three days, a lot of drinking water is being wasted", "Market", 1, "medium"),
+    (1200, 250, "health", "hi", "खाली प्लॉट में बारिश का पानी जमा है, मच्छर बहुत बढ़ गए हैं", "Empty plot", 3, "medium"),
+    (1400, 80, "power", "en", "Transformer near the school is sparking at night and the wires look loose", "Near the school", 5, "high"),
+    (1700, 160, "traffic", "code_mixed", "Chauraha par traffic signal kaam nahi kar raha, subah bahut jam lagta hai", "Crossing", 1, "medium"),
+    (1900, 330, "drainage", "en", "Waterlogging on the village road after every rain, children cannot walk to school", "Village road", 2, "medium"),
+    (2600, 100, "roads", "en", "Road shoulder has caved in near the canal bridge", "Canal bridge", 1, "medium"),
+    (4000, 220, "sanitation", "en", "Garbage is being burnt in the open near the highway, smoke everywhere in the evening", "Highway", 1, "medium"),
+]
+
+
+def _offset(lat, lng, metres, bearing_deg):
+    b = math.radians(bearing_deg)
+    dlat = metres * math.cos(b) / 111_320
+    dlng = metres * math.sin(b) / (111_320 * math.cos(math.radians(lat)))
+    return round(lat + dlat, 6), round(lng + dlng, 6)
+
+
+def seed_nearby_demo(db, rng, nid):
+    now = clock.now()
+    for k, (m, bearing, cat, bucket, text, landmark, support, urg) in enumerate(NEARBY_DEMO):
+        lat, lng = _offset(*NEARBY_DEMO_CENTER, m, bearing)
+        row = {"text_original": text, "language": "en" if bucket == "en" else "hi", "lang_bucket": bucket,
+               "script": "latin" if bucket != "hi" else "native", "is_code_mixed": bucket == "code_mixed",
+               "text_en": text, "category": cat, "sub_department": None, "urgency": urg, "hazards": [],
+               "landmark": landmark, "ward_id": NEARBY_DEMO_AREA["id"]}
+        make_grievance(db, nid(), row, now - timedelta(days=1 + 2 * k, hours=rng.uniform(0, 12)), "assigned", rng,
+                       w=NEARBY_DEMO_AREA, lat=lat, lng=lng, support=support)
+
+
 # Officer replies (English, Hindi) per department: what officers actually say when they pick up a complaint.
 OFFICER_MSGS = {
     "roads": [("Our team inspected the spot today. Patching is scheduled for tomorrow morning.",
@@ -482,8 +532,9 @@ def main(quick=False, n_grievances=600, seed=2026):
     rng = random.Random(seed)
     create_all()
     classifier.load()
-    rows = [json.loads(l) for l in (ROOT / "data" / "seed" / "complaints.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    rows = [r for r in rows if r["language"] in ("en", "hi")]
+    rows = [json.loads(line) for line in (ROOT / "data" / "seed" / "complaints.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Only civic problems in the demo city ("other" is pensions, ration cards, rude bus staff etc.: not civic).
+    rows = [r for r in rows if r["language"] in ("en", "hi") and r["category"] != "other"]
     now = clock.now()
     with session_scope() as db:
         wipe(db)
@@ -492,7 +543,7 @@ def main(quick=False, n_grievances=600, seed=2026):
         nid = Ids()
         citizens = [people[u] for u in ("lakshmi", "imran", "bob", "sunita")]
         pool = rng.sample(rows, min(n_grievances, len(rows)))
-        statuses, weights = zip(*STATUS_MIX)
+        statuses, weights = zip(*STATUS_MIX, strict=False)
         for i, r in enumerate(pool):
             month_bias = 1.8 if r["category"] in ("drainage", "water") else 1.0
             for _ in range(20):      # monsoon bump: accept July–September with x1.8 weight
@@ -507,6 +558,7 @@ def main(quick=False, n_grievances=600, seed=2026):
                 asset = cand[0].id if cand else None
             make_grievance(db, nid(), r, c, st, rng, citizen=citizens[(i // 4) % len(citizens)] if i % 4 == 0 else None, asset=asset)
         seed_stories(db, rng, rows, people, nid)
+        seed_nearby_demo(db, rng, nid)
         seed_staff_work(db, rng, people)
         from seed_feed import seed_feed
         n_posts = seed_feed(db, rng, people)

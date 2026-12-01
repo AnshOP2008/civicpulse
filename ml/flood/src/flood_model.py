@@ -7,7 +7,6 @@ Evaluates against a naive persistence baseline and saves test predictions.
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Tuple
 import joblib
 import numpy as np
 import pandas as pd
@@ -23,7 +22,6 @@ from sklearn.linear_model import LogisticRegression
 from xgboost import XGBClassifier
 
 import sys
-from pathlib import Path
 
 # Add project root to sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent

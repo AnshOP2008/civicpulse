@@ -44,7 +44,7 @@ def weather_text(code) -> dict:
 
 
 def _series(block: dict, key: str) -> list:
-    return [{"time": t, "value": v} for t, v in zip(block.get("time", []), block.get(key, []))]
+    return [{"time": t, "value": v} for t, v in zip(block.get("time", []), block.get(key, []), strict=False)]
 
 
 def summarize(lat: float, lng: float, label: str | None = None) -> dict:
@@ -57,14 +57,14 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
         d = w["data"]
         cur, daily, hourly = d.get("current", {}), d.get("daily", {}), d.get("hourly", {})
         days = daily.get("time", [])
-        past = [{"date": t, "rain_mm": r} for t, r in zip(days, daily.get("precipitation_sum", [])) if t < today]
+        past = [{"date": t, "rain_mm": r} for t, r in zip(days, daily.get("precipitation_sum", []), strict=False) if t < today]
         ahead = [{"date": t, "rain_mm": r, "rain_chance": p, "t_max": hi, "t_min": lo, "gust_max": g,
                   "weather_code": c, "weather": weather_text(c), "uv_max": uv}
                  for t, r, p, hi, lo, g, c, uv in zip(days, daily.get("precipitation_sum", []),
                                                       daily.get("precipitation_probability_max", []),
                                                       daily.get("temperature_2m_max", []), daily.get("temperature_2m_min", []),
                                                       daily.get("wind_gusts_10m_max", []), daily.get("weather_code", []),
-                                                      daily.get("uv_index_max", [])) if t >= today]
+                                                      daily.get("uv_index_max", []), strict=False) if t >= today]
         valid_past = [p["rain_mm"] for p in past if p["rain_mm"] is not None]
         out["weather"] = {
             "available": True, "source": w["source"], "retrieved_at": w["retrieved_at"], "stale": bool(w.get("stale")),
@@ -78,7 +78,7 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
             "hourly": [{"time": t, "temperature_c": tc, "rain_chance": pp, "rain_mm": pr, "weather_code": wc, "gust_kmh": g}
                        for t, tc, pp, pr, wc, g in zip(hourly.get("time", []), hourly.get("temperature_2m", []),
                                                        hourly.get("precipitation_probability", []), hourly.get("precipitation", []),
-                                                       hourly.get("weather_code", []), hourly.get("wind_gusts_10m", []))],
+                                                       hourly.get("weather_code", []), hourly.get("wind_gusts_10m", []), strict=False)],
             "rain_history": past,
             "rain_last_30d_mm": round(sum(valid_past), 1) if len(valid_past) == len(past) and past else None,
             "rain_next_7d_mm": round(sum(a["rain_mm"] for a in ahead if a["rain_mm"] is not None), 1) if ahead else None,
@@ -102,7 +102,7 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
         now_hour = (cur.get("time") or "")[:13]
         fc = [{"time": t, "us_aqi": q, "pm2_5": p25, "pm10": p10}
               for t, q, p25, p10 in zip(hourly.get("time", []), hourly.get("us_aqi", []), hourly.get("pm2_5", []),
-                                        hourly.get("pm10", [])) if t[:13] >= now_hour]
+                                        hourly.get("pm10", []), strict=False) if t[:13] >= now_hour]
         next24 = [x["us_aqi"] for x in fc[:24] if x["us_aqi"] is not None]
         out["air"] = {"available": True, "source": a["source"], "retrieved_at": a["retrieved_at"], "stale": bool(a.get("stale")),
                       "basis": "CAMS model estimate (US AQI scale), not a ground-station reading.",
@@ -126,7 +126,7 @@ def summarize(lat: float, lng: float, label: str | None = None) -> dict:
                         "basis": "GloFAS modelled discharge on a ~5 km grid; the nearest grid river may differ from yours.",
                         "series": [{"date": t, "discharge": q, "mean": m, "max": mx}
                                    for t, q, m, mx in zip(daily.get("time", []), daily.get("river_discharge", []),
-                                                          daily.get("river_discharge_mean", []), daily.get("river_discharge_max", []))]}
+                                                          daily.get("river_discharge_mean", []), daily.get("river_discharge_max", []), strict=False)]}
     else:
         out["river"] = {"available": False, "error": r["error"], "source": r["source"]}
     return out

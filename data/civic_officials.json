@@ -1,0 +1,45 @@
+{
+  "_note": "DEMO DATA: every name in this file is made up for the demo city. They are not real people or real office-holders.",
+  "city": {
+    "id": "hyderabad",
+    "name": "Hyderabad",
+    "body": "Municipal Corporation (demo)",
+    "officials": [
+      { "role": "mayor", "name": "Sujatha Raman" },
+      { "role": "deputy_mayor", "name": "Farooq Siddiqui" },
+      { "role": "commissioner", "name": "Arvind Menon" }
+    ]
+  },
+  "councillors": {
+    "W-SLP-01": "Priyanka Rao",
+    "W-SLP-02": "Naveen Yadav",
+    "W-SLP-03": "Shalini Varma",
+    "W-SLP-04": "Venkat Ramana",
+    "W-SLP-05": "Asif Hussain",
+    "W-KKP-01": "Lavanya Chowdary",
+    "W-KKP-02": "Srinivas Murthy",
+    "W-KKP-03": "Bhavani Prasad",
+    "W-KKP-04": "Rekha Nair",
+    "W-KHB-01": "Karthik Iyer",
+    "W-KHB-02": "Nasreen Begum",
+    "W-KHB-03": "Sudheer Babu",
+    "W-KHB-04": "Zubair Ahmed",
+    "W-KHB-05": "Meena Kulkarni",
+    "W-KHB-06": "Prakash Jain",
+    "W-SEC-01": "Anita D'Souza",
+    "W-SEC-02": "Rohit Malhotra",
+    "W-SEC-03": "Padma Latha",
+    "W-SEC-04": "Krishna Mohan",
+    "W-SEC-05": "Sarita Joshi",
+    "W-CHR-01": "Imtiaz Qureshi",
+    "W-CHR-02": "Saba Fatima",
+    "W-CHR-03": "Raghavendra Rao",
+    "W-CHR-04": "Deepa Menon",
+    "W-CHR-05": "Mohit Agarwal",
+    "W-CHR-06": "Usha Rani",
+    "W-LBN-01": "Sandeep Kumar",
+    "W-LBN-02": "Kavya Shetty",
+    "W-LBN-03": "Harish Chandra",
+    "W-LBN-04": "Swapna Devi"
+  }
+}

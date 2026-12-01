@@ -1,6 +1,6 @@
 """Portable column types: Postgres-native on Supabase (jsonb, text[], vector(384), timestamptz), JSON on SQLite offline mode."""
 import os
-from datetime import timezone
+from datetime import UTC
 
 from sqlalchemy import JSON, DateTime, Float, Text
 from sqlalchemy.dialects import postgresql
@@ -22,13 +22,13 @@ class UTCDateTime(TypeDecorator):
         if value is None:
             return None
         if value.tzinfo is not None:
-            value = value.astimezone(timezone.utc).replace(tzinfo=None)
-        return value.replace(tzinfo=timezone.utc) if dialect.name == "postgresql" else value
+            value = value.astimezone(UTC).replace(tzinfo=None)
+        return value.replace(tzinfo=UTC) if dialect.name == "postgresql" else value
 
     def process_result_value(self, value, dialect):
         if value is None or value.tzinfo is None:
             return value
-        return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value.astimezone(UTC).replace(tzinfo=None)
 
 
 class StrList(TypeDecorator):

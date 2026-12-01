@@ -23,6 +23,7 @@ import { completedSteps, StepProgress, STEP_KEYS } from './StepProgress';
 import { ActionsPanel } from './Actions';
 import { ShareWhatsApp } from '../components/ShareWhatsApp';
 import { ClusterReports } from '../components/ClusterReports';
+import { TranslateBar } from '../components/TranslateBar';
 
 function ClosureLabel({ g }: { g: GrievanceDetail }) {
   const { t } = useTranslation('citizen');
@@ -151,6 +152,7 @@ export function Tracker({ g, pin, isOwner }: { g: GrievanceDetail; pin?: string;
             <p className="leading-relaxed break-words" lang={desc.lang} dir={desc.dir}>
               {desc.text}
             </p>
+            <TranslateBar text={desc.text} className="mt-1" />
             <ClusterReports id={g.id} />
           </motion.section>
           <motion.div variants={fadeUp}>

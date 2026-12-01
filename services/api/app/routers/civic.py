@@ -113,11 +113,23 @@ def civic_map(request: Request, category: str | None = None, status: str | None 
 def public_scorecard(request: Request, days: int = 30, by: str = "ward", ward: str | None = None,
                      department: str | None = None, db: Session = Depends(get_db)):
     if days not in scorecard.WINDOWS:
-        raise err(422, "bad_days", "days must be 30 or 90.")
+        raise err(422, "bad_days", "days must be 30, 90 or 365.")
     if by not in ("ward", "department"):
         raise err(422, "bad_group", "by must be ward or department.")
     return _cached(f"score:{days}:{by}:{ward}:{department}", 60,
                    lambda: scorecard.compute(db, days, by, ward or None, department or None))
+
+
+@router.get("/public/scorecard/wards/{ward_id}")
+@limiter.limit("120/minute")
+def public_ward_scorecard(request: Request, ward_id: str, days: int = 365, db: Session = Depends(get_db)):
+    """One ward in detail: its (made-up) councillor, score and score parts, month-by-month filed vs fixed."""
+    if days not in scorecard.WINDOWS:
+        raise err(422, "bad_days", "days must be 30, 90 or 365.")
+    out = _cached(f"scoreward:{ward_id}:{days}", 60, lambda: scorecard.ward_detail(db, ward_id, days))
+    if out is None:
+        raise err(404, "ward_not_found", "No such ward.")
+    return out
 
 
 @router.get("/grievances/{gid}/cluster")

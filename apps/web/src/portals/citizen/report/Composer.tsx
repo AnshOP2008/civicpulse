@@ -71,6 +71,8 @@ export interface ComposerProps {
   onVoice?: () => void;
   /** Text to start with (e.g. a department phrase from the guide's "Report this issue"). */
   initialText?: string;
+  /** Called when the citizen clicks into the text box (closes voice mode so they can type). */
+  onTypeStart?: () => void;
 }
 
 export function Composer({
@@ -83,6 +85,7 @@ export function Composer({
   hasAttachments,
   onVoice,
   initialText,
+  onTypeStart,
 }: ComposerProps) {
   const { t } = useTranslation('citizen');
   const [text, setText] = useState(initialText ?? '');
@@ -125,6 +128,7 @@ export function Composer({
         ref={ta}
         rows={1}
         value={text}
+        onFocus={onTypeStart}
         autoFocus={autoFocus}
         onChange={(e) => {
           setText(e.target.value);

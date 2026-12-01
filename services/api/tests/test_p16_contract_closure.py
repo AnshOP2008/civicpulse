@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from app.core.db import session_scope
-from app.models import Asset, Grievance, Notification, Profile, TimelineEvent
+from app.models import Asset, Grievance, Notification, Profile
 
 from .conftest import token
 from .test_p4_admin import _new_case, _png, _upload

@@ -4,6 +4,7 @@ import logging
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from ..core.db import session_scope
+from datetime import UTC
 
 log = logging.getLogger("app.scheduler")
 
@@ -39,8 +40,8 @@ def start() -> BackgroundScheduler:
     s = BackgroundScheduler(timezone="UTC")
     s.add_job(_safe(run_once), "interval", minutes=2, id="escalation", max_instances=1, coalesce=True)
     s.add_job(_safe(spike_scan), "interval", minutes=10, id="spikes", max_instances=1, coalesce=True)
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
     s.add_job(_safe(climate_alerts), "interval", minutes=30, id="climate", max_instances=1, coalesce=True,
-              next_run_time=datetime.now(timezone.utc) + timedelta(seconds=30))
+              next_run_time=datetime.now(UTC) + timedelta(seconds=30))
     s.start()
     return s

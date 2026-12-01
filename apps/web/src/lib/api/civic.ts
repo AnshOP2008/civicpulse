@@ -91,23 +91,58 @@ export interface ScoreMetrics {
   appeal_rate_pct: number | null;
   low_sample: boolean;
 }
-export interface ScoreRow extends ScoreMetrics {
+export type ScoreGrade = 'good' | 'average' | 'attention';
+export interface ScoreParts {
+  fixed: number;
+  on_time: number;
+  speed: number;
+  stays_fixed: number;
+}
+/** Metrics plus the 0-100 score (null for fewer than 5 complaints) and its trend against the period before. */
+export interface Scored extends ScoreMetrics {
+  score: number | null;
+  grade: ScoreGrade | null;
+  score_parts: ScoreParts | null;
+  prev_score: number | null;
+  trend: 'up' | 'down' | 'same' | null;
+}
+export interface ScoreRow extends Scored {
   id: string;
   name: { en: string; hi?: string };
   zone: string | null;
+  /** Made-up councillor name (demo data). */
+  councillor: string | null;
+  top_problems: { department: string; count: number }[];
+  oldest_open_days: number | null;
 }
+export interface CityOfficial {
+  role: 'mayor' | 'deputy_mayor' | 'commissioner';
+  name: string;
+}
+export interface CityScore extends Scored {
+  id: string;
+  name: string;
+  body: string;
+  officials: CityOfficial[];
+}
+export type ScoreDays = 30 | 90 | 365;
 export interface Scorecard {
-  days: 30 | 90;
+  days: ScoreDays;
   by: 'ward' | 'department';
   ward: string | null;
   department: string | null;
   generated_at: string;
   basis: 'app_data_only';
-  overall: ScoreMetrics;
+  overall: Scored;
+  city: CityScore;
   rows: ScoreRow[];
 }
+export interface WardScore extends ScoreRow {
+  days: ScoreDays;
+  months: { month: string; filed: number; fixed: number }[];
+}
 export interface ScorecardQuery {
-  days: 30 | 90;
+  days: ScoreDays;
   by: 'ward' | 'department';
   ward?: string;
   department?: string;
@@ -118,6 +153,8 @@ const enc = encodeURIComponent;
 export const civicApi = {
   map: (q: CivicMapQuery, signal?: AbortSignal) => get<CivicMap>('/public/civic-map', { ...q }, signal),
   scorecard: (q: ScorecardQuery, signal?: AbortSignal) => get<Scorecard>('/public/scorecard', { ...q }, signal),
+  wardScore: (id: string, days: ScoreDays, signal?: AbortSignal) =>
+    get<WardScore>(`/public/scorecard/wards/${enc(id)}`, { days }, signal),
   cluster: (id: string, signal?: AbortSignal) =>
     get<ClusterSummary>(`/grievances/${enc(id)}/cluster`, undefined, signal),
   officerClusters: (q: { days?: number } = {}, signal?: AbortSignal) =>
@@ -127,6 +164,7 @@ export const civicApi = {
 export const civicKeys = {
   map: (q: CivicMapQuery) => ['jv', 'public', 'civic-map', q] as const,
   scorecard: (q: ScorecardQuery) => ['jv', 'public', 'scorecard', q] as const,
+  wardScore: (id: string, days: number) => ['jv', 'public', 'scorecard', 'ward', id, days] as const,
   cluster: (id: string) => ['jv', 'grievances', 'cluster', id] as const,
   officerClusters: (q: object = {}) => ['jv', 'officer', 'clusters', q] as const,
 };

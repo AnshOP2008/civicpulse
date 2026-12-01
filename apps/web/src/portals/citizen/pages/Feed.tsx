@@ -1,7 +1,7 @@
 // Community feed (home): share a problem you flagged or solved, see what neighbours report, filter by kind,
 // category or distance. A compact climate strip on top links to the full Climate page.
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { RainBanner } from '../climate/RainBanner';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -62,6 +62,10 @@ function ClimateStrip() {
 export default function Feed() {
   const { t } = useTranslation('citizen');
   const { profile } = useAuth();
+  // "Make a post" in the side menu links here with ?compose=1: open the post box straight away.
+  const [params] = useSearchParams();
+  const { key: navKey } = useLocation();
+  const compose = params.get('compose') === '1';
   const [filter, setFilter] = useState<NonNullable<PostsQuery['filter']>>('all');
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
@@ -121,7 +125,7 @@ export default function Feed() {
         </div>
       </div>
       <ClimateStrip />
-      <PostComposer />
+      <PostComposer key={compose ? navKey : 'feed'} initialOpen={compose} />
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('feed.filters')}>
         {FILTERS.map((f) => (
           <button

@@ -15,7 +15,7 @@ RUN npm ci --no-audit --no-fund && npm run build
 FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 ENV PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    USE_EMBEDDINGS=false USE_FINETUNED_ROUTER=false WHISPER_MODEL="" \
+    USE_EMBEDDINGS=false USE_FINETUNED_ROUTER=false WHISPER_MODEL="" TRANSLATE_MODEL="" INDICTRANS="false" TTS="false" PHOTO_MODEL="" \
     AUTO_SEED=false ENABLE_SCHEDULER=true DEMO_MODE=true ALLOWED_ORIGINS=""
 WORKDIR /app
 

@@ -142,8 +142,10 @@ def test_search_translate_tts_guide(client, seeded):
     assert all("description" not in g for g in s["grievances"])          # public scope: no text
     assert client.post("/api/v1/speech/tts", json={"text": "hi", "lang": "te"}).status_code == 501
     t = client.post("/api/v1/translate", json={"text": "hello", "target_lang": "en"}).json()
-    assert t["text"] == "hello" and t["source_lang"] == "en"
-    t2 = client.post("/api/v1/translate", json={"text": "నీళ్ళు రావడం లేదు", "target_lang": "en"})
-    assert t2.status_code == 501 and t2.json()["error"]["code"] == "translation_unavailable"   # no machine translation
+    assert t["text"] == "hello" and t["source_lang"] == "en"           # already English: returned as is
+    t2 = client.post("/api/v1/translate", json={"text": "தண்ணீர் வரவில்லை", "target_lang": "en"})
+    assert t2.status_code == 422 and t2.json()["error"]["code"] == "unsupported_language"   # Tamil: not offered
+    t3 = client.post("/api/v1/translate", json={"text": "నీళ్ళు రావడం లేదు", "target_lang": "en"})
+    assert t3.status_code == 503 and t3.json()["error"]["code"] == "translate_unavailable"  # Telugu needs the model (off in tests)
     g = client.post("/api/v1/guide/ask", json={"question": "Which department handles mosquitoes?", "ui_lang": "en"}).json()
     assert g["sources"] and any("Health" in s["title"] for s in g["sources"])

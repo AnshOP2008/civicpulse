@@ -3,7 +3,9 @@
     "id": "roads",
     "name": {
       "en": "Roads & Municipal Engineering",
-      "hi": "सड़क एवं नगर अभियांत्रिकी"
+      "hi": "सड़क एवं नगर अभियांत्रिकी",
+      "te": "రహదారులు & మున్సిపల్ ఇంజనీరింగ్",
+      "ur": "سڑکیں اور میونسپل انجینئرنگ"
     },
     "agency_en": "GHMC Engineering",
     "icon": "construction",
@@ -24,7 +26,9 @@
     "id": "sanitation",
     "name": {
       "en": "Sanitation & Solid Waste",
-      "hi": "स्वच्छता एवं ठोस कचरा"
+      "hi": "स्वच्छता एवं ठोस कचरा",
+      "te": "పారిశుద్ధ్యం & ఘన వ్యర్థాలు",
+      "ur": "صفائی اور ٹھوس فضلہ"
     },
     "agency_en": "GHMC SWM",
     "icon": "trash-2",
@@ -46,7 +50,9 @@
     "id": "water",
     "name": {
       "en": "Water Supply",
-      "hi": "जल आपूर्ति"
+      "hi": "जल आपूर्ति",
+      "te": "నీటి సరఫరా",
+      "ur": "پانی کی فراہمی"
     },
     "agency_en": "HMWSSB",
     "icon": "droplets",
@@ -67,7 +73,9 @@
     "id": "streetlights",
     "name": {
       "en": "Streetlights",
-      "hi": "स्ट्रीट लाइट"
+      "hi": "स्ट्रीट लाइट",
+      "te": "వీధి దీపాలు",
+      "ur": "اسٹریٹ لائٹس"
     },
     "agency_en": "GHMC Electrical",
     "icon": "lamp",
@@ -88,7 +96,9 @@
     "id": "power",
     "name": {
       "en": "Power Distribution",
-      "hi": "बिजली वितरण"
+      "hi": "बिजली वितरण",
+      "te": "విద్యుత్ పంపిణీ",
+      "ur": "بجلی کی تقسیم"
     },
     "agency_en": "TGSPDCL",
     "icon": "zap",
@@ -109,7 +119,9 @@
     "id": "drainage",
     "name": {
       "en": "Sewerage & Drainage",
-      "hi": "सीवरेज एवं जल निकासी"
+      "hi": "सीवरेज एवं जल निकासी",
+      "te": "మురుగు & డ్రైనేజీ",
+      "ur": "سیوریج اور نکاسی آب"
     },
     "agency_en": "HMWSSB / GHMC SWD",
     "icon": "waves",
@@ -129,7 +141,9 @@
     "id": "traffic",
     "name": {
       "en": "Traffic & Road Safety",
-      "hi": "यातायात एवं सड़क सुरक्षा"
+      "hi": "यातायात एवं सड़क सुरक्षा",
+      "te": "ట్రాఫిక్ & రహదారి భద్రత",
+      "ur": "ٹریفک اور سڑک کی حفاظت"
     },
     "agency_en": "Traffic Police",
     "icon": "traffic-cone",
@@ -149,7 +163,9 @@
     "id": "health",
     "name": {
       "en": "Public Health",
-      "hi": "जन स्वास्थ्य"
+      "hi": "जन स्वास्थ्य",
+      "te": "ప్రజారోగ్యం",
+      "ur": "صحت عامہ"
     },
     "agency_en": "GHMC Health / Entomology",
     "icon": "heart-pulse",
@@ -168,7 +184,9 @@
     "id": "education",
     "name": {
       "en": "Government Schools",
-      "hi": "सरकारी स्कूल"
+      "hi": "सरकारी स्कूल",
+      "te": "ప్రభుత్వ పాఠశాలలు",
+      "ur": "سرکاری اسکول"
     },
     "agency_en": "School Education Dept",
     "icon": "school",
@@ -187,7 +205,9 @@
     "id": "town_planning",
     "name": {
       "en": "Town Planning",
-      "hi": "नगर नियोजन"
+      "hi": "नगर नियोजन",
+      "te": "పట్టణ ప్రణాళిక",
+      "ur": "ٹاؤن پلاننگ"
     },
     "agency_en": "GHMC Town Planning",
     "icon": "building-2",
@@ -205,7 +225,9 @@
     "id": "other",
     "name": {
       "en": "Other / Unclassified",
-      "hi": "अन्य / अवर्गीकृत"
+      "hi": "अन्य / अवर्गीकृत",
+      "te": "ఇతర / వర్గీకరించనివి",
+      "ur": "دیگر / غیر درجہ بند"
     },
     "agency_en": "—",
     "icon": "help-circle",

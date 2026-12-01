@@ -3,7 +3,7 @@
 
 // ===== Primitives =====
 export type Lang = 'en' | 'te' | 'hi' | 'ur' | 'ta' | 'kn' | 'ml' | 'mr' | 'bn' | 'gu' | 'other';
-export type DeepLang = 'en' | 'hi';
+export type DeepLang = 'en' | 'hi' | 'te' | 'ur';
 export type Role = 'citizen' | 'guest' | 'officer' | 'supervisor' | 'admin';
 export type DepartmentId =
   | 'roads' | 'sanitation' | 'water' | 'streetlights' | 'power' | 'drainage'
@@ -119,7 +119,8 @@ export interface Message {
   sender: 'citizen' | 'bot' | 'officer' | 'system'; sender_name?: string;
   text: Localized; created_at: ISODate;
 }
-export interface GrievanceDetail extends Grievance { timeline: TimelineEvent[]; messages: Message[] }
+export interface RepairEstimate { item: string; units: number; low: number; high: number; per_unit_low: number; per_unit_high: number; currency: 'INR'; basis: string; source_url: string }
+export interface GrievanceDetail extends Grievance { timeline: TimelineEvent[]; messages: Message[]; repair_estimate?: RepairEstimate | null }
 export interface Incident {
   id: string; title_en: string; category: DepartmentId; ward_id: string; centroid: GeoPoint;
   grievance_ids: string[]; support_count: number; languages: Lang[]; status: Status; created_at: ISODate;

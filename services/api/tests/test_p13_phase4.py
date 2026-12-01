@@ -38,20 +38,6 @@ def _notes(user_email, gid=None, type_=None):
         return [(n.type, n.title["en"], n.body["en"]) for n in db.execute(q).scalars()]
 
 
-def _fake_ai(monkeypatch, answers: dict):
-    """gateway.run answers per task from `answers` (a dict or a callable(prompt)); other tasks behave as providers down."""
-    calls = []
-
-    def run(task, prompt, schema=None, images=None, cache=None, cache_extra=""):
-        calls.append({"task": task, "prompt": prompt, "cache": cache, "cache_extra": cache_extra, "images": images})
-        a = answers.get(task)
-        if a is None:
-            return None, {"provider": "none", "fallback_used": True}
-        return (a(prompt) if callable(a) else a), {"provider": "gemini", "fallback_used": False}
-    monkeypatch.setattr(gateway, "run", run)
-    return calls
-
-
 # ---------- §8 officer brief
 
 

@@ -36,9 +36,10 @@ const vertex = /* glsl */ `
     return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
   }
   void main(){
-    float speed = mix(0.35, 1.4, uLevel);
-    float n = snoise(normal * (1.4 + uLevel) + uTime * speed);
-    float amp = 0.06 + uLevel * 0.42 + uCalm * 0.04;
+    // Low frequency (few, broad bumps) and slow drift: a calm, breathing surface rather than a jittery one.
+    float speed = mix(0.12, 0.35, uLevel);
+    float n = snoise(normal * (0.75 + uLevel * 0.25) + uTime * speed);
+    float amp = 0.05 + uLevel * 0.2 + uCalm * 0.03;
     vDisp = n;
     vNormal = normalize(normalMatrix * normal);
     vec3 p = position + normal * n * amp;
@@ -85,14 +86,23 @@ function Blob({ levelRef, state }: { levelRef: MutableRefObject<number>; state: 
     const m = mat.current;
     if (!m) return;
     // Thinking pulses on its own; speaking breathes; listening follows the microphone.
-    const target = state === 'listening' ? levelRef.current : state === 'thinking' ? 0.25 + 0.15 * Math.sin(clock.elapsedTime * 4) : state === 'speaking' ? 0.3 + 0.2 * Math.abs(Math.sin(clock.elapsedTime * 6)) : 0.05;
-    smooth.current += (target - smooth.current) * Math.min(1, dt * 10);
+    // Gentle, slow motion: thinking and speaking breathe about once every 3-4 s; the mic level is heavily smoothed.
+    const t = clock.elapsedTime;
+    const target =
+      state === 'listening'
+        ? Math.min(1, levelRef.current)
+        : state === 'thinking'
+          ? 0.2 + 0.08 * Math.sin(t * 1.6)
+          : state === 'speaking'
+            ? 0.25 + 0.1 * (0.5 + 0.5 * Math.sin(t * 2))
+            : 0.04;
+    smooth.current += (target - smooth.current) * Math.min(1, dt * 2.5);
     m.uniforms.uTime.value = clock.elapsedTime;
     m.uniforms.uLevel.value = smooth.current;
     const [a, b] = PALETTE[state];
     (m.uniforms.uColorA.value as THREE.Color).lerp(new THREE.Color(a), Math.min(1, dt * 3));
     (m.uniforms.uColorB.value as THREE.Color).lerp(new THREE.Color(b), Math.min(1, dt * 3));
-    if (mesh.current) mesh.current.rotation.y += dt * 0.2;
+    if (mesh.current) mesh.current.rotation.y += dt * 0.08;
   });
   return (
     <mesh ref={mesh}>

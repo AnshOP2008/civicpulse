@@ -12,7 +12,7 @@ export function VoiceLangChip({ value, onChange, disabled }: { value: VoiceLang;
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={disabled}
-        className="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur"
+        className="bg-surface hover:bg-surface-2 inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium"
         aria-label={t('voice.language')}
         data-testid="voice-lang"
       >

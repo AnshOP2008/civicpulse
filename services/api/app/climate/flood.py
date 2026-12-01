@@ -93,13 +93,13 @@ def _inputs(lat: float, lng: float) -> dict:
     with ThreadPoolExecutor(max_workers=2) as pool:
         wx_f, rv_f = pool.submit(fetch_json, wx_url), pool.submit(fetch_json, rv_url)
         wx, rv = wx_f.result(), rv_f.result()
-    rain = dict(zip(wx["daily"]["time"], wx["daily"]["precipitation_sum"]))
+    rain = dict(zip(wx["daily"]["time"], wx["daily"]["precipitation_sum"], strict=False))
     sm_by_day: dict[str, list[float]] = {}
-    for t, v in zip(wx["hourly"]["time"], wx["hourly"]["soil_moisture_0_to_7cm"]):
+    for t, v in zip(wx["hourly"]["time"], wx["hourly"]["soil_moisture_0_to_7cm"], strict=False):
         if v is not None:
             sm_by_day.setdefault(t[:10], []).append(v)
     soil = {d: sum(v) / len(v) for d, v in sm_by_day.items()}
-    discharge = dict(zip(rv["daily"]["time"], rv["daily"]["river_discharge"]))
+    discharge = dict(zip(rv["daily"]["time"], rv["daily"]["river_discharge"], strict=False))
     return {"rain": rain, "soil": soil, "discharge": discharge}
 
 
@@ -141,7 +141,7 @@ def predict(slug: str, values: list[float]) -> dict:
     """values: the 12 base features in features.json order (from features_for)."""
     import xgboost as xgb
     m = _load()
-    f = plus_features(slug, dict(zip(m["features"], values)))
+    f = plus_features(slug, dict(zip(m["features"], values, strict=False)))
     flooded = f["flood_today"] == 1.0
     out = {}
     for h in HORIZONS:

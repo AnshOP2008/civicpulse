@@ -18,7 +18,7 @@ import json
 import random
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import joblib
@@ -37,7 +37,7 @@ LABELS = ["roads", "sanitation", "water", "streetlights", "power", "drainage",
 
 
 def load_jsonl(p: Path):
-    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services" / "api"))
@@ -78,7 +78,7 @@ def group_split(rows, test_frac=0.25, seed=13):
 
 def per_bucket(rows, preds):
     acc = defaultdict(lambda: [0, 0])
-    for r, p in zip(rows, preds):
+    for r, p in zip(rows, preds, strict=False):
         b = r.get("lang_bucket") or r.get("language", "other")
         acc[b][0] += int(p == r["category"])
         acc[b][1] += 1
@@ -102,11 +102,16 @@ def train(features="tfidf", corrections: list | None = None, version: str | None
             if any(normalize(t) in h for h in human_texts):
                 lex_dropped += 1
                 continue
-            X.append(t); y.append(cat); lex_used += 1
+            X.append(t)
+            y.append(cat)
+            lex_used += 1
     w = [1.0] * len(y)
     n_corr = 0
     for c in corrections or []:            # human routing corrections weighted x3
-        X.append(c["text"]); y.append(c["category"]); w.append(3.0); n_corr += 1
+        X.append(c["text"])
+        y.append(c["category"])
+        w.append(3.0)
+        n_corr += 1
 
     if features in EMBEDDING_NAMES:
         emb_name = EMBEDDING_NAMES[features]
@@ -124,16 +129,16 @@ def train(features="tfidf", corrections: list | None = None, version: str | None
 
     pred_syn = evaluate(test_rows, "text_original")
     y_syn = [r["category"] for r in test_rows]
-    labels = [l for l in LABELS if l in set(y) | set(y_syn)]
+    labels = [lab for lab in LABELS if lab in set(y) | set(y_syn)]
     cm = confusion_matrix(y_syn, pred_syn, labels=labels).tolist()
     human = load_jsonl(DATA / "eval" / "human_test.jsonl")
     pred_h = evaluate(human, "text")
     y_h = [r["category"] for r in human]
 
-    version = version or datetime.now(timezone.utc).strftime("v%Y%m%d-%H%M%S")
+    version = version or datetime.now(UTC).strftime("v%Y%m%d-%H%M%S")
     metrics = {
         "model_version": version,
-        "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "trained_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "embedding_model": emb_name, "features": features,
         "algorithm": "LogisticRegression(class_weight=balanced) + CalibratedClassifierCV(cv=3)",
         "split": "group split by phrase_id (no phrase shared between train and test)",
@@ -148,7 +153,7 @@ def train(features="tfidf", corrections: list | None = None, version: str | None
         "human_test": {"accuracy": round(accuracy_score(y_h, pred_h), 4),
                        "macro_f1": round(f1_score(y_h, pred_h, average="macro", zero_division=0), 4),
                        "n": len(human), "per_language": per_bucket(human, pred_h),
-                       "errors": [{"text": r["text"], "true": t, "pred": p} for r, t, p in zip(human, y_h, pred_h) if t != p]},
+                       "errors": [{"text": r["text"], "true": t, "pred": p} for r, t, p in zip(human, y_h, pred_h, strict=False) if t != p]},
         "confusion": {"labels": labels, "matrix": cm},
         "limitations": [
             "Training data is template-generated, not real citizen complaints; synthetic-test accuracy is optimistic.",

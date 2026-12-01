@@ -11,11 +11,10 @@ import itertools
 import json
 import sys
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, UTC
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 import requests
 from sklearn.metrics import fbeta_score, precision_score, recall_score, roc_auc_score
@@ -34,7 +33,8 @@ def get(url, params):
         try:
             r = requests.get(url, params=params, timeout=120)
             if r.status_code == 429:
-                time.sleep(30 * (i + 1)); continue
+                time.sleep(30 * (i + 1))
+                continue
             r.raise_for_status()
             return r.json()
         except requests.RequestException:
@@ -75,7 +75,8 @@ def main():
     ap.add_argument("--out", default="out")
     ap.add_argument("--end", default=(date.today() - timedelta(days=7)).isoformat())
     a = ap.parse_args()
-    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
     thresholds = json.loads((Path(a.shipped) / "thresholds.json").read_text())
     cache = out / "districts.csv"
     if cache.exists():
@@ -114,7 +115,7 @@ def main():
                                  "persistence": metrics(y, test["flood_today"].to_numpy().astype(float))}
         joblib.dump(new, out / f"flood_{h}.joblib")
         print(h, json.dumps(result["horizons"][h]), flush=True)
-    result["trained_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    result["trained_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     (out / "retrain_results.json").write_text(json.dumps(result, indent=1))
 
 

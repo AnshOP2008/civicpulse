@@ -185,6 +185,19 @@ export default function CaseDetail() {
           <ReplyComposer grievance={g} />
           <NoteForm id={g.id} />
           {canResolve(g.status) && <ResolveForm grievance={g} />}
+          {g.repair_estimate && (
+            <Panel title={t('case.repair_estimate')}>
+              <p className="font-display text-xl font-semibold tabular" data-testid="repair-estimate">
+                ₹{fmt.number(g.repair_estimate.low)} – ₹{fmt.number(g.repair_estimate.high)}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {t('case.repair_units', { count: g.repair_estimate.units, low: fmt.number(g.repair_estimate.per_unit_low), high: fmt.number(g.repair_estimate.per_unit_high) })}{' '}
+                <a className="text-primary underline-offset-2 hover:underline" href={g.repair_estimate.source_url} target="_blank" rel="noreferrer">
+                  {t('case.repair_source')}
+                </a>
+              </p>
+            </Panel>
+          )}
           {working && <ReassignForm grievance={g} />}
           <Panel ai title={t('case.routing')}>
             <RoutingExplain routing={g.routing} />

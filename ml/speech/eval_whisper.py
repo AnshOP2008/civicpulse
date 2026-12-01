@@ -79,7 +79,8 @@ def main():
             try:
                 models[name] = WhisperModel(name, device=a.device, compute_type="float16" if a.device == "cuda" else "int8")
             except Exception as e:                      # noqa: BLE001
-                out["results"].append({"model": name, "error": f"{type(e).__name__}: {e}"[:300]}); continue
+                out["results"].append({"model": name, "error": f"{type(e).__name__}: {e}"[:300]})
+                continue
         m = models[name]
         for lang, clips in sets.items():
             hyp, ref, t0 = [], [], time.time()

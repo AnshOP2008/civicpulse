@@ -4,7 +4,7 @@ Rain in the last 48 hours comes from the Open-Meteo forecast API's recent hourly
 rain gauge). When the 48-hour total reaches RAIN_48H_MM (15.6 mm, IMD's lower bound for "moderate" daily rain),
 we list complaints in drainage, water, roads and power filed within RADIUS_KM since the first rainy hour
 (≥ 0.5 mm). Private complaints are left out."""
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from urllib.parse import urlencode
 
 from sqlalchemy import select
@@ -32,7 +32,7 @@ def recent_rain(lat: float, lng: float) -> dict:
             return {"available": False, "error": "Live rainfall is unavailable right now."}
         h = d.get("hourly", {})
         now_hour = datetime.now(IST).strftime("%Y-%m-%dT%H")
-        rows = [(t, v) for t, v in zip(h.get("time", []), h.get("precipitation", [])) if t[:13] <= now_hour and v is not None]
+        rows = [(t, v) for t, v in zip(h.get("time", []), h.get("precipitation", []), strict=False) if t[:13] <= now_hour and v is not None]
         return {"available": True, "hours": rows, "retrieved_at": providers.now_iso(), "source": providers.SOURCES["weather"]}
     return providers.cached(("rain48", round(lat, 2), round(lng, 2)), 900, load)
 
@@ -52,7 +52,7 @@ def impact(db: Session, lat: float, lng: float) -> dict:
     if not out["rained"]:
         return out
     start_local = datetime.fromisoformat(wet[0]).replace(tzinfo=IST)
-    since = start_local.astimezone(timezone.utc)
+    since = start_local.astimezone(UTC)
     rows = db.execute(select(Grievance).where(Grievance.category.in_(CATEGORIES), Grievance.created_at >= since,
                                               Grievance.is_private.is_(False), Grievance.lat.is_not(None))
                       .order_by(Grievance.created_at.desc())).scalars().all()
@@ -66,8 +66,8 @@ def impact(db: Session, lat: float, lng: float) -> dict:
             items.append({"id": g.id, "category": g.category, "status": g.status,
                           "title": {**(g.title or {}), "lang": g.language},
                           "place": (g.location or {}).get("ward_name"), "distance_km": round(d, 1),
-                          "created_at": g.created_at.astimezone(timezone.utc).isoformat(timespec="seconds")
-                          if g.created_at.tzinfo else g.created_at.replace(tzinfo=timezone.utc).isoformat(timespec="seconds")})
+                          "created_at": g.created_at.astimezone(UTC).isoformat(timespec="seconds")
+                          if g.created_at.tzinfo else g.created_at.replace(tzinfo=UTC).isoformat(timespec="seconds")})
     out["complaints"] = items
     out["total"] = sum(out["counts"].values())
     return out

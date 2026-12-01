@@ -24,7 +24,7 @@ Usage: python hybrid.py --data ../models/flood/retrain_2026/districts.csv --ship
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import joblib
@@ -186,7 +186,7 @@ def main():
         print(h, "winner", win, "val", res[win]["val"]["f2"], "test", res[win]["test"]["f2"], flush=True)
         for k in ranked:
             print(f"   {k:22s} val {res[k]['val']['f2']:.4f}  test {res[k]['test']['f2']:.4f}", flush=True)
-        def row(label, y, yhat, score):
+        def row(label, y, yhat, score, h=h):
             tp, fp = int(((yhat == 1) & (y == 1)).sum()), int(((yhat == 1) & (y == 0)).sum())
             fn, tn = int(((yhat == 0) & (y == 1)).sum()), int(((yhat == 0) & (y == 0)).sum())
             return {"Horizon": h, "Model": label, "Precision": round(precision_score(y, yhat, zero_division=0), 4),
@@ -209,7 +209,7 @@ def main():
         elif a.save:
             shipped_rules[h] = {"base": None, "rule": "persistence", "params": {}, "validation_f2": res[win]["val"]["f2"],
                                 "test": res[win]["test"]}
-    report["trained_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    report["trained_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     Path(a.out).write_text(json.dumps(report, indent=1))
     if a.save:
         pd.DataFrame(csv_rows).to_csv(Path(a.save) / "metrics.csv", index=False)

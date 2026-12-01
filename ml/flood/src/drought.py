@@ -14,7 +14,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from typing import Dict, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -211,10 +210,10 @@ def compute_drought_indices():
 
 
 # Global cache for get_drought_status
-_DROUGHT_CACHE: Optional[pd.DataFrame] = None
+_DROUGHT_CACHE: pd.DataFrame | None = None
 
 
-def get_drought_status(district: str, date: str) -> Dict[str, Union[str, float]]:
+def get_drought_status(district: str, date: str) -> dict[str, str | float]:
     """
     Look up drought status for a district on a given date.
     Args:

@@ -106,7 +106,35 @@ def run(db: Session) -> dict:
                 if notify_text(db, p.id, "climate", title, body, p.preferred_language, link="/app/climate#official",
                                dedupe_key=f"sachet:{a.get('id')}"):
                     sent["official"] += 1
+    try:
+        if n := crew_prealert(db):
+            sent["crew_prealert"] += n
+    except Exception:
+        log.exception("rain pre-alert for officers failed")
     return dict(sent)
+
+
+def crew_prealert(db: Session) -> int:
+    """Rain forecast: tell drainage and sanitation officers which localities to clear first (once per rain day)."""
+    from . import prealert
+    r = prealert.ranking(db)
+    if not r["active"]:
+        return 0
+    top = r["localities"][:3]
+    when, mm = r["forecast"].get("date"), r["forecast"].get("rain_mm")
+    names = ", ".join(x["name"] for x in top)
+    officers = db.execute(select(Profile).where(Profile.role == "officer", Profile.is_active.is_(True),
+                                                Profile.department_id.in_(("drainage", "sanitation")))).scalars().all()
+    n = 0
+    for o in officers:
+        if notify_text(db, o.id, "climate",
+                       {"en": f"Rain pre-alert for {when}: clear drains first at {top[0]['name']}",
+                        "hi": f"{when} के लिए बारिश पूर्व-चेतावनी: पहले {top[0]['name']} में नालियाँ साफ़ करें"},
+                       {"en": f"About {mm:.0f} mm of rain is forecast. Start with: {names}. Full list on the Command Center.",
+                        "hi": f"लगभग {mm:.0f} mm बारिश का पूर्वानुमान है। शुरुआत करें: {names}। पूरी सूची कमांड सेंटर पर।"},
+                       o.preferred_language, link="/gov/command", dedupe_key=f"crew-prealert:{when}"):
+            n += 1
+    return n
 
 
 def rain_alerts(db: Session, people: list[Profile], ev: dict, spots: dict | None) -> dict:

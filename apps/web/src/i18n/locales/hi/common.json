@@ -53,7 +53,9 @@
     "show_translation": "अनुवाद दिखाएँ",
     "translate": "अनुवाद करें",
     "copy": "कॉपी",
-    "copied": "कॉपी हो गया"
+    "copied": "कॉपी हो गया",
+    "make_post": "पोस्ट लिखें",
+    "type_report": "लिखकर बताएँ"
   },
   "status": {
     "registered": "दर्ज",
@@ -193,5 +195,16 @@
     "owner": "ज़िम्मेदार: लैपटॉप {{owner}}"
   },
   "loading": "लोड हो रहा है…",
-  "map_unavailable": "अभी नक्शा उपलब्ध नहीं है (ऑफ़लाइन?)। आपकी जगह फिर भी सेव है।"
+  "map_unavailable": "अभी नक्शा उपलब्ध नहीं है (ऑफ़लाइन?)। आपकी जगह फिर भी सेव है।",
+  "translate": {
+    "button": "अनुवाद",
+    "working": "अनुवाद हो रहा है…",
+    "to_en": "English (अंग्रेज़ी)",
+    "to_hi": "हिन्दी (Hindi)",
+    "to_hinglish": "Hinglish (अंग्रेज़ी अक्षरों में हिन्दी)",
+    "label": "ऐप द्वारा {{lang}} में अनुवाद",
+    "show_original": "मूल दिखाएँ",
+    "to_te": "తెలుగు (Telugu)",
+    "to_ur": "اردو (Urdu)"
+  }
 }

@@ -1,6 +1,5 @@
 """P5: insights numbers guard, audit list/verify, AI metrics, retrain (hot-swap, new version), public privacy,
 spam handling, rate limiting."""
-import sys
 
 from app.pipeline import analytics
 

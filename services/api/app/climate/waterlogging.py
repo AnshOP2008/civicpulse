@@ -17,7 +17,7 @@ Trigger: IMD "heavy rain" (≥ 64.5 mm in a day) forecast for today or tomorrow,
 import json
 import math
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -62,7 +62,7 @@ def _pct_rank(values: list[float]) -> list[float]:
 
 def report_counts(db: Session, locs: list[dict], now: datetime | None = None) -> list[int]:
     """Drainage/water complaints + feed posts within REPORT_RADIUS_KM of each locality, last 365 days."""
-    since = (now or datetime.now(timezone.utc)) - timedelta(days=365)
+    since = (now or datetime.now(UTC)) - timedelta(days=365)
     pts: list[tuple[float, float]] = []
     pts += db.execute(select(Grievance.lat, Grievance.lng).where(
         Grievance.category.in_(REPORT_CATEGORIES), Grievance.created_at >= since, Grievance.lat.is_not(None))).all()
@@ -80,7 +80,7 @@ def hotspots(db: Session) -> dict:
     if not any(counts):
         w = {"static": w["static"] / (1 - w["reports"]), "listed": w["listed"] / (1 - w["reports"]), "reports": 0.0}
     scored = []
-    for loc, c, r in zip(locs, counts, ranks):
+    for loc, c, r in zip(locs, counts, ranks, strict=False):
         listed = 1.0 if loc["named_in_2019_list"] else 0.0
         scored.append({"id": loc["id"], "name": loc["name"], "zone": loc["zone"], "lat": loc["lat"], "lng": loc["lng"],
                        "static_index": loc["index"], "reports_12m": c,

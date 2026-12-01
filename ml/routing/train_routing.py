@@ -15,7 +15,7 @@ import json
 import random
 import time
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +29,7 @@ FINETUNE = ["intfloat/multilingual-e5-small", "intfloat/multilingual-e5-base", "
 
 
 def jl(p):
-    return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(line) for line in Path(p).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def group_split(rows, frac=0.25, seed=13):
@@ -48,7 +48,7 @@ def group_split(rows, frac=0.25, seed=13):
 def score(y, p, buckets):
     from sklearn.metrics import accuracy_score, f1_score
     per = defaultdict(lambda: [0, 0])
-    for t, q, b in zip(y, p, buckets):
+    for t, q, b in zip(y, p, buckets, strict=False):
         per[b][0] += int(t == q)
         per[b][1] += 1
     return {"accuracy": round(accuracy_score(y, p), 4), "macro_f1": round(f1_score(y, p, average="macro", zero_division=0), 4),
@@ -76,7 +76,7 @@ def finetune(name, Xtr, ytr, sets, device, epochs=6, seed=0):
     torch.manual_seed(seed)
     tok = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=len(LABELS)).to(device)
-    lid = {l: i for i, l in enumerate(LABELS)}
+    lid = {lab: i for i, lab in enumerate(LABELS)}
     ytr_i = np.array([lid[y] for y in ytr])
     counts = np.bincount(ytr_i, minlength=len(LABELS))
     weights = torch.tensor(len(ytr_i) / (len(LABELS) * np.maximum(counts, 1)), dtype=torch.float, device=device)
@@ -103,8 +103,12 @@ def finetune(name, Xtr, ytr, sets, device, epochs=6, seed=0):
             idx = perm[i:i + 32]
             b = tok([prefix(name) + Xtr[j] for j in idx], padding=True, truncation=True, max_length=96, return_tensors="pt").to(device)
             loss = lossf(model(**b).logits, torch.tensor(ytr_i[idx], device=device))
-            opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step()
-        acc = float(np.mean([p == t for p, t in zip(predict(Xv), yv)]))
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            sched.step()
+        acc = float(np.mean([p == t for p, t in zip(predict(Xv), yv, strict=False)]))
         print(f"  {name} epoch {ep} val_acc {acc:.4f}", flush=True)
         if acc > best:
             best, best_epoch = acc, ep
@@ -133,7 +137,8 @@ def main():
         if cat in LABELS:
             for t in terms:
                 if not any(normalize_text(t) in h for h in held):     # never let evaluation wording leak in
-                    Xtr.append(t); ytr.append(cat)
+                    Xtr.append(t)
+                    ytr.append(cat)
     sets = {"val": ([r["text_original"] for r in va], [r["category"] for r in va], [r["lang_bucket"] for r in va]),
             "test": ([r["text"] for r in final], [r["category"] for r in final], [r["lang_bucket"] for r in final])}
     print(f"train {len(Xtr)}  val {len(va)}  final test {len(final)} (human {len(human)} + handwritten {len(hand)})", flush=True)
@@ -167,12 +172,13 @@ def main():
     best.mkdir(exist_ok=True)
     if chosen.startswith("ft:"):
         tok, model, _ = keep[chosen]
-        model.save_pretrained(best); tok.save_pretrained(best)
+        model.save_pretrained(best)
+        tok.save_pretrained(best)
     else:
         import joblib
         enc, clf = keep[chosen]
         joblib.dump(clf, best / "head.joblib")
-    meta = {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "chosen": chosen,
+    meta = {"trained_at": datetime.now(UTC).isoformat(timespec="seconds"), "chosen": chosen,
             "selection": "highest validation macro-F1 (held-out template phrases); final test never used for selection",
             "labels": LABELS, "n_train": len(Xtr), "n_val": len(va), "n_test": len(final), "results": results}
     (out / "results.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))

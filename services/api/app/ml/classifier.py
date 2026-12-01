@@ -127,6 +127,20 @@ def predict(text: str) -> dict:
         return {"department": "other", "confidence": 0.0, "proba": {}, "available": False}
     probs = m.predict_proba([text])[0]
     labels = list(m.classes_)
-    proba = {l: round(float(p), 4) for l, p in zip(labels, probs)}
+    proba = {lab: round(float(p), 4) for lab, p in zip(labels, probs, strict=False)}
     best = max(proba, key=proba.get)
     return {"department": best, "confidence": proba[best], "proba": proba, "available": True}
+
+
+def predict_many(texts: list[str]) -> list[dict]:
+    """predict() for several texts in one batch (same output shape)."""
+    m = load()
+    if m is None or not texts:
+        return [predict(t) for t in texts]
+    labels = list(m.classes_)
+    out = []
+    for probs in m.predict_proba(list(texts)):
+        proba = {lab: round(float(p), 4) for lab, p in zip(labels, probs, strict=False)}
+        best = max(proba, key=proba.get)
+        out.append({"department": best, "confidence": proba[best], "proba": proba, "available": True})
+    return out

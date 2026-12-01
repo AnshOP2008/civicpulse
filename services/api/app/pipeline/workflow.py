@@ -9,11 +9,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..core import clock, storage
-from ..core.config import get_settings
 from ..core.security import app_secret
 from ..core.errors import err
 from ..models import (AlertRow, Grievance, Incident, LiveEvent, Media, Notification, Profile, Supporter)
-from ..refdata import department, haversine_m, ward
+from ..refdata import department, haversine_m
 from . import audit, scoring
 
 OPEN = ("registered", "needs_review", "assigned", "in_progress", "reopened")
@@ -362,6 +361,33 @@ def _phash(m: Media):
         return None
 
 
+FIXED_BELOW, STILL_ABOVE = 0.30, 0.70     # CLIP P(problem still visible); chosen on 17 problem + 18 fixed real photos
+
+
+def _vision_check(g: Grievance, proofs: list[Media], citizen_photos: list[Media]) -> dict | None:
+    """Before/after: does the officer's proof photo still show the problem (CLIP zero-shot, ml/photo.py)?"""
+    from ..ml import photo
+    problem = photo.CATEGORY_PROBLEM.get(g.category)
+    if not problem or not photo.enabled():
+        return None
+    after = [p for p in (photo.still_visible(storage.read(m.storage_path) or b"", problem) for m in proofs) if p is not None]
+    if not after:
+        return None
+    before = [p for p in (photo.still_visible(storage.read(m.storage_path) or b"", problem) for m in citizen_photos[:2])
+              if p is not None]
+    a, b = min(after), (max(before) if before else None)
+    name = problem.replace("_", " ")
+    shift = f" (before {b:.0%} → after {a:.0%})" if b is not None else f" ({a:.0%})"
+    if a >= STILL_ABOVE:
+        return {"verdict": "suspicious", "confidence": a, "after": a, "before": b,
+                "reasons_en": [f"The {name} still looks visible in the proof photo{shift}."]}
+    if a < FIXED_BELOW:
+        return {"verdict": "verified", "confidence": round(1 - a, 3), "after": a, "before": b,
+                "reasons_en": [f"The proof photo looks fixed: {name} no longer visible{shift}."]}
+    return {"verdict": "unclear", "confidence": 0.5, "after": a, "before": b,
+            "reasons_en": [f"The AI can't tell whether the {name} is fixed{shift}."]}
+
+
 def verify_resolution(g: Grievance, proofs: list[Media], citizen_photos: list[Media], lat, lng) -> dict:
     """Rule checks (distance, perceptual-hash re-use); the citizen confirms the fix.
     assessment: verified | likely_resolved | needs_human_review | rejected_evidence. AI never 'proves' a fix."""
@@ -379,7 +405,14 @@ def verify_resolution(g: Grievance, proofs: list[Media], citizen_photos: list[Me
         reasons.append("Proof photo is visually identical to the citizen's original photo (perceptual hash distance < 8).")
     if dist is not None and dist > 500:
         reasons.append(f"Proof photo location is {dist} m from the complaint location (> 500 m).")
-    vision = None
+    vision = None if dup else _vision_check(g, proofs, citizen_photos)
+    if vision and vision["verdict"] == "suspicious":       # the problem still shows: a person decides, never the AI
+        reasons += vision["reasons_en"]
+        return {"verdict": "suspicious", "confidence": vision["confidence"], "reasons_en": reasons,
+                "assessment": "needs_human_review", "vision": vision,
+                "checks": {"same_location": (dist <= 500) if dist is not None else None, "issue_resolved_visible": False,
+                           "duplicate_photo": dup, "distance_m": dist},
+                "created_at": clock.iso(clock.now())}
     if dup or (dist is not None and dist > 500):
         verdict, conf, assessment = "suspicious", 0.9, "rejected_evidence"
     elif vision and vision.get("verdict") in ("verified", "suspicious", "unclear"):
@@ -391,8 +424,9 @@ def verify_resolution(g: Grievance, proofs: list[Media], citizen_photos: list[Me
         verdict, conf, assessment = "unclear", 0.0, "needs_human_review"
         reasons.append("Location and photo checks passed; citizen confirmation required.")
     return {"verdict": verdict, "confidence": round(conf, 2), "reasons_en": reasons, "assessment": assessment,
-            "checks": {"same_location": (dist <= 500) if dist is not None else (vision or {}).get("same_location"),
-                       "issue_resolved_visible": (vision or {}).get("issue_resolved_visible"),
+            "vision": vision,
+            "checks": {"same_location": (dist <= 500) if dist is not None else None,
+                       "issue_resolved_visible": (vision["verdict"] == "verified") if vision else None,
                        "duplicate_photo": dup, "distance_m": dist},
             "created_at": clock.iso(clock.now())}
 

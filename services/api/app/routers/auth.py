@@ -49,7 +49,7 @@ def signup(request: Request, body: SignupIn, response: Response, db: Session = D
     if db.scalar(select(func.count()).select_from(Profile).where(Profile.username == username)):
         raise err(409, "username_taken", "That username is already taken.")
     p = Profile(role="citizen", username=username, password_hash=hash_password(body.password), name=body.name.strip(),
-                preferred_language=body.preferred_language if body.preferred_language in ("en", "hi") else "en")
+                preferred_language=body.preferred_language if body.preferred_language in ("en", "hi", "te", "ur") else "en")
     db.add(p)
     db.commit()
     set_session_cookie(response, p.id, p.role, _secure(request))
@@ -93,7 +93,7 @@ def update_me(body: MeIn, db: Session = Depends(get_db), user=Depends(require("c
     p = db.get(Profile, user.id)
     if body.name:
         p.name = body.name.strip()
-    if body.preferred_language in ("en", "hi"):
+    if body.preferred_language in ("en", "hi", "te", "ur"):
         p.preferred_language = body.preferred_language
     if body.home_lat is not None and body.home_lng is not None:
         p.home_lat, p.home_lng, p.home_label = body.home_lat, body.home_lng, body.home_label

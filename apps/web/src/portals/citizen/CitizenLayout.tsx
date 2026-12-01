@@ -14,8 +14,10 @@ import {
   LogOut,
   Map as MapIcon,
   MapPinned,
+  Keyboard,
   Mic,
   Newspaper,
+  PenLine,
   Search,
   Settings,
   UserRound,
@@ -40,7 +42,7 @@ import { useOutboxFlush } from './report/outbox';
 
 const NAV = [
   { to: '/app', key: 'feed', icon: Newspaper, end: true },
-  { to: '/app/report', key: 'report', icon: Mic, end: false },
+  { to: '/app/report?mode=voice', key: 'report', icon: Mic, end: false },
   { to: '/app/climate', key: 'climate', icon: CloudSun, end: false },
   { to: '/app/notifications', key: 'inbox', icon: Bell, end: false },
   { to: '/app/profile', key: 'profile', icon: UserRound, end: false },
@@ -196,12 +198,26 @@ export function CitizenLayout() {
           className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col gap-1 border-e p-3 md:flex"
           aria-label={t('nav.main_menu')}
         >
-          <Button asChild className="touch-target mb-3 h-12 rounded-full text-base">
-            <Link to="/app/report">
+          <Button asChild className="touch-target h-12 rounded-full text-base">
+            <Link to="/app/report?mode=voice" data-testid="nav-report-voice">
               <Mic className="size-5" aria-hidden />
               {t('actions.report')}
             </Link>
           </Button>
+          <div className="mt-2 mb-3 grid grid-cols-2 gap-2">
+            <Button asChild variant="outline" size="sm" className="h-9 rounded-full px-2 text-xs">
+              <Link to="/app?compose=1" data-testid="nav-make-post">
+                <PenLine className="size-4" aria-hidden />
+                {t('actions.make_post')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="h-9 rounded-full px-2 text-xs">
+              <Link to="/app/report?mode=text" data-testid="nav-report-text">
+                <Keyboard className="size-4" aria-hidden />
+                {t('actions.type_report')}
+              </Link>
+            </Button>
+          </div>
           {NAV.filter((n) => n.key !== 'report').map(({ to, key, icon: Icon, end }) => (
             <NavLink
               key={to}

@@ -1,0 +1,14 @@
+{
+  "currency": "INR",
+  "items": {
+    "pothole": {
+      "categories": ["roads"],
+      "per_unit_low": 1600,
+      "per_unit_high": 7396,
+      "unit": "pothole",
+      "basis": "GHMC budgeted about Rs 1,600 per pothole; its actual average was Rs 7,396 per pothole, as stated to a court (reported by Deccan Chronicle, 27 July 2021).",
+      "source_url": "https://www.pressreader.com/india/deccan-chronicle/20210727/281517934152105"
+    }
+  },
+  "note": "Only items with a published figure are estimated. Other repairs show no cost estimate."
+}

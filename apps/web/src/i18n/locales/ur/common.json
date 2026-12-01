@@ -1,0 +1,210 @@
+{
+  "brand": {
+    "name": "CivicPulse",
+    "tagline": "ہر شکایت، ہر زبان میں۔"
+  },
+  "nav": {
+    "home": "ہوم",
+    "report": "شکایت",
+    "complaints": "شکایات",
+    "alerts": "اطلاعات",
+    "notifications": "اطلاعات",
+    "settings": "ترتیبات",
+    "nearby": "قریب",
+    "guide": "رہنما",
+    "track": "ٹریک",
+    "login": "سائن ان",
+    "officer": "محکمہ پورٹل",
+    "supervisor": "سپروائزر",
+    "admin": "ایڈمن",
+    "public": "عوامی ڈیش بورڈ",
+    "main_menu": "مرکزی مینو",
+    "skip_to_content": "مواد پر جائیں",
+    "feed": "فیڈ",
+    "climate": "آب و ہوا",
+    "inbox": "ان باکس",
+    "profile": "پروفائل",
+    "map": "نقشہ",
+    "scorecard": "سکور کارڈ"
+  },
+  "actions": {
+    "retry": "دوبارہ کوشش کریں",
+    "submit": "جمع کریں",
+    "cancel": "منسوخ کریں",
+    "confirm": "تصدیق کریں",
+    "edit": "ترمیم کریں",
+    "save": "محفوظ کریں",
+    "continue": "جاری رکھیں",
+    "back": "واپس",
+    "close": "بند کریں",
+    "next": "آگے",
+    "search": "تلاش کریں",
+    "upload": "اپ لوڈ",
+    "share": "شیئر کریں",
+    "download": "ڈاؤن لوڈ",
+    "print": "پرنٹ",
+    "track": "ٹریک کریں",
+    "report": "مسئلہ درج کریں",
+    "support": "میرا بھی یہی مسئلہ",
+    "view": "دیکھیں",
+    "go_home": "ہوم پر جائیں",
+    "reload": "دوبارہ لوڈ کریں",
+    "show_original": "اصل متن دکھائیں",
+    "show_translation": "ترجمہ دکھائیں",
+    "translate": "ترجمہ کریں",
+    "copy": "کاپی",
+    "copied": "کاپی ہو گیا",
+    "make_post": "پوسٹ لکھیں",
+    "type_report": "ٹائپ کریں"
+  },
+  "status": {
+    "registered": "درج",
+    "needs_review": "جائزے میں",
+    "assigned": "افسر کے سپرد",
+    "in_progress": "کام جاری",
+    "resolved_pending_verification": "آپ کی تصدیق باقی",
+    "closed": "بند",
+    "reopened": "دوبارہ کھولی گئی",
+    "rejected": "مسترد",
+    "merged": "شامل کر دی گئی"
+  },
+  "priority": {
+    "critical": "انتہائی ضروری",
+    "high": "زیادہ",
+    "medium": "درمیانہ",
+    "low": "کم"
+  },
+  "departments": {
+    "roads": "سڑکیں",
+    "sanitation": "صفائی",
+    "water": "پانی کی فراہمی",
+    "streetlights": "اسٹریٹ لائٹس",
+    "power": "بجلی",
+    "drainage": "نکاسی آب",
+    "traffic": "ٹریفک",
+    "health": "صحت عامہ",
+    "education": "اسکول",
+    "town_planning": "ٹاؤن پلاننگ",
+    "other": "دیگر"
+  },
+  "roles": {
+    "citizen": "شہری",
+    "guest": "مہمان",
+    "officer": "افسر",
+    "supervisor": "سپروائزر",
+    "admin": "ایڈمن"
+  },
+  "auth": {
+    "sign_in": "سائن ان",
+    "sign_out": "سائن آؤٹ",
+    "continue_as_guest": "مہمان کے طور پر جاری رکھیں"
+  },
+  "demo": {
+    "switch_role": "ڈیمو اکاؤنٹ بدلیں",
+    "accounts": "ڈیمو اکاؤنٹس",
+    "signed_out": "سائن آؤٹ"
+  },
+  "errors": {
+    "generic_title": "کچھ غلط ہو گیا",
+    "network": "سرور تک نہیں پہنچ سکے۔ اپنا انٹرنیٹ کنکشن جانچیں اور دوبارہ کوشش کریں۔",
+    "not_found_title": "صفحہ نہیں ملا",
+    "not_found_body": "آپ جو صفحہ تلاش کر رہے ہیں وہ موجود نہیں یا منتقل ہو گیا ہے۔",
+    "boundary_title": "اس اسکرین میں مسئلہ آیا",
+    "boundary_body": "دوبارہ کوشش کے لیے صفحہ ری لوڈ کریں۔ آپ کے ڈرافٹ اس ڈیوائس پر محفوظ ہیں۔",
+    "unauthorized": "جاری رکھنے کے لیے براہ کرم دوبارہ سائن ان کریں۔",
+    "forbidden": "آپ کو اس کی اجازت نہیں ہے۔",
+    "not_found": "یہ نہیں ملا۔ ٹکٹ نمبر جانچیں اور دوبارہ کوشش کریں۔",
+    "conflict": "یہ پہلے ہی ہو چکا ہے یا کسی اور نے بدل دیا ہے۔ ریفریش کر کے دوبارہ کوشش کریں۔",
+    "too_large": "یہ فائل بہت بڑی ہے۔ چھوٹی تصویر آزمائیں۔",
+    "rate_limited": "کم وقت میں بہت زیادہ کوششیں۔ ایک منٹ رک کر دوبارہ کوشش کریں۔",
+    "invalid": "کچھ معلومات رہ گئی ہیں یا درست نہیں۔ براہ کرم جانچ کر دوبارہ کوشش کریں۔",
+    "server": "ہمارے سرور میں مسئلہ آیا۔ تھوڑی دیر میں دوبارہ کوشش کریں۔"
+  },
+  "lang": {
+    "choose": "زبان",
+    "code_mixed": "مخلوط",
+    "detected": "شناخت شدہ زبان: {{lang}}"
+  },
+  "ai": {
+    "suggested": "ماڈل تجویز",
+    "approved": "ماڈل تجویز · انسانی منظور شدہ",
+    "generated": "خودکار جواب"
+  },
+  "live": {
+    "live": "لائیو",
+    "polling": "خودکار ریفریش",
+    "connecting": "کنکٹ ہو رہا ہے…",
+    "offline": "آف لائن"
+  },
+  "sla": {
+    "due_in": "{{time}} میں مدت",
+    "overdue_by": "{{time}} کی تاخیر",
+    "stopped": "مکمل"
+  },
+  "tts": {
+    "listen": "سنیں",
+    "stop": "روکیں",
+    "unavailable": "اس ڈیوائس پر اس زبان کی آواز دستیاب نہیں",
+    "unavailable_short": "آواز نہیں"
+  },
+  "theme": {
+    "switch_to_ink": "ڈارک تھیم پر جائیں",
+    "switch_to_paper": "لائٹ تھیم پر جائیں"
+  },
+  "timeline": {
+    "label": "شکایت کی ٹائم لائن",
+    "internal": "اندرونی",
+    "types": {
+      "registered": "درج کی گئی",
+      "classified": "ماڈل کے مطابق روٹ",
+      "routing_review": "محکمہ طے کرنے کے لیے جائزے میں",
+      "assigned": "سپرد کی گئی",
+      "reassigned": "دوبارہ سپرد کی گئی",
+      "status_changed": "حالت بدلی",
+      "note": "افسر کا نوٹ",
+      "message": "پیغام",
+      "evidence_added": "ثبوت شامل کیا گیا",
+      "priority_changed": "ترجیح بدلی",
+      "escalated": "اوپر بھیجی گئی",
+      "emergency_flagged": "ہنگامی حالت کا نشان",
+      "emergency_confirmed": "ہنگامی حالت کی تصدیق",
+      "resolution_submitted": "حل جمع کیا گیا",
+      "ai_verification": "خود بخود تصدیق شدہ ثبوت",
+      "citizen_verified": "آپ نے حل کی تصدیق کی",
+      "citizen_rejected": "ٹھیک نہ ہونے کی اطلاع",
+      "reopened": "دوبارہ کھولی گئی",
+      "appeal_filed": "اپیل دائر",
+      "appeal_decided": "اپیل پر فیصلہ",
+      "merged": "مشترکہ مسئلے سے جوڑی گئی",
+      "support_added": "کسی نے حمایت کی",
+      "closed": "بند"
+    }
+  },
+  "before_after": {
+    "before": "پہلے",
+    "after": "بعد میں",
+    "label": "پہلے اور بعد کا موازنہ کرنے کے لیے کھینچیں"
+  },
+  "map": {
+    "label": "نقشہ",
+    "approximate_boundaries": "تخمینی ڈیمو حدود",
+    "zoom_hint": "نقشہ کو زوم کرنے کے لئے، pinch، یا Ctrl پکڑو اور اسکرول کریں"
+  },
+  "placeholder": {
+    "coming_soon": "یہ اسکرین تیار ہو رہی ہے۔",
+    "owner": "ذمہ دار: لیپ ٹاپ {{owner}}"
+  },
+  "loading": "لوڈ ہو رہا ہے…",
+  "map_unavailable": "ابھی نقشہ دستیاب نہیں (آف لائن؟)۔ آپ کی جگہ پھر بھی محفوظ ہے۔",
+  "translate": {
+    "button": "ترجمہ",
+    "working": "ترجمہ ہو رہا ہے…",
+    "to_en": "انگریزی",
+    "to_hi": "हिन्दी (Hindi)",
+    "to_hinglish": "ہنگلش (انگریزی حروف میں ہندی)",
+    "label": "ایپ کی طرف سے {{lang}} میں ترجمہ",
+    "show_original": "اصل دکھائیں",
+    "to_te": "తెలుగు (Telugu)",
+    "to_ur": "اردو (Urdu)"
+  }
+}

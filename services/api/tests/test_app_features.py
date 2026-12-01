@@ -281,17 +281,17 @@ def test_finetuned_router_loads_calibrated_and_scores_on_held_out_set():
         pytest.skip("fine-tuned weights not present")
     m = classifier.FineTuned(classifier.FT_DIR)
     assert m.temperature < 1.0                                    # calibration fitted on validation is applied
-    rows = [json.loads(l) for l in (classifier.MODELS_DIR.parents[1] / "data/eval/handwritten_enhi.jsonl")
-            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [json.loads(line) for line in (classifier.MODELS_DIR.parents[1] / "data/eval/handwritten_enhi.jsonl")
+            .read_text(encoding="utf-8").splitlines() if line.strip()]
     probs = m.predict_proba([r["text"] for r in rows])
-    acc = sum(m.classes_[p.argmax()] == r["category"] for p, r in zip(probs, rows)) / len(rows)
+    acc = sum(m.classes_[p.argmax()] == r["category"] for p, r in zip(probs, rows, strict=False)) / len(rows)
     assert acc >= 0.85 and abs(probs.sum(1) - 1).max() < 1e-4
 
 
 def test_deployment_reports_reduced_features(client):
     # The test server runs without the embedding model and without Whisper, like the free hosted demo.
     d = client.get(f"{API}/meta/deployment").json()
-    assert d["light"] is True and set(d["limits"]) == {"routing", "speech"} and d["repo_url"].startswith("https://")
+    assert d["light"] is True and set(d["limits"]) == {"routing", "speech", "translate", "photo", "tts"} and d["repo_url"].startswith("https://")
 
 
 def test_demo_accounts_use_username_as_password(client, seeded):

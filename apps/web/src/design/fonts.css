@@ -1,7 +1,8 @@
 /* Self-hosted fonts (Fontsource). Each face ships unicode-range subsets, so one combined stack
- * covers mixed Latin/Devanagari text and the browser only downloads the scripts actually on screen. */
+ * covers mixed-script text and the browser only downloads the scripts actually on screen. */
 @import '@fontsource-variable/anek-latin/index.css';
 @import '@fontsource-variable/anek-devanagari/index.css';
+@import '@fontsource-variable/anek-telugu/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
 @import '@fontsource/noto-sans/400.css';
 @import '@fontsource/noto-sans/500.css';
@@ -9,11 +10,18 @@
 @import '@fontsource/noto-sans/700.css';
 @import '@fontsource/noto-sans-devanagari/400.css';
 @import '@fontsource/noto-sans-devanagari/600.css';
+@import '@fontsource/noto-sans-telugu/400.css';
+@import '@fontsource/noto-sans-telugu/600.css';
+@import '@fontsource/noto-naskh-arabic/400.css';
+@import '@fontsource/noto-naskh-arabic/700.css';
 
 :root {
-  --font-body: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  /* The heavy Devanagari display face loads only when the UI is in Hindi (see :lang below). */
-  --font-heading: 'Anek Latin Variable', 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-body:
+    'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Naskh Arabic', system-ui, sans-serif;
+  /* The heavy display faces load only when the UI is in that language (see :lang below). */
+  --font-heading:
+    'Anek Latin Variable', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Naskh Arabic',
+    system-ui, sans-serif;
   --font-code: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -23,9 +31,25 @@
   --font-heading: 'Anek Devanagari Variable', 'Anek Latin Variable', 'Noto Sans Devanagari', sans-serif;
   line-height: 1.6;
 }
+:lang(te) {
+  --font-body: 'Noto Sans Telugu', 'Noto Sans', system-ui, sans-serif;
+  --font-heading: 'Anek Telugu Variable', 'Anek Latin Variable', 'Noto Sans Telugu', sans-serif;
+  line-height: 1.6;
+}
+:lang(ur) {
+  --font-body: 'Noto Naskh Arabic', 'Noto Sans', system-ui, sans-serif;
+  --font-heading: 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
+  line-height: 1.8;
+}
 /* Content tagged with its own lang (e.g. a Hindi post in an English UI) also gets the right face. */
 [lang='hi'] {
   font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+}
+[lang='te'] {
+  font-family: 'Noto Sans Telugu', 'Noto Sans', sans-serif;
+}
+[lang='ur'] {
+  font-family: 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
 }
 html[lang] {
   font-family: var(--font-body);

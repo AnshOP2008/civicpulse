@@ -23,13 +23,13 @@ def main():
     for name, rs, key in (("synthetic (unseen phrases)", test, "text_original"), ("human-written", human, "text")):
         y = [r["category"] for r in rs]
         p = list(model.predict([r[key] for r in rs]))
-        labels = [l for l in LABELS if l in set(y) | set(p)]
+        labels = [lab for lab in LABELS if lab in set(y) | set(p)]
         print(f"\n=== {name}: n={len(rs)} accuracy={accuracy_score(y, p):.4f} macro_f1={f1_score(y, p, average='macro', labels=labels, zero_division=0):.4f}")
         print(classification_report(y, p, labels=labels, digits=3, zero_division=0))
         print("per-language:", json.dumps(per_bucket(rs, p)))
         print("confusion (rows=true):", labels)
-        for l, row in zip(labels, confusion_matrix(y, p, labels=labels)):
-            print(f"  {l:>13} {' '.join(f'{v:3d}' for v in row)}")
+        for lab, row in zip(labels, confusion_matrix(y, p, labels=labels), strict=False):
+            print(f"  {lab:>13} {' '.join(f'{v:3d}' for v in row)}")
 
 
 if __name__ == "__main__":

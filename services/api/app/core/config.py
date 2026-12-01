@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     public_api_url: str = ""               # base of Media.url; defaults to the request host
     whisper_model: str = "large-v3-turbo"  # faster-whisper size (chosen in ml/speech/eval_whisper.py) for /speech/transcribe; "" disables it
     whisper_device: str = "cpu"
+    translate_model: str = "facebook/nllb-200-distilled-600M"   # English / Hindi / Telugu / Urdu translation; "" disables it
+    photo_model: str = "openai/clip-vit-base-patch32"           # photo to complaint (zero-shot); "" disables it
+    tts: bool = True                                            # server read-aloud (MMS-TTS) when the browser has no voice
+    indictrans: bool = True                                     # IndicTrans2 worker for en/hi/te/ur when set up, else NLLB
+    indictrans_python: str = ".venv-mt/Scripts/python.exe"      # its own environment (transformers 4.x); relative to repo
     embedding_model: str = "intfloat/multilingual-e5-small"
     use_embeddings: bool = True            # try sentence-transformers; fall back to lexical
     use_finetuned_router: bool = True      # use ml/models/routing_ft when present

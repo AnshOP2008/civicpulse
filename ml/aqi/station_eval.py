@@ -24,7 +24,7 @@ import json
 import re
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, UTC
 from pathlib import Path
 
 import numpy as np
@@ -246,7 +246,7 @@ def main():
                      "station_persistence_vs_station": scores(tgt[testm], pers[testm]),
                      "forecaster_vs_cams_target": scores(cams_t[testm], fch[testm])}}
         print(h, json.dumps(res["horizons"][f"{h}h"]), flush=True)
-    res["evaluated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    res["evaluated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     Path(a.out).write_text(json.dumps(res, indent=1))
 
 

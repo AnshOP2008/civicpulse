@@ -19,14 +19,14 @@ import json
 import random
 import time
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import numpy as np
 
 LABELS = ["roads", "sanitation", "water", "streetlights", "power", "drainage", "traffic", "health", "education",
           "town_planning", "other"]
-LID = {l: i for i, l in enumerate(LABELS)}
+LID = {lab: i for i, lab in enumerate(LABELS)}
 FROZEN = ["intfloat/multilingual-e5-small", "intfloat/multilingual-e5-large"]
 FINETUNE = [("google/muril-base-cased", 3e-5), ("xlm-roberta-base", 2e-5), ("intfloat/multilingual-e5-base", 3e-5),
             ("intfloat/multilingual-e5-large", 1.5e-5)]
@@ -34,7 +34,7 @@ ENSEMBLE_MARGIN = 0.01      # an ensemble must beat the best single model's val 
 
 
 def jl(p):
-    return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(line) for line in Path(p).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def norm(s):
@@ -57,7 +57,7 @@ def group_split(rows, key, strata, frac=0.25, seed=13):
 def score(y, p, buckets):
     from sklearn.metrics import accuracy_score, f1_score
     per = defaultdict(lambda: [0, 0])
-    for t, q, b in zip(y, p, buckets):
+    for t, q, b in zip(y, p, buckets, strict=False):
         per[b][0] += int(t == q)
         per[b][1] += 1
     return {"accuracy": round(accuracy_score(y, p), 4), "macro_f1": round(f1_score(y, p, average="macro", zero_division=0), 4),
@@ -99,9 +99,9 @@ def frozen(name, Xtr, ytr, sets, device):
     emb = lambda X: enc.encode([prefix(name) + x for x in X], batch_size=64, normalize_embeddings=True, show_progress_bar=False)
     clf = CalibratedClassifierCV(LogisticRegression(C=64.0, class_weight="balanced", max_iter=5000), cv=3)
     clf.fit(emb(Xtr), ytr)
-    order = [list(clf.classes_).index(l) for l in LABELS]
+    order = [list(clf.classes_).index(lab) for lab in LABELS]
     probs = {k: clf.predict_proba(emb(X))[:, order] for k, (X, _, _) in sets.items()}
-    del enc
+    enc = None        # free the encoder (the closure above reads it only before this)
     return probs, clf, None
 
 
@@ -146,19 +146,22 @@ def finetune(name, lr, Xtr, ytr, sets, device, save_dir, epochs=8, seed=0, bs=16
             loss.backward()
             if (k + 1) % accum == 0 or i + bs >= len(perm):
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                opt.step(); sched.step(); opt.zero_grad()
+                opt.step()
+                sched.step()
+                opt.zero_grad()
         pv = [LABELS[i] for i in logits(Xv).argmax(1)]
         f1 = float(f1_score(yv, pv, average="macro", zero_division=0))
         curve.append(round(f1, 4))
         print(f"  {name} epoch {ep} val_macro_f1 {f1:.4f}", flush=True)
         if f1 > best:
             best, best_epoch = f1, ep
-            model.save_pretrained(save_dir); tok.save_pretrained(save_dir)
-    del model, opt
+            model.save_pretrained(save_dir)
+            tok.save_pretrained(save_dir)
+    model = opt = None     # free GPU memory before reloading the best checkpoint
     torch.cuda.empty_cache()
     model = AutoModelForSequenceClassification.from_pretrained(save_dir).to(device)
     lg = {k: logits(X) for k, (X, _, _) in sets.items()}
-    del model
+    model = None
     torch.cuda.empty_cache()
     return lg, best_epoch, curve
 
@@ -202,7 +205,8 @@ def main():
         if cat in LABELS:
             for t in terms:
                 if not any(norm(t) in h for h in held):
-                    Xtr.append(t); ytr.append(cat)
+                    Xtr.append(t)
+                    ytr.append(cat)
     assert not ({norm(x) for x in Xtr} & held), "test text leaked into training"
 
     vrows = [(r["text_original"], r["category"], r["lang_bucket"], "template") for r in va] + \
@@ -271,7 +275,7 @@ def main():
                 if sum(w) >= 10:
                     continue
                 ws = [x / 10 for x in w] + [1 - sum(w) / 10]
-                pv = sum(wi * probs[k]["val"] for wi, k in zip(ws, combo))
+                pv = sum(wi * probs[k]["val"] for wi, k in zip(ws, combo, strict=False))
                 s = vf1(pv)
                 if best is None or s > best[0]:
                     best = (s, ws)
@@ -280,13 +284,13 @@ def main():
     top_ens = max(ens, key=lambda k: ens[k]["val_macro_f1"]) if ens else None
     for name in sorted(ens, key=lambda k: -ens[k]["val_macro_f1"])[:8]:
         e = ens[name]
-        p = {k: sum(w * probs[m][k] for w, m in zip(e["weights"], e["members"])) for k in sets}
+        p = {k: sum(w * probs[m][k] for w, m in zip(e["weights"], e["members"], strict=False)) for k in sets}
         e.update(report(p))
         results[f"ens:{name}"] = e
     chosen = single
     if top_ens and ens[top_ens]["val_macro_f1"] >= results[single]["val"]["macro_f1"] + ENSEMBLE_MARGIN:
         chosen = f"ens:{top_ens}"
-    meta = {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "chosen": chosen,
+    meta = {"trained_at": datetime.now(UTC).isoformat(timespec="seconds"), "chosen": chosen,
             "best_single": single,
             "selection": f"highest validation macro-F1 (template + real held-out groups); an ensemble needs +{ENSEMBLE_MARGIN} "
                          "over the best single model; final test never used for selection",

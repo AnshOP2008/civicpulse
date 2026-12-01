@@ -39,3 +39,14 @@ ml/models/aqi/station/
 DEMO.md
 INTERVIEW.md
 .e2e/
+# the presenter's own location for the Nearby demo (private)
+ml/nearby_demo.local.json
+.venv-mt/
+
+# demo photo under CC BY-SA (needs attribution if published): local only
+demo_assets/road_fixed_demo.jpg
+submission_screenshots/
+
+# demo-video material: local only
+demo_assets/
+.ruff_cache/

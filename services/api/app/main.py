@@ -101,9 +101,11 @@ from .routers import admin, auth, citizen, climate, feed, live, meta, officer  #
 for r in (meta.router, auth.router, citizen.router, feed.router, climate.router, officer.router, admin.router, live.router):
     app.include_router(r, prefix="/api/v1")
 
-from .routers import civic  # noqa: E402  (citizen map, complaint clusters, ward scorecard)
+from .routers import civic, help as help_router, opendata  # noqa: E402  (citizen map, clusters, scorecard; open data + Open311)
 
 app.include_router(civic.router, prefix="/api/v1")
+app.include_router(opendata.router, prefix="/api/v1")
+app.include_router(help_router.router, prefix="/api/v1")
 
 
 @app.get("/")

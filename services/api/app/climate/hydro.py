@@ -6,7 +6,7 @@ Rainfall percentiles are empirical, season-matched ranks, not SPI values.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, UTC
 import math
 import statistics
 import threading
@@ -133,7 +133,7 @@ def _daily(raw, value_key="precipitation_sum"):
 
 
 def forecast_context(environment, today=None):
-    today = _date(today or datetime.now(timezone.utc).date())
+    today = _date(today or datetime.now(UTC).date())
     weather = environment.get("weather", {})
     river = environment.get("river", {})
     weather_data = weather.get("data", {}) if weather.get("available") else {}
@@ -188,7 +188,7 @@ def _baseline(lat, lon, fetch_json):
         raw = fetch_json(_archive_url(lat, lon, "1991-01-01", "2020-12-31"), timeout=12)
         if raw.get("error"):
             raise ValueError("Archive rejected request")
-        result = {"available": True, "records": _daily(raw), "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": "ERA5"}
+        result = {"available": True, "records": _daily(raw), "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "model": "ERA5"}
     except (OSError, ValueError, TimeoutError):
         result = {"available": False, "records": [], "error": "Historical baseline could not be retrieved; no historical percentile is invented.", "model": "ERA5"}
     with _BASELINE_LOCK:
@@ -200,7 +200,7 @@ def _baseline(lat, lon, fetch_json):
 
 
 def water_report(environment, fetch_json, today=None):
-    today = _date(today or datetime.now(timezone.utc).date())
+    today = _date(today or datetime.now(UTC).date())
     end = today-timedelta(days=1)
     lat, lon = float(environment["lat"]), float(environment["lon"])
     def recent():
@@ -208,7 +208,7 @@ def water_report(environment, fetch_json, today=None):
             raw = fetch_json(_archive_url(lat, lon, end-timedelta(days=104), end), timeout=12)
             if raw.get("error"):
                 raise ValueError("Archive rejected request")
-            return {"available": True, "records": _daily(raw), "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": "ERA5"}
+            return {"available": True, "records": _daily(raw), "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "model": "ERA5"}
         except (OSError, ValueError, TimeoutError):
             return {"available": False, "records": [], "error": "Recent reanalysis is unavailable or has reporting lag. Missing days are not filled.", "model": "ERA5"}
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -235,7 +235,7 @@ def water_report(environment, fetch_json, today=None):
         "baseline_available": historical["available"], "recent_available": recent_data["available"],
         "baseline_retrieved_at": historical.get("retrieved_at"), "recent_retrieved_at": recent_data.get("retrieved_at"),
         "errors": [item["error"] for item in (historical, recent_data) if item.get("error")]}
-    return {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "lat": lat, "lon": lon,
+    return {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "lat": lat, "lon": lon,
         "forecast": forecast_context(environment, today), "drought": drought,
         "sources": [{"title": "ERA5 archive via Open-Meteo", "url": ARCHIVE_SOURCE},
             {"title": "Open-Meteo weather forecasts", "url": "https://open-meteo.com/en/docs"},

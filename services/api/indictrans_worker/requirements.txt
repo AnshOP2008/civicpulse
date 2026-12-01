@@ -1,0 +1,8 @@
+# IndicTrans2 worker environment (.venv-mt). Install torch first from the CPU index (see scripts/setup.ps1).
+transformers==4.46.3
+sentencepiece>=0.2
+indic-nlp-library==0.92
+sacremoses>=0.1.1
+regex>=2024.0
+protobuf>=4.25
+# plus: pip install --no-deps urduhack==1.1.1   (Urdu text normaliser; its TensorFlow parts are never imported)

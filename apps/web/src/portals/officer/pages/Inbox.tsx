@@ -9,6 +9,7 @@ import type { Grievance } from '@contracts/types';
 import { Button } from '@/design/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design/ui/select';
 import { DepartmentBadge, ErrorState, ListSkeleton, PageTransition, PriorityChip } from '@/design/components';
+import { useAuth } from '@/lib/auth/useAuth';
 import { useLangFormat } from '@/lib/i18n/useLangFormat';
 import { useLiveEvent } from '@/lib/live/useLiveEvents';
 import { DataTable, type DataColumn } from '@/portals/gov-shared/components/DataTable';
@@ -16,6 +17,7 @@ import { ExportMenu } from '@/portals/gov-shared/components/ExportMenu';
 import { FilterBar } from '@/portals/gov-shared/components/FilterBar';
 import { GovEmpty } from '@/portals/gov-shared/components/GovEmpty';
 import { GovStatusChip } from '@/portals/gov-shared/components/GovStatusChip';
+import { RainPrealert } from '@/portals/gov-shared/components/RainPrealert';
 import { SLACountdownGov } from '@/portals/gov-shared/components/SLACountdownGov';
 import { useFreshIds } from '@/portals/gov-shared/hooks/useFreshIds';
 import { FILTER_KEYS, useUrlFilters } from '@/portals/gov-shared/hooks/useUrlFilters';
@@ -127,12 +129,16 @@ export default function Inbox() {
   useEffect(() => setSelection({}), [viewKey]);
   const selected = data.items.filter((g) => selection[g.id]);
   const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+  const { profile } = useAuth();
+  const drains = profile?.department_id === 'drainage' || profile?.department_id === 'sanitation';
 
   return (
     <PageTransition className="space-y-3">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="font-display text-xl font-semibold tracking-tight md:text-2xl">{t('nav.inbox')}</h1>
       </header>
+
+      {drains && <RainPrealert limit={3} />}
 
       <SummaryStrip
         filters={filters}

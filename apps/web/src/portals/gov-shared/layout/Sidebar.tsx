@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { navForRole, type NavItem } from './nav';
 
 /** Gov UI language set (Spec C §9). Urdu switches the layout to right-to-left. */
-export const GOV_LANGS = ['en', 'hi'] as ['en', 'hi'];
+export const GOV_LANGS = ['en', 'hi', 'te', 'ur'] as ['en', 'hi', 'te', 'ur'];
 
 function NavEntry({
   item,

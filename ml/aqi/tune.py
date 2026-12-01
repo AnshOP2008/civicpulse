@@ -6,7 +6,7 @@ Usage: python tune.py --data data/aqi --out models/aqi_tuned --device cuda
 import argparse
 import json
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import numpy as np
@@ -67,7 +67,10 @@ def gru(frame, masks, device, n_cities, p, seed=0):
         for i in range(0, len(perm), 1024):
             b = perm[i:i + 1024]
             loss = (net(to(Xtr[b]), to(Ctr[b])) * ys - to(Ytr[b])).abs().mean()
-            opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            opt.step()
         net.eval()
         with torch.no_grad():
             pv = torch.cat([net(Xv[i:i + 4096], Cv[i:i + 4096]) for i in range(0, len(Xv), 4096)]) * ys
@@ -89,7 +92,8 @@ def main():
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     t0 = time.time()
-    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
     cities, frame = T.load(Path(a.data))
     cols = feature_columns(frame)
     has = frame["aqi_lag0"].notna()
@@ -128,7 +132,7 @@ def main():
     for h in HORIZONS:
         k = f"{h}h"
         chosen[k] = "gru" if res["gru"]["val"][k]["mae"] < res["lightgbm"][k]["val"]["mae"] else "lightgbm"
-    meta = {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "cities": cities, "chosen": chosen,
+    meta = {"trained_at": datetime.now(UTC).isoformat(timespec="seconds"), "cities": cities, "chosen": chosen,
             "gru_params": p, "selection": "validation MAE only", "results": res, "runtime_s": round(time.time() - t0, 1)}
     (out / "features.json").write_text(json.dumps(cols, indent=1))
     (out / "tune_results.json").write_text(json.dumps(meta, indent=1))

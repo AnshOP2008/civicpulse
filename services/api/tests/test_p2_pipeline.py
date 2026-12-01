@@ -2,7 +2,7 @@
 grievance, uploads (EXIF strip, WebP, quality)."""
 import io
 
-from app.ml import classifier, embeddings
+from app.ml import classifier
 from app.pipeline import audit, scoring
 
 from .conftest import token
@@ -108,7 +108,6 @@ def test_duplicate_detection_and_support(client, seeded):
     assert all(x["distance_m"] <= 500 for x in far)                    # nothing from Miyapur, 20 km away
     gid = d[0]["grievance_id"]
     h = token(client, "imran@demo.test")
-    before = client.get(f"/api/v1/officer/inbox?q={gid}", headers=token(client, "ravi.roads@demo.test")).json()
     s = client.post(f"/api/v1/grievances/{gid}/support", headers=h).json()
     assert s["support_count"] >= 2
     again = client.post(f"/api/v1/grievances/{gid}/support", headers=h).json()

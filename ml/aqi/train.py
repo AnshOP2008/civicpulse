@@ -10,7 +10,7 @@ Outputs: lgbm_{h}h.txt, gru.pt (+ gru_scaler.npz), features.json, metrics.json (
 import argparse
 import json
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import numpy as np
@@ -70,7 +70,9 @@ def make_windows(frame, cols, mean, std, split_mask, stride=1):
         good = np.convolve(ok_rows.astype(int), np.ones(SEQ, int), "full")[:len(ok_rows)] == SEQ
         m = split_mask.loc[g.index].to_numpy() & good & ~np.isnan(Y).any(1)
         for i in np.nonzero(m)[0][::stride]:
-            xs.append(X[i - SEQ + 1:i + 1]); ys.append(Y[i]); cs.append(city)
+            xs.append(X[i - SEQ + 1:i + 1])
+            ys.append(Y[i])
+            cs.append(city)
     return np.stack(xs), np.stack(ys), np.array(cs, np.int64)
 
 
@@ -97,7 +99,10 @@ def train_gru(frame, masks, device, n_cities, seed=0):
         for i in range(0, len(perm), 1024):
             b = perm[i:i + 1024]
             loss = (net(to(Xtr[b]), to(Ctr[b])) * y_scale - to(Ytr[b])).abs().mean()
-            opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            opt.step()
         sched.step()
         net.eval()
         with torch.no_grad():
@@ -158,7 +163,7 @@ def main():
         for k in ("val", "test"):
             results["lightgbm"].setdefault(k, {})[f"{h}h"] = scores(sel[k][t], m.predict(sel[k][cols], num_iteration=m.best_iteration))
         m.save_model(str(out / f"lgbm_{h}h.txt"), num_iteration=m.best_iteration)
-        imp = sorted(zip(cols, m.feature_importance("gain")), key=lambda x: -x[1])[:10]
+        imp = sorted(zip(cols, m.feature_importance("gain"), strict=False), key=lambda x: -x[1])[:10]
         results["lightgbm"].setdefault("top_features", {})[f"{h}h"] = [c for c, _ in imp]
         print(h, "lgbm val", results["lightgbm"]["val"][f"{h}h"], "persistence val", results["baselines"]["persistence"]["val"][f"{h}h"], flush=True)
 
@@ -183,7 +188,7 @@ def main():
         if "val" in results["gru"]:
             cands["gru"] = results["gru"]["val"][k]["mae"]
         chosen[k] = min(cands, key=cands.get)
-    meta = {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "cities": cities,
+    meta = {"trained_at": datetime.now(UTC).isoformat(timespec="seconds"), "cities": cities,
             "split": {"train": f"< {VAL_START}", "validation": f"{VAL_START} to {TEST_START}", "test": f">= {TEST_START}"},
             "target": "US AQI (CAMS model estimate via Open-Meteo) at t+24/48/72 h", "horizons": list(HORIZONS),
             "selection": "per horizon, lowest validation MAE", "chosen": chosen, "results": results,

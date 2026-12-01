@@ -44,7 +44,7 @@ interface PrefsState extends Prefs {
 const detectInitialLang = (): DeepLang => {
   if (typeof navigator === 'undefined') return 'en';
   const l = (navigator.language || 'en').slice(0, 2);
-  return (['en', 'hi'] as const).includes(l as DeepLang) ? (l as DeepLang) : 'en';
+  return (['en', 'hi', 'te', 'ur'] as const).includes(l as DeepLang) ? (l as DeepLang) : 'en';
 };
 
 /**

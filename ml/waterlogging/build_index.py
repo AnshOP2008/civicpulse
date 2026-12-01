@@ -29,7 +29,7 @@ Run:  PYTHONUTF8=1 .venv/Scripts/python ml/waterlogging/build_index.py
 import json
 import math
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -80,7 +80,7 @@ def elevation_grid() -> dict:
         time.sleep(0.4)
     grid = {"source_url": "https://open-meteo.com/en/docs/elevation-api", "dem": "Copernicus GLO-90 via Open-Meteo",
             "lat0": LAT0, "lng0": LNG0, "step_deg": STEP, "n_lat": len(lats), "n_lng": len(lngs),
-            "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "elevation_m": np.array(elev, dtype=float).reshape(len(lats), len(lngs)).tolist()}
     GRID_FILE.write_text(json.dumps(grid, separators=(",", ":")))
     return grid
@@ -139,8 +139,8 @@ def pct_rank(values: list[float]) -> list[float]:
 
 
 def auc(scores: list[float], labels: list[int]) -> float | None:
-    pos = [s for s, l in zip(scores, labels) if l]
-    neg = [s for s, l in zip(scores, labels) if not l]
+    pos = [s for s, named in zip(scores, labels, strict=False) if named]
+    neg = [s for s, named in zip(scores, labels, strict=False) if not named]
     if not pos or not neg:
         return None
     wins = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
@@ -203,8 +203,8 @@ def main():
     known = json.loads(KNOWN_FILE.read_text(encoding="utf-8"))
     named = {a.lower() for a in known["areas"]}
     labels = [int(r["name"].lower() in named) for r in rows]
-    for r, l in zip(rows, labels):
-        r["named_in_2019_list"] = bool(l)
+    for r, named in zip(rows, labels, strict=False):
+        r["named_in_2019_list"] = bool(named)
     validation = {
         "labels": "Locality named in the 2019 GHMC waterlogging-areas news report (see source_url) vs not named.",
         "source_url": known["source_url"],
@@ -212,7 +212,7 @@ def main():
         "auc_index": round(auc([r["index"] for r in rows], labels), 3),
         "auc_index_95ci_bootstrap": bootstrap_ci([r["index"] for r in rows], labels),
         "auc_by_feature": {k: round(auc(ranks[k], labels), 3) for k in WEIGHTS},
-        "named_share_by_level": {lvl: f"{sum(l for r, l in zip(rows, labels) if r['level'] == lvl)}/"
+        "named_share_by_level": {lvl: f"{sum(named for r, named in zip(rows, labels, strict=False) if r['level'] == lvl)}/"
                                       f"{sum(1 for r in rows if r['level'] == lvl)}" for lvl in ("high", "medium", "low")},
         "caveat": "Weak labels: the article text names only some areas, so 'not named' is not 'never waterlogs'. "
                   "Weights were fixed before this check and were not tuned on it. AUC 0.5 = no better than chance; "
@@ -221,7 +221,7 @@ def main():
     era5_cells = {tuple(r["era5_cell"]) for r in rows}
     out = {
         "kind": "risk_index",
-        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "weights": WEIGHTS,
         "levels": {"high": round(float(cut_hi), 3), "medium": round(float(cut_med), 3)},
         "inputs": {"elevation_source_url": grid["source_url"], "rain_source_url": "https://open-meteo.com/en/docs/historical-weather-api",

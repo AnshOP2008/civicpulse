@@ -92,7 +92,7 @@ def seed_feed(db, rng, people: dict) -> int:
         db.add(RewardEvent(user_id=author.id, action_key=f"post:{post.id}", kind="solved" if kind == "solved" else "post",
                            points=10 if kind == "solved" else 5, created_at=created))
         fans = rng.sample([u for u in everyone if u.id != author.id], k=rng.randint(1, min(7, len(everyone) - 1)))
-        for i, fan in enumerate(fans):
+        for fan in fans:
             t = created + timedelta(minutes=rng.randint(5, 600))
             db.add(PostLike(post_id=post.id, user_id=fan.id, created_at=t))
             db.add(Notification(user_id=author.id, type="like", post_id=post.id, actor_id=fan.id, link=f"/app/posts/{post.id}",

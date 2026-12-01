@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from ..ai.localize import localize
 from ..ml import classifier, embeddings
 from ..refdata import DEPARTMENT_IDS, department, ward_by_mention, ward_for_point
-from . import safety, scoring
+from . import multi, safety, scoring
 
 URGENCY = ["critical", "high", "medium", "low"]
 HAZARD_DEPARTMENT = {"live_wire": "power", "open_manhole": "drainage"}   # keyword hazards with one obvious owner
@@ -25,6 +25,7 @@ VULNERABLE_WORDS = {"children": ["child", "children", "kids", "school", "बच�
 class Issue(BaseModel):
     summary_en: str = ""
     category: str = "other"
+    text: str = ""          # the citizen's own words for this problem (several problems in one message)
 
 
 class Analysis(BaseModel):
@@ -98,6 +99,10 @@ def analyze(original_text: str, location: dict | None = None, images=None) -> di
     routing = scoring.route(cls, rule)
     a = fallback_analysis(masked, lid, {**cls, "department": routing["department"]}, emergency)
     a["analysis_source"] = "model"
+    parts = multi.detect(masked, cls) if not rule else []      # several problems in one message -> one draft each
+    if parts:
+        a["issues"] = [{"summary_en": p["text"] if lid["language"] == "en" else department(p["category"])["name"]["en"],
+                        "category": p["category"], "text": p["text"]} for p in parts]
     routing["sub_department"] = None
     routing["secondary_departments"] = [c for c in a.get("secondary_categories", []) if c in DEPARTMENT_IDS and c != routing["department"]]
 
@@ -118,17 +123,22 @@ def split_issue(res: dict, issue: dict) -> dict:
     a = res["analysis"]
     summary = issue.get("summary_en") or a.get("summary_en", "")
     cat = _clean_cat(issue.get("category"))
-    original = localize(summary, a["language"])["original"]
-    routing = scoring.route(classifier.predict(summary))
+    own = (issue.get("text") or "").strip()
+    original = own or localize(summary, a["language"])["original"]
+    routing = scoring.route(classifier.predict(own or summary))
     if routing["department"] != cat:   # a disagreeing classifier goes to a human
         routing.update(department=cat, method="auto_flagged", needs_review=True,
                        explanation_en=f"Split from a multi-issue complaint and routed to {department(cat)['name']['en']}; "
                                       f"our model suggested {routing['department']}, so a human reviews it.")
     routing.update(sub_department=None, secondary_departments=[])
-    return {**res, "routing": routing, "embedding": embeddings.embed(summary),
-            "analysis": {**a, "category": cat, "summary_en": summary, "text_en": summary, "issues": [issue], "secondary_categories": [],
-                         "sub_department": "", "title": {"original": original, "en": summary},
-                         "formal_text": {"original": original, "en": summary}}}
+    words = original.split()
+    title = " ".join(words[:8]) + ("…" if len(words) > 8 else "")
+    title_en = title if a["language"] == "en" else summary
+    return {**res, "routing": routing, "embedding": embeddings.embed(own or summary),
+            "analysis": {**a, "category": cat, "summary_en": summary, "text_en": summary if a["language"] == "en" else "",
+                         "cleaned_original": original, "issues": [issue], "secondary_categories": [],
+                         "sub_department": "", "title": {"original": title, "en": title_en},
+                         "formal_text": {"original": original, "en": summary if a["language"] == "en" else ""}}}
 
 
 def resolve_location(loc: dict | None, mentions: list[str], text: str) -> dict | None:

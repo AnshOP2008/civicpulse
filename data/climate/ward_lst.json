@@ -1,0 +1,344 @@
+{
+ "built_at": "2026-12-01T07:15:17+00:00",
+ "city_median_lst_c": 43.42,
+ "ndvi_lst_pearson_r": -0.484,
+ "season": "1 April – 31 May, 2023–2025",
+ "scenes": [
+  {
+   "id": "LC09_L2SP_144048_20230401_02_T1",
+   "date": "2023-04-01",
+   "platform": "landsat-9",
+   "clear_fraction": 0.963
+  },
+  {
+   "id": "LC08_L2SP_144048_20230409_02_T1",
+   "date": "2023-04-09",
+   "platform": "landsat-8",
+   "clear_fraction": 0.964
+  },
+  {
+   "id": "LC09_L2SP_144048_20230519_02_T1",
+   "date": "2023-05-19",
+   "platform": "landsat-9",
+   "clear_fraction": 0.969
+  },
+  {
+   "id": "LC08_L2SP_144048_20230527_02_T1",
+   "date": "2023-05-27",
+   "platform": "landsat-8",
+   "clear_fraction": 0.967
+  },
+  {
+   "id": "LC08_L2SP_144048_20240427_02_T1",
+   "date": "2024-04-27",
+   "platform": "landsat-8",
+   "clear_fraction": 0.97
+  },
+  {
+   "id": "LC09_L2SP_144048_20240505_02_T1",
+   "date": "2024-05-05",
+   "platform": "landsat-9",
+   "clear_fraction": 0.941
+  },
+  {
+   "id": "LC08_L2SP_144048_20240529_02_T1",
+   "date": "2024-05-29",
+   "platform": "landsat-8",
+   "clear_fraction": 0.965
+  },
+  {
+   "id": "LC09_L2SP_144048_20250406_02_T1",
+   "date": "2025-04-06",
+   "platform": "landsat-9",
+   "clear_fraction": 0.965
+  },
+  {
+   "id": "LC09_L2SP_144048_20250422_02_T1",
+   "date": "2025-04-22",
+   "platform": "landsat-9",
+   "clear_fraction": 0.969
+  },
+  {
+   "id": "LC08_L2SP_144048_20250430_02_T1",
+   "date": "2025-04-30",
+   "platform": "landsat-8",
+   "clear_fraction": 0.967
+  }
+ ],
+ "wards": [
+  {
+   "id": "W-CHR-02",
+   "name": "Falaknuma",
+   "zone": "Charminar",
+   "lst_c": 44.75,
+   "ndvi": 0.301,
+   "n_scenes": 10,
+   "vs_city_c": 1.33
+  },
+  {
+   "id": "W-CHR-01",
+   "name": "Charminar",
+   "zone": "Charminar",
+   "lst_c": 44.63,
+   "ndvi": 0.228,
+   "n_scenes": 10,
+   "vs_city_c": 1.21
+  },
+  {
+   "id": "W-LBN-01",
+   "name": "LB Nagar",
+   "zone": "LB Nagar",
+   "lst_c": 44.14,
+   "ndvi": 0.292,
+   "n_scenes": 10,
+   "vs_city_c": 0.72
+  },
+  {
+   "id": "W-KKP-03",
+   "name": "Moosapet",
+   "zone": "Kukatpally",
+   "lst_c": 43.96,
+   "ndvi": 0.324,
+   "n_scenes": 10,
+   "vs_city_c": 0.54
+  },
+  {
+   "id": "W-CHR-03",
+   "name": "Malakpet",
+   "zone": "Charminar",
+   "lst_c": 43.93,
+   "ndvi": 0.251,
+   "n_scenes": 10,
+   "vs_city_c": 0.51
+  },
+  {
+   "id": "W-SLP-01",
+   "name": "Gachibowli",
+   "zone": "Serilingampally",
+   "lst_c": 43.89,
+   "ndvi": 0.351,
+   "n_scenes": 10,
+   "vs_city_c": 0.47
+  },
+  {
+   "id": "W-KHB-06",
+   "name": "Nampally",
+   "zone": "Khairatabad",
+   "lst_c": 43.78,
+   "ndvi": 0.252,
+   "n_scenes": 10,
+   "vs_city_c": 0.36
+  },
+  {
+   "id": "W-SLP-04",
+   "name": "Miyapur",
+   "zone": "Serilingampally",
+   "lst_c": 43.72,
+   "ndvi": 0.302,
+   "n_scenes": 10,
+   "vs_city_c": 0.3
+  },
+  {
+   "id": "W-SLP-03",
+   "name": "Madhapur",
+   "zone": "Serilingampally",
+   "lst_c": 43.69,
+   "ndvi": 0.272,
+   "n_scenes": 10,
+   "vs_city_c": 0.27
+  },
+  {
+   "id": "W-CHR-05",
+   "name": "Abids",
+   "zone": "Charminar",
+   "lst_c": 43.69,
+   "ndvi": 0.277,
+   "n_scenes": 10,
+   "vs_city_c": 0.27
+  },
+  {
+   "id": "W-CHR-04",
+   "name": "Attapur",
+   "zone": "Charminar",
+   "lst_c": 43.57,
+   "ndvi": 0.354,
+   "n_scenes": 10,
+   "vs_city_c": 0.15
+  },
+  {
+   "id": "W-KHB-05",
+   "name": "Tolichowki",
+   "zone": "Khairatabad",
+   "lst_c": 43.55,
+   "ndvi": 0.336,
+   "n_scenes": 10,
+   "vs_city_c": 0.13
+  },
+  {
+   "id": "W-KHB-04",
+   "name": "Mehdipatnam",
+   "zone": "Khairatabad",
+   "lst_c": 43.48,
+   "ndvi": 0.329,
+   "n_scenes": 10,
+   "vs_city_c": 0.06
+  },
+  {
+   "id": "W-SEC-01",
+   "name": "Secunderabad",
+   "zone": "Secunderabad",
+   "lst_c": 43.48,
+   "ndvi": 0.306,
+   "n_scenes": 10,
+   "vs_city_c": 0.06
+  },
+  {
+   "id": "W-KKP-01",
+   "name": "Kukatpally",
+   "zone": "Kukatpally",
+   "lst_c": 43.42,
+   "ndvi": 0.313,
+   "n_scenes": 10,
+   "vs_city_c": 0.0
+  },
+  {
+   "id": "W-KKP-02",
+   "name": "KPHB Colony",
+   "zone": "Kukatpally",
+   "lst_c": 43.42,
+   "ndvi": 0.305,
+   "n_scenes": 10,
+   "vs_city_c": 0.0
+  },
+  {
+   "id": "W-LBN-04",
+   "name": "Uppal",
+   "zone": "LB Nagar",
+   "lst_c": 43.26,
+   "ndvi": 0.319,
+   "n_scenes": 10,
+   "vs_city_c": -0.16
+  },
+  {
+   "id": "W-KHB-03",
+   "name": "Ameerpet",
+   "zone": "Khairatabad",
+   "lst_c": 43.2,
+   "ndvi": 0.293,
+   "n_scenes": 10,
+   "vs_city_c": -0.22
+  },
+  {
+   "id": "W-SLP-05",
+   "name": "Lingampally",
+   "zone": "Serilingampally",
+   "lst_c": 43.17,
+   "ndvi": 0.335,
+   "n_scenes": 10,
+   "vs_city_c": -0.25
+  },
+  {
+   "id": "W-SLP-02",
+   "name": "Kondapur",
+   "zone": "Serilingampally",
+   "lst_c": 43.12,
+   "ndvi": 0.302,
+   "n_scenes": 10,
+   "vs_city_c": -0.3
+  },
+  {
+   "id": "W-KKP-04",
+   "name": "Kompally",
+   "zone": "Kukatpally",
+   "lst_c": 43.1,
+   "ndvi": 0.37,
+   "n_scenes": 10,
+   "vs_city_c": -0.32
+  },
+  {
+   "id": "W-SEC-02",
+   "name": "Begumpet",
+   "zone": "Secunderabad",
+   "lst_c": 43.09,
+   "ndvi": 0.361,
+   "n_scenes": 10,
+   "vs_city_c": -0.33
+  },
+  {
+   "id": "W-LBN-03",
+   "name": "Saroornagar",
+   "zone": "LB Nagar",
+   "lst_c": 43.04,
+   "ndvi": 0.28,
+   "n_scenes": 10,
+   "vs_city_c": -0.38
+  },
+  {
+   "id": "W-CHR-06",
+   "name": "Himayatnagar",
+   "zone": "Charminar",
+   "lst_c": 43.0,
+   "ndvi": 0.265,
+   "n_scenes": 10,
+   "vs_city_c": -0.42
+  },
+  {
+   "id": "W-LBN-02",
+   "name": "Dilsukhnagar",
+   "zone": "LB Nagar",
+   "lst_c": 42.68,
+   "ndvi": 0.268,
+   "n_scenes": 10,
+   "vs_city_c": -0.74
+  },
+  {
+   "id": "W-SEC-04",
+   "name": "Malkajgiri",
+   "zone": "Secunderabad",
+   "lst_c": 42.61,
+   "ndvi": 0.343,
+   "n_scenes": 10,
+   "vs_city_c": -0.81
+  },
+  {
+   "id": "W-SEC-05",
+   "name": "Alwal",
+   "zone": "Secunderabad",
+   "lst_c": 42.47,
+   "ndvi": 0.4,
+   "n_scenes": 10,
+   "vs_city_c": -0.95
+  },
+  {
+   "id": "W-KHB-02",
+   "name": "Banjara Hills",
+   "zone": "Khairatabad",
+   "lst_c": 42.42,
+   "ndvi": 0.315,
+   "n_scenes": 10,
+   "vs_city_c": -1.0
+  },
+  {
+   "id": "W-KHB-01",
+   "name": "Jubilee Hills",
+   "zone": "Khairatabad",
+   "lst_c": 42.32,
+   "ndvi": 0.339,
+   "n_scenes": 10,
+   "vs_city_c": -1.1
+  },
+  {
+   "id": "W-SEC-03",
+   "name": "Tarnaka",
+   "zone": "Secunderabad",
+   "lst_c": 42.05,
+   "ndvi": 0.366,
+   "n_scenes": 10,
+   "vs_city_c": -1.37
+  }
+ ],
+ "source": "Landsat 8/9 Collection 2 Level-2 (USGS), via Microsoft Planetary Computer",
+ "source_url": "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+ "method": "Clear-pixel mean per ward per scene, median across scenes; ST_B10 surface temperature; NDVI from red/NIR. Ward boundaries are approximate demo polygons.",
+ "caveat": "Ground-surface temperature at the ~10:30 am satellite pass, not air temperature."
+}

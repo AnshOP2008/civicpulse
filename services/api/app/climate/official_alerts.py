@@ -1,6 +1,6 @@
 """Read-only NDMA Sachet public RSS/CAP reader; never generates warnings."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 import re
 from urllib.parse import urlparse, parse_qs
 from urllib.request import Request, urlopen
@@ -46,7 +46,7 @@ def fetch_xml(url):
         if len(_XML_CACHE) >= 64 and url not in _XML_CACHE:
             _XML_CACHE.pop(next(iter(_XML_CACHE)))
         _XML_CACHE[url] = {"raw": raw, "etag": etag,
-            "content_retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            "content_retrieved_at": datetime.now(UTC).isoformat(timespec="seconds")}
     return raw
 
 
@@ -66,7 +66,7 @@ def parse_cap(raw, source, now=None):
         return node.findtext("c:" + field, default="", namespaces=NS).strip()
     if text(root, "status") != "Actual" or text(root, "scope") != "Public":
         return []
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     result = []
     for info in root.findall("c:info", NS):
         expires, effective = text(info, "expires"), text(info, "effective")
@@ -91,7 +91,7 @@ def parse_cap(raw, source, now=None):
 
 def official_alerts(fetch=fetch_xml, limit=8, now=None):
     """Bounded national feed preview; no location matching or all-clear claim."""
-    checked = now or datetime.now(timezone.utc)
+    checked = now or datetime.now(UTC)
     result = {"available": False, "source": SOURCE, "feed": FEED,
         "retrieved_at": checked.isoformat(timespec="seconds"), "alerts": [],
         "coverage": "National feed preview; not filtered to your location. Bounded latest-item sample, not a complete warning service.",

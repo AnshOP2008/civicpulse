@@ -24,6 +24,7 @@ import { api, qk } from '@/lib/api/endpoints';
 import { useLangFormat } from '@/lib/i18n/useLangFormat';
 import { pickRecord } from '@/lib/localized';
 import { cn } from '@/lib/utils';
+import { FloodReplaySection, HeatRiskSection, HelpButton, RumourCheck, ShareAlert, WardHeatSection } from '../climate/Disaster';
 import { HeatCard, RainImpactSection, WaterloggingHotspots } from '../climate/Hazards';
 import { Section, Stat, Unavailable } from '../climate/Section';
 
@@ -107,7 +108,7 @@ function Weather({ s }: { s: ClimateSummary }) {
                   </span>
                 )}
               </span>
-              <span className="tabular text-right whitespace-nowrap">
+              <span className="tabular text-end whitespace-nowrap">
                 <span className="font-semibold">{fmtNum(d.t_max, '°')}</span>
                 <span className="text-muted-foreground"> / {fmtNum(d.t_min, '°')}</span>
               </span>
@@ -286,9 +287,16 @@ function FloodCard({ d }: { d: FloodDistrict }) {
           );
         })}
       </ul>
-      <button type="button" className="text-primary text-sm underline-offset-2 hover:underline" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        {open ? t('climate.hide_why') : t('climate.why')}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" className="text-primary text-sm underline-offset-2 hover:underline" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? t('climate.hide_why') : t('climate.why')}
+        </button>
+        <ShareAlert
+          kind={h72.risk === 'low' ? 'flood_low' : 'flood'}
+          title={t('dz.wa_flood_title', { name, risk: t(`climate.risk.${h72.risk}`) })}
+          detail={t('dz.wa_flood_detail', { p: (h72.probability * 100).toFixed(0) })}
+        />
+      </div>
       {open && (
         <div className="space-y-1 text-sm">
           <ul className="space-y-1">
@@ -418,6 +426,9 @@ function Official({ lat, lng }: { lat?: number; lng?: number }) {
                     <p className="text-muted-foreground text-xs">
                       {a.sender_name || a.agency} · {a.issued_at ? fmt.dateTime(a.issued_at) : ''} · {a.areas.join('; ')}
                     </p>
+                    {a.active && (
+                      <ShareAlert className="mt-2" kind="official" title={a.headline || a.event} detail={`${a.sender_name || a.agency} · ${a.areas.join('; ')}`} />
+                    )}
                     {!a.active && <p className="text-muted-foreground text-xs">{t('climate.not_active', { v: a.validity })}</p>}
                   </li>
                 ))}
@@ -454,10 +465,13 @@ export default function Climate() {
             {s ? (s.location.label ?? `${s.location.lat.toFixed(3)}, ${s.location.lng.toFixed(3)}`) : t('climate.loading')}
           </p>
         </div>
-        <Button variant="outline" className="rounded-full" onClick={locate}>
-          <LocateFixed className="size-4" aria-hidden />
-          {t('climate.use_my_location')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <HelpButton />
+          <Button variant="outline" className="rounded-full" onClick={locate}>
+            <LocateFixed className="size-4" aria-hidden />
+            {t('climate.use_my_location')}
+          </Button>
+        </div>
       </div>
       {q.isPending ? (
         <div className="grid gap-4 xl:grid-cols-2">
@@ -476,9 +490,10 @@ export default function Climate() {
               </h2>
               <ul className="space-y-2">
                 {s!.warnings.map((w, i) => (
-                  <li key={`${w.kind}-${i}`}>
+                  <li key={`${w.kind}-${i}`} className="space-y-1">
                     <p className="font-medium">{pickRecord(w.title, i18n.language)}</p>
                     <p className="text-sm">{pickRecord(w.detail, i18n.language)}</p>
+                    <ShareAlert kind={w.kind} title={pickRecord(w.title, i18n.language)} detail={pickRecord(w.detail, i18n.language)} />
                   </li>
                 ))}
               </ul>
@@ -491,13 +506,17 @@ export default function Climate() {
             <Weather s={s!} />
             <Air s={s!} />
           </div>
+          <RumourCheck lat={here?.lat} lng={here?.lng} />
           {s!.heat && s!.heat.available && <HeatCard heat={s!.heat} />}
+          <HeatRiskSection lat={here?.lat} lng={here?.lng} />
           <Rain s={s!} />
         </>
       )}
       <RainImpactSection lat={here?.lat} lng={here?.lng} />
       <WaterloggingHotspots />
+      <WardHeatSection />
       <Floods />
+      <FloodReplaySection />
       <Drought />
       <Official lat={here?.lat} lng={here?.lng} />
     </PageTransition>

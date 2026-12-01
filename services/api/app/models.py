@@ -4,7 +4,7 @@ Embeddings are stored as JSON float lists; on Postgres a pgvector migration can 
 import uuid
 from datetime import datetime
 
-from sqlalchemy import (JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text,
+from sqlalchemy import (Boolean, Float, ForeignKey, Index, Integer, String, Text,
                         UniqueConstraint, Uuid)
 
 from .core.types import JSONB, Embedding, StrList, UTCDateTime
@@ -342,3 +342,27 @@ class ClimateCache(Base):
     key: Mapped[str] = mapped_column(String(120), primary_key=True)
     value: Mapped[dict] = mapped_column(JSONB)
     fetched_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+
+
+class HelpRequest(Base):
+    """"I need help" during a disaster: who is not safe, who they are, what they need. Seen by staff only."""
+    __tablename__ = "help_requests"
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False), nullable=True, index=True)
+    name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(32), nullable=True)     # optional, staff-only
+    who: Mapped[list] = mapped_column(StrList, default=list)                  # elderly|child|pregnant|disabled|ill|other
+    needs: Mapped[list] = mapped_column(StrList, default=list)                # medical|food_water|rescue|shelter|power|other
+    people: Mapped[int] = mapped_column(Integer, default=1)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    language: Mapped[str] = mapped_column(String(8), default="en")
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    place: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    ward_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    hazard: Mapped[str | None] = mapped_column(String(24), nullable=True)    # flood|heat|rain|other
+    status: Mapped[str] = mapped_column(String(16), default="open", index=True)   # open|helping|safe
+    handled_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    staff_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, index=True)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, onupdate=_now)

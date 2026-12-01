@@ -5,7 +5,7 @@ import io
 from sqlalchemy import select
 
 from app.core.db import session_scope
-from app.models import AlertRow, Grievance, Media, Profile
+from app.models import AlertRow, Grievance
 
 from .conftest import token
 
@@ -128,7 +128,9 @@ def test_admin_analytics(client, seeded):
     tr = client.get("/api/v1/admin/analytics/trends?days=30&group=week", headers=h).json()
     assert tr and all("created" in t for t in tr)
     bd = client.get("/api/v1/admin/analytics/breakdown?by=zone&days=180", headers=h).json()
-    assert {r["key"] for r in bd} <= {"Serilingampally", "Kukatpally", "Khairatabad", "Secunderabad", "Charminar", "LB Nagar", "unknown"}
+    from seed_db import NEARBY_DEMO_AREA
+    assert {r["key"] for r in bd} <= {"Serilingampally", "Kukatpally", "Khairatabad", "Secunderabad", "Charminar", "LB Nagar", "unknown",
+                                       NEARBY_DEMO_AREA["zone"]}   # the demo issues for the Nearby page
     mp = client.get("/api/v1/admin/map?days=30", headers=h).json()
     assert mp and all("id" in p for p in mp)
     assert client.get("/api/v1/admin/kpis", headers=token(client, "lakshmi@demo.test")).status_code == 403

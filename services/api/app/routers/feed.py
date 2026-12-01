@@ -138,7 +138,7 @@ def create_post(request: Request, body: PostIn, db: Session = Depends(get_db), u
     lid = safety.identify_language(text)
     p = Post(author_id=user.id, kind=body.kind, status="solved" if body.kind == "solved" else "open",
              category=body.category if body.category in CATEGORIES else "other", text=text,
-             language=lid["language"] if lid["language"] in ("en", "hi") else "en",
+             language=lid["language"] if lid["language"] in ("en", "hi", "te", "ur") else "en",
              lat=loc.lat if loc else None, lng=loc.lng if loc else None, place=(loc.place or None) if loc else None,
              grievance_id=body.grievance_id)
     db.add(p)

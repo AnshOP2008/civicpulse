@@ -75,13 +75,13 @@ def district_status(slug: str) -> dict:
         arch = fetch_json("https://archive-api.open-meteo.com/v1/archive?" + urlencode({
             "latitude": d["lat"], "longitude": d["lng"], "timezone": TZ, "daily": "precipitation_sum",
             "start_date": start.isoformat(), "end_date": (today - timedelta(days=1)).isoformat()}))
-        by_day = {t: v for t, v in zip(arch["daily"]["time"], arch["daily"]["precipitation_sum"]) if v is not None}
-        by_day.update({t: v for t, v in zip(raw["daily"]["time"], raw["daily"]["precipitation_sum"]) if v is not None})
+        by_day = {t: v for t, v in zip(arch["daily"]["time"], arch["daily"]["precipitation_sum"], strict=False) if v is not None}
+        by_day.update({t: v for t, v in zip(raw["daily"]["time"], raw["daily"]["precipitation_sum"], strict=False) if v is not None})
         days = [(today - timedelta(days=i)).isoformat() for i in range(90, 0, -1)]      # the 90 completed days
         if any(k not in by_day for k in days):
             raise ValueError("incomplete rainfall series")
         rain = [float(by_day[k]) for k in days]
-        sm_today = [v for t, v in zip(raw["hourly"]["time"], raw["hourly"]["soil_moisture_0_to_7cm"])
+        sm_today = [v for t, v in zip(raw["hourly"]["time"], raw["hourly"]["soil_moisture_0_to_7cm"], strict=False)
                     if v is not None and t[:10] == today.isoformat()]
     except Exception:
         return {**base, "available": False, "error": "Live rainfall or soil data is unavailable right now."}

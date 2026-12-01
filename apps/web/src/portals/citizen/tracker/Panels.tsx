@@ -14,6 +14,7 @@ import { isRtl } from '@/lib/i18n';
 import { pickLocalized } from '@/lib/localized';
 import { cn } from '@/lib/utils';
 import { mediaUrl } from '@/lib/api/client';
+import { TranslateBar } from '../components/TranslateBar';
 
 export function Panel({ title, icon: Icon, children, className, testId }: { title: string; icon?: typeof Building2; children: ReactNode; className?: string; testId?: string }) {
   return (
@@ -155,6 +156,7 @@ function MessageBubble({ m, ui }: { m: Message; ui: string }) {
       <div className={cn('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed', mine ? 'bg-primary text-primary-foreground rounded-ee-sm' : 'bg-surface-2 rounded-es-sm')} lang={lang} dir={isRtl(lang) ? 'rtl' : 'ltr'}>
         {text}
       </div>
+      {!mine && <TranslateBar text={m.text.original} className="px-1" />}
       <p className="text-muted-foreground flex items-center gap-2 px-1 text-xs">
         {!mine && <span>{m.sender_name ?? t(`tracker.sender.${m.sender}`)}</span>}
         <time dateTime={m.created_at}>{fmt.dateTime(m.created_at)}</time>

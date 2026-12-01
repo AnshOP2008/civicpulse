@@ -210,3 +210,44 @@ def test_scorecard_endpoint_is_public_and_windowed(client, seeded):
     after = client.get("/api/v1/public/scorecard", params={"days": 30}).json()
     k2 = lambda d: next(x for x in d["rows"] if x["id"] == "W-KKP-02")["total"]   # noqa: E731
     assert k2(after) == k2(r30)                             # private complaints never enter the public scorecard
+
+
+# ---------- city & ward score (councillors, mayor etc. are made-up demo names)
+
+
+def test_score_is_the_documented_mix_and_graded():
+    m = {"total": 10, "resolved": 8, "within_sla_pct": 75.0, "median_hours": 48.0, "reopen_rate_pct": 10.0,
+         "low_sample": False}
+    assert scorecard.score_parts(m) == {"fixed": 80.0, "on_time": 75.0, "speed": 100.0, "stays_fixed": 90.0}
+    assert scorecard.score(m) == round(0.4 * 80 + 0.35 * 75 + 0.15 * 100 + 0.1 * 90)          # 82
+    assert scorecard.grade(82) == "good" and scorecard.grade(75) == "average" and scorecard.grade(69) == "attention"
+    slow = {**m, "median_hours": 336.0}
+    assert scorecard.score_parts(slow)["speed"] == 0.0                                          # 14 days: no speed marks
+    assert scorecard.score({**m, "low_sample": True}) is None                                   # < 5 complaints: no score
+    assert scorecard.trend(80, 70) == "up" and scorecard.trend(70, 80) == "down" and scorecard.trend(72, 70) == "same"
+    assert scorecard.trend(80, None) is None
+
+
+def test_scorecard_names_the_city_officials_and_ward_councillors(client, seeded):
+    civic._cache.clear()
+    r = client.get("/api/v1/public/scorecard", params={"days": 365}).json()
+    assert r["days"] == 365
+    assert [o["role"] for o in r["city"]["officials"]] == ["mayor", "deputy_mayor", "commissioner"]
+    assert r["city"]["total"] == r["overall"]["total"] and r["city"]["score"] == r["overall"]["score"]
+    wards = [x for x in r["rows"] if x["id"].startswith("W-")]
+    assert len(wards) == 30 and all(x["councillor"] for x in wards)
+    for x in wards:
+        if x["score"] is not None:
+            assert 0 <= x["score"] <= 100 and x["grade"] in ("good", "average", "attention")
+        else:
+            assert x["low_sample"]
+
+
+def test_ward_page_has_months_and_top_problems(client, seeded):
+    civic._cache.clear()
+    d = client.get("/api/v1/public/scorecard/wards/W-KKP-01", params={"days": 365}).json()
+    assert d["councillor"] and d["id"] == "W-KKP-01"
+    assert sum(m["filed"] for m in d["months"]) == d["total"]
+    assert sum(p["count"] for p in d["top_problems"]) <= d["total"]
+    assert client.get("/api/v1/public/scorecard/wards/W-NOPE-99").status_code == 404
+    assert client.get("/api/v1/public/scorecard/wards/W-KKP-01", params={"days": 7}).status_code == 422

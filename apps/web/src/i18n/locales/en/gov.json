@@ -18,7 +18,8 @@
     "reports": "Reports",
     "demo": "Demo controls",
     "public": "Public portal",
-    "assets": "Assets & QR"
+    "assets": "Assets & QR",
+    "help": "People who need help"
   },
   "shell": {
     "all_departments": "All departments",
@@ -291,7 +292,11 @@
       "medium": "Medium",
       "high": "High"
     },
-    "updated": "Updated just now"
+    "updated": "Updated just now",
+    "repair_estimate": "Estimated repair cost",
+    "repair_units_one": "{{count}} pothole × ₹{{low}}–₹{{high}} each, from GHMC's own figures (budgeted vs actually spent).",
+    "repair_units_other": "{{count}} potholes × ₹{{low}}–₹{{high}} each, from GHMC's own figures (budgeted vs actually spent).",
+    "repair_source": "Source"
   },
   "brief": {
     "title": "Case brief",
@@ -741,5 +746,59 @@
     "merge_other": "Merge {{count}} complaints into the first report",
     "merged_one": "{{count}} complaint merged",
     "merged_other": "{{count}} complaints merged"
+  },
+  "help": {
+    "title": "People who need help",
+    "subtitle": "\"I need help\" requests during floods, heavy rain and heatwaves. Most vulnerable and longest-waiting first.",
+    "status": {
+      "open": "Waiting",
+      "helping": "Being helped",
+      "safe": "Safe"
+    },
+    "vulnerable_waiting": "Vulnerable people not yet safe",
+    "filter": "Show",
+    "filter_active": "Not yet safe",
+    "filter_open": "Waiting",
+    "filter_helping": "Being helped",
+    "filter_safe": "Safe",
+    "empty": "No one is waiting for help.",
+    "anonymous": "Name not given",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "waiting": "asked {{time}}",
+    "urgency": "urgency {{v}}",
+    "open_map": "Open map",
+    "mark_helping": "Help on the way",
+    "mark_safe": "Mark safe",
+    "reopen": "Reopen",
+    "handled_by": "by {{name}}",
+    "rule": "Order: most vulnerable person + most urgent need + group size + waiting time. Sorting only; everyone gets help.",
+    "who": {
+      "elderly": "Older person",
+      "child": "Child",
+      "pregnant": "Pregnant",
+      "disabled": "Disabled",
+      "ill": "Sick",
+      "alone": "Lives alone",
+      "other": "Other"
+    },
+    "needs": {
+      "rescue": "Rescue",
+      "medical": "Medical",
+      "food_water": "Food & water",
+      "shelter": "Shelter",
+      "power": "Power for device",
+      "other": "Other"
+    }
+  },
+  "prealert": {
+    "title": "Rain pre-alert: clear these drains first",
+    "active": "Rain forecast for {{date}}: about {{mm}} mm. Send crews to these localities before it starts.",
+    "quiet": "No heavy rain in the next 2 days ({{mm}} mm forecast; alert from {{t}} mm). If it rains, start here.",
+    "no_forecast": "Forecast unavailable. If it rains, start here.",
+    "risk_high": "High risk",
+    "risk_medium": "Medium risk",
+    "risk_low": "Low risk",
+    "basis": "Priority = {{risk}}% waterlogging risk index + {{open}}% open drain complaints within {{km}} km. A ranking for planning, not a flood prediction."
   }
 }

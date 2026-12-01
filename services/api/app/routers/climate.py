@@ -1,14 +1,18 @@
 """Climate endpoints: local conditions, flood model, drought monitor, official alerts, model metrics, waterlogging
 risk index, rain outlook (for the report/feed banner), complaints since the rain, and the heatwave check."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from ..climate import aqi_model, drought, flood, rain_impact, service, waterlogging
+from pydantic import BaseModel, Field
+
+from ..climate import (aqi_model, drought, flood, heat_risk, prealert, rain_impact, replay, rumour, service,
+                       waterlogging)
 from ..climate.official import official_for
 from ..core.db import get_db
 from ..core.errors import err
-from ..core.security import User, current_user
+from ..core.ratelimit import limiter
+from ..core.security import User, current_user, require
 from ..models import Profile
 
 router = APIRouter()
@@ -91,3 +95,63 @@ async def climate_heat(lat: float | None = None, lng: float | None = None, db: S
     la, ln, label = _point(lat, lng, user, db)
     s = await run_in_threadpool(service.summarize, la, ln, label)
     return s.get("heat") or {"available": False}
+
+
+@router.get("/climate/flood-replay")
+async def climate_flood_replay(event: str = Query("godavari_2022", pattern="^godavari_2022$")):
+    """The July 2022 Godavari flood replayed day by day through the live flood model (held-out test period)."""
+    return await run_in_threadpool(replay.replay, event)
+
+
+@router.get("/climate/what-if")
+@limiter.limit("60/minute")
+async def climate_what_if(request: Request, district: str = Query("bhadradri_kothagudem", pattern="^(bhadradri_kothagudem|mulugu|nizamabad|adilabad)$"),
+                          on: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                          rain: float = Query(1.0, ge=0, le=5), flow: float = Query(1.0, ge=0, le=10),
+                          soil: float = Query(1.0, ge=0.5, le=1.5)):
+    """Advanced: scale a real day's rain / river flow / soil wetness and see the flood model's response."""
+    try:
+        return await run_in_threadpool(replay.what_if, district, on, rain, flow, soil)
+    except ValueError:
+        raise err(422, "no_data", "No stored data for that day.") from None
+
+
+@router.get("/climate/rain-prealert")
+async def climate_rain_prealert(db: Session = Depends(get_db), user: User = Depends(require("officer"))):
+    """Officers: which localities to clear drains in first when rain is forecast."""
+    return await run_in_threadpool(prealert.ranking, db)
+
+
+@router.get("/climate/heat-risk")
+async def climate_heat_risk(group: str = Query("general", pattern="^(general|outdoor_worker|delivery|elderly|child|pregnant|ill)$"),
+                            lang: str = Query("en", pattern="^(en|hi|te|ur)$"), lat: float | None = None,
+                            lng: float | None = None, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    la, ln, _ = _point(lat, lng, user, db)
+    return await run_in_threadpool(heat_risk.personal, la, ln, group, lang)
+
+
+class RumourIn(BaseModel):
+    text: str = Field(min_length=3, max_length=2000)
+    lang: str = Field("en", pattern="^(en|hi|te|ur)$")
+    lat: float | None = None
+    lng: float | None = None
+
+
+@router.post("/climate/check-message")
+@limiter.limit("20/minute")
+async def climate_check_message(request: Request, body: RumourIn, db: Session = Depends(get_db),
+                                user: User = Depends(current_user)):
+    """'Is this true?' for a forwarded disaster message (official alerts + forecast)."""
+    la, ln, _ = _point(body.lat, body.lng, user, db)
+    return await run_in_threadpool(rumour.check, body.text, la, ln, body.lang)
+
+
+@router.get("/climate/ward-heat")
+def climate_ward_heat():
+    """Ward land-surface temperature from Landsat 8/9 (pre-monsoon 2023–2025), built by ml/heat/build_ward_lst.py."""
+    import json
+    from ..core.config import DATA_DIR
+    f = DATA_DIR / "climate" / "ward_lst.json"
+    if not f.exists():
+        return {"available": False, "error": "Ward heat data has not been built."}
+    return {"available": True, **json.loads(f.read_text(encoding="utf-8"))}

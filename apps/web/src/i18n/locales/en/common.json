@@ -53,7 +53,9 @@
     "show_translation": "Show translation",
     "translate": "Translate",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "make_post": "Make a post",
+    "type_report": "Type instead"
   },
   "status": {
     "registered": "Registered",
@@ -193,5 +195,16 @@
     "owner": "Owner: Laptop {{owner}}"
   },
   "loading": "Loading…",
-  "map_unavailable": "Map not available right now (offline?). Your location is still saved."
+  "map_unavailable": "Map not available right now (offline?). Your location is still saved.",
+  "translate": {
+    "button": "Translate",
+    "working": "Translating…",
+    "to_en": "English",
+    "to_hi": "हिन्दी (Hindi)",
+    "to_hinglish": "Hinglish (Hindi in English letters)",
+    "label": "Translated by the app into {{lang}}",
+    "show_original": "Show original",
+    "to_te": "తెలుగు (Telugu)",
+    "to_ur": "اردو (Urdu)"
+  }
 }

@@ -5,15 +5,12 @@ from Open-Meteo Archive API and Open-Meteo Flood API.
 Timeframe: 2015-01-01 to 2025-10-31.
 """
 
-import os
 import sys
 import time
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional
 import requests
 import pandas as pd
-import numpy as np
 
 logging.basicConfig(
     level=logging.INFO,

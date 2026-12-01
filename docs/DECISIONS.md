@@ -177,6 +177,14 @@ differences of ±0.01 are within noise. The previous `flood_{h}.joblib` files st
   or department over the last 30 or 90 days of complaints *filed* in the app (private and rejected left out, merged
   counted once): open, resolved, median hours to resolve, % resolved by the SLA due time, % reopened, % appealed.
   Groups under 5 complaints are flagged. The page says the numbers come only from this app's data.
+- **City & ward score (who is getting work done).** Each ward shows its councillor and a 0-100 score; the city shows
+  the mayor, deputy mayor and commissioner. Every name is made up (`data/civic_officials.json`). Score = 40% share
+  fixed + 35% share fixed on time + 15% speed (100 at a typical fix of 2 days or less, 0 at 14 days) + 10% share not
+  reopened. Shares rather than counts so busy wards are not punished for volume; no score under 5 complaints; grades
+  80+ / 70-79 / below 70 (cut-offs picked so the demo city is not all "good": 11 / 15 / 4 wards over 12 months);
+  trend = change of 5+ points against the previous period of the same length. Deliberately left out: parties,
+  photos, opinion ratings of people, zonal officers, and officer names in public. `GET /public/scorecard?days=365`
+  and `GET /public/scorecard/wards/{id}` (month-by-month filed vs fixed, top problems, oldest open complaint).
 
 ## Robustness (load and end-to-end tests)
 - **Load test** (`scripts/loadtest.py`): virtual citizens sign up, then read the feed, climate and inbox, like, comment
@@ -205,3 +213,156 @@ differences of ±0.01 are within noise. The previous `flood_{h}.joblib` files st
   same query (values checked identical), and only then serves the last real reading (<= 6 h, marked stale).
 - Checked on the live link: 51 API checks across citizen, officer, supervisor and admin, plus the full complaint loop
   (file → auto-route → officer proof photo → resolve → citizen confirms → closed).
+
+## Translate, auto-detect voice, civic-only demo data
+- **Translate (English / Hindi / Hinglish), `POST /translate`.** English <-> Hindi with Meta's NLLB-200 distilled 600M
+  (open source, CPU, loaded on first use ~10 s, then ~2 s per sentence), one sentence at a time because NLLB dropped a
+  sentence when given two. OPUS-MT (MarianMT) was tried first: 0.3 s per sentence but not usable ("Charminar" ->
+  "Fourminar", "the drain is blocked" -> "the street's a drink"). NLLB cannot read Hinglish, so Hinglish goes through
+  our own rules (`app/ml/translit.py`: a dictionary of common words + letter groups) into Hindi script first; Hindi ->
+  Hinglish is rules only (with schwa deletion: कमला -> kamla). Results are labelled "Translated by the app". The light
+  live build sets `TRANSLATE_MODEL=""`: only Hindi <-> Hinglish works there and `/meta/deployment` lists `translate`.
+  The old `/translate` placeholder (always "not available") is replaced; Telugu / Urdu etc. get 422.
+- **Voice language: Auto-detect by default** where Whisper runs (it identifies English / Hindi per turn); the free
+  live demo has no Whisper, so it starts in the app language there.
+- **Demo data is civic-only:** the seed pool skips the "other" category (pensions, ration cards, a rude bus conductor,
+  a neighbour's dog). 11 made-up issues sit around the place the demo video is recorded so "Issues near you" works
+  there (1 / 5 / 9 within 250 m / 1 km / 2 km); they have their own area id, so the Hyderabad scorecard leaves them out.
+
+## Telugu and Urdu, photo to complaint, several problems in one message, status in the chat
+- **Telugu and Urdu everywhere.** Screens: our English text, with Telugu/Urdu from earlier hand translations where the
+  English was unchanged (about 1,230 strings each) and NLLB-200 machine translation for the rest (about 460), then
+  about 60 short labels corrected by hand (NLLB turned "Feed" into "fertilizer" in Urdu). Long machine-translated
+  sentences were not all reviewed by a native speaker. Urdu uses a right-to-left layout. Chat questions, emergency
+  numbers and department names come from hand-written Telugu/Urdu data. Climate alert texts still fall back to English.
+- **Routing Telugu / Urdu needs no new training:** the fine-tuned multilingual-e5-large router (trained on English,
+  Hindi and Hinglish) got 23/23 hand-written Telugu/Urdu complaints and 120/120 template ones right. Translating to
+  English first with NLLB did worse (94.4% overall), so complaints are routed as written. 23 is a small test set.
+- **Photo to complaint:** CLIP ViT-B/32 (`openai/clip-vit-base-patch32`), zero-shot with prompt ensembling over 7
+  problem types plus 6 "not a civic problem" descriptions; a suggestion needs >= 0.45. The descriptions were written
+  before scoring. Test: 57 freely licensed Wikimedia Commons photos picked by hand (search results that did not show
+  the problem were dropped): 48 right (84%), 3 no suggestion, 6 wrong (mostly water leaks read as drains or potholes);
+  89% right when it suggests. 11 non-civic photos: no suggestion for any. ~54 ms per photo on CPU after a ~12 s load.
+  Off on the 512 MB live demo (`PHOTO_MODEL=""`), where the chat just asks the citizen to describe the photo.
+- **Several problems in one message** (`pipeline/multi.py`): the message is cut at sentence ends and joining words in
+  all five languages; a clause becomes its own problem only if the router is >= 0.95 sure about it and the whole-message
+  prediction gives that department >= 0.002. Thresholds were picked on template complaints (150 single, 68 pairs),
+  then measured on the hand-written test complaints: 121/174 two-problem messages split correctly (Telugu 92%, Urdu
+  80%, English 69%, Hindi 61%, Hinglish 34%), 6/147 single complaints wrongly offered a split. The citizen always
+  confirms and can untick a part. Fixed a page bug where the single confirmation card hid the split view.
+- **Status in the chat** (`pipeline/status_chat.py`): status questions recognised by phrase lists in English, Hindi,
+  Hinglish, Telugu and Urdu; "my water complaint" puts water complaints first; the answer (status, officer, deadline or
+  "past its deadline", or "please check and confirm") is a fixed sentence in the citizen's language, no model.
+
+
+## Disaster response, open data and model upgrades (2026-12-01)
+
+- **Flood replay** (`climate/replay.py`): the July 2022 Godavari flood at Bhadradri Kothagudem replayed day by day
+  through the live flood model, each day using only data up to that day (stored ERA5 + GloFAS daily series). July 2022
+  is in the model's held-out test period. Result: the 72 h probability first crossed the 72 h warning threshold (0.20)
+  on 9 July (0.28), 2 days before modelled discharge passed the flood level (11 July) and 5 days before the peak
+  (14 July). The "high" band (0.60) was only reached once the river was already above flood level, so we claim the
+  5-day warning, not more. GloFAS is a ~5 km modelled grid, not the gauge.
+- **What-if** (same file): scales a real day's rain, river flow and soil wetness and reruns the model. River flow
+  dominates the model's response; rain alone on a dry day barely moves it. Shown under Climate → Advanced, for officers.
+- **Rain pre-alert** (`climate/prealert.py`): priority = 0.6 × waterlogging risk score + 0.4 × percentile rank of open
+  drainage/sanitation complaints within 1 km; active when today or tomorrow is forecast >= 15.6 mm (IMD "moderate") or
+  the heavy-rain trigger fires. Drainage and sanitation officers get one notification per rain day. A planning ranking;
+  no test of whether it reduces waterlogging was possible.
+- **Before/after photo check** (`pipeline/workflow.py::_vision_check`): CLIP compares each problem's descriptions with
+  "fixed" descriptions (two-way softmax). Proof photo >= 0.70 "still visible" → supervisor review (never an automatic
+  rejection); < 0.30 → looks fixed; otherwise unclear. On 17 real problem photos (roads, garbage, drains) and 18 real
+  "fixed" photos (repaved roads, swept streets, clear drain grates, checked by eye) it flagged all 17 problem photos,
+  passed 13 of 18 fixed ones and sent 5 to a person, with no fixed photo flagged. The thresholds were chosen on these
+  same 35 photos, so this is a small check, not a held-out result.
+- **Pothole size model: tried and dropped.** A public YOLOv8 pothole-segmentation model (no licence on its model card)
+  found "potholes" in 6 of 6 power-line photos and 5 of 7 freshly paved roads at its default threshold, and missed most
+  real potholes at a stricter one. Not shipped.
+- **Repair cost range** (`pipeline/repair_cost.py`, `data/repair_costs.json`): only for potholes, from GHMC's own
+  figures as reported by Deccan Chronicle (27 July 2021): about Rs 1,600 budgeted and Rs 7,396 actually spent per
+  pothole. No published rates were found for other repairs, so they show no estimate.
+- **"I need help"** (`routers/help.py`): anyone can ask; who (older person, child, pregnant, disabled, ill, alone) and
+  what (rescue, medical, food and water, shelter, power for a device). Staff list sorted by: most vulnerable "who" +
+  most urgent "need" + 0.5 × people (max 6) + 0.25 × hours waiting (max 6). Sorting only. Phone and name staff-only.
+- **Rumour check** (`climate/rumour.py`): keyword rules in five languages find the claimed hazard; verdict from active
+  official NDMA Sachet alerts for the area, then our forecasts. Dam-gate and earthquake claims are "can't check". On
+  30 messages we wrote (6 per language) the hazard was found correctly in all 30; this tests the rules, not real use.
+- **Personal heat risk** (`climate/heat_risk.py`): NOAA heat index and UTCI (shade, MRT = air temperature) from
+  ECMWF's thermofeel 2.3. Level from the hottest hour's UTCI against the official stress lines (32/38/46 °C); at-risk
+  groups one category earlier (26/32/38 °C), an app choice. A simple WBGT was tried and dropped: without sun and wind
+  terms it gave 27 °C WBGT on a 26 °C December day.
+- **Ward heat from satellite** (`ml/heat/build_ward_lst.py` → `data/climate/ward_lst.json`): Landsat 8/9 Collection 2
+  Level-2 surface temperature via Microsoft Planetary Computer STAC; 10 scenes, 1 April – 31 May 2023–2025, cloud
+  < 5 %, QA cloud/shadow/water masked; clear-pixel mean per ward per scene, median across scenes. City median ward
+  43.4 °C at the ~10:30 am pass; hottest Falaknuma +1.3 °C, coolest Tarnaka −1.4 °C; NDVI vs LST r = −0.48 over 30
+  approximate ward polygons.
+- **Open data + Open311** (`routers/opendata.py`): CSV, GeoJSON and a read-only Open311 GeoReport v2 API (services,
+  requests with service_code/status/date filters). Private complaints excluded, no names or citizen text, coordinates
+  rounded to 3 decimals. No POST: complaints are filed in the app, where safety and duplicate checks run.
+- **WhatsApp sharing of alerts**: a wa.me link with the alert, what to do now (four languages) and the official
+  sources. No WhatsApp Business account or paid API.
+- **Splitter upgrade** (`pipeline/multi.py`): clauses are now only candidate cut points; every grouping into 2–3
+  consecutive parts is routed in one batch, and the grouping whose weakest part is most confident wins (all parts
+  >= 0.95, different departments, share >= 0.002 — same thresholds as before). Same 174 hand-written messages:
+  121 → 128 correct (70% → 74%; Hinglish 34 → 52%, Hindi 61 → 70%, English 69 → 66%, Telugu 92%, Urdu 80%); false
+  splits 6 → 5 of 147. Six Hinglish test messages were looked at while finding the cause; no thresholds were re-tuned.
+  About 0.55 s per long message on CPU.
+- **Photo prompts for water leaks**: chosen on 7 separately downloaded photos (5 leaks, 2 drains: 3/7 → 5/7), then
+  checked on the unchanged 57-photo test: 48 → 49 right (84% → 86%), wrong department 6 → 5, right when it suggests
+  89% → 91%. On 14 new non-civic photos both the old and new prompts made one suggestion (a flooded rice field).
+- **Not done:** a smaller router for the live server (only matters for the live demo, which is not being updated now).
+
+## Translation: IndicTrans2 replaces NLLB-200 (2026-12-01)
+
+- **Test:** 100 sentences per direction from Google FLEURS (the FLORES sentences with their human translations in
+  English, Hindi, Telugu and Urdu, matched by sentence id; 261 exist in all four). FLORES itself and IN22 are gated, so
+  they were not used. Neither model was trained on these. Both models: beam size 4, max length 256; score chrF++
+  (sacrebleu, word order 2); time = one sentence at a time on this laptop's CPU.
+
+  | Direction | NLLB-200 600M | IndicTrans2 (dist.) | ms/sentence NLLB → IT2 |
+  |---|---|---|---|
+  | en → hi | 55.2 | **59.2** | 2104 → 870 |
+  | en → te | 54.3 | **59.5** | 2360 → 849 |
+  | en → ur | 46.6 | **50.2** | 2355 → 945 |
+  | hi → en | 63.4 | **66.6** | 1876 → 552 |
+  | te → en | 63.4 | **66.1** | 1779 → 554 |
+  | ur → en | 58.6 | **59.9** | 1978 → 615 |
+  | te → hi | 47.5 | **48.5** | 2306 → 945 |
+  | ur → te | 44.6 | **45.6** | 2805 → 967 |
+
+  IndicTrans2 is better in all 8 directions (+1.0 to +5.2) and 2–3× faster. 100 sentences per direction is a modest
+  sample; the Indian↔Indian gains (+1.0) are small.
+- **Models:** indictrans2-en-indic-dist-200M, indic-en-dist-200M and indic-indic-dist-320M (gated on Hugging Face;
+  the project owner accepted AI4Bharat's terms).
+- **How it runs:** the models' own code needs transformers 4.x; the app uses transformers 5. A port to transformers 5
+  (own tokenisation + a tie_weights fix) was tried and rejected: beam search over a batch ran away, and even one
+  sentence at a time 0 of 20 outputs matched the 4.x outputs and quality visibly dropped. So IndicTrans2 runs in a
+  helper process with its own environment (`.venv-mt`: torch CPU + transformers 4.46.3,
+  `services/api/indictrans_worker/`); the API starts it on first use and talks to it with one JSON line per request.
+  Its output was checked identical to the benchmarked setup on 100/100 sentences (5 directions × 20).
+- **Pre/post-processing:** IndicTrans2's IndicProcessor (normalisation, script unification, placeholders) converted from
+  Cython to plain Python (`indictrans_worker/indic_processor.py`, MIT licence notice kept as its licence requires), because the
+  toolkit needs a C++ compiler to install on Windows. Urdu input uses urduhack's character normaliser; its package
+  start-up imports TensorFlow, so only its plain cleaning modules are loaded.
+- **Fallback:** without `.venv-mt` or the model downloads, or if the helper fails, translation uses NLLB-200 as before.
+  Off in tests and on the 512 MB live demo (`INDICTRANS=false`).
+
+## Chat fixes from a real voice test (2026-12-01)
+
+- **Place names said or spelled differently** (`refdata.ward_by_mention`): after exact names and aliases, a
+  spelling-tolerant match compares consonant skeletons (spaces, vowel signs, nukta, anusvara, virama, Latin vowels and
+  doubled letters ignored), on 1–3 whole words only, skeletons of 4+ letters. "चार मिनार" (speech recognition's split),
+  "चारमिनार", "Char Minar", "Kukatpalli" now match. "complaint" no longer risks matching Kompally. On the 147
+  hand-written test complaints it found 2 extra wards, both correct spellings (Malkajgiri, Mehdipatnam), and no false ones.
+- **Replies follow the screen language** (`routers/citizen.py`): an English screen gets English replies and buttons
+  even to Hindi speech (the user found tapping "Show in English" every time tiring). The complaint keeps the language
+  it was said in, and Telugu/Urdu/Hindi screens still get replies in that language.
+- **Fewer questions** (`pipeline/intake.py`): at most 2 follow-ups (place if missing, then a photo, then other missing
+  details); yes/no details such as "blocking traffic?" or "water entering homes?" are not asked in the chat: danger is
+  caught by the emergency check on what was said, and the confirmation form still has those fields. A missing place
+  is still asked, even past the limit. The screenshot's message now gets 2 questions (photo, since when) instead of 4.
+- **Server read-aloud** (`ml/tts.py`, `/speech/tts`): was a stub that always answered "not configured", so the Listen
+  button showed "No voice" wherever the browser lacked a Hindi/Telugu/Urdu voice. Now Meta's MMS-TTS voices (VITS,
+  offline, CPU; about 0.5–1 s per sentence, ~5 s first load per language) read English, Hindi (and Hinglish via
+  Devanagari), Telugu and Urdu. The browser's own voice is still tried first. Voice licence: CC BY-NC 4.0
+  (non-commercial). Off in tests and on the 512 MB live demo.

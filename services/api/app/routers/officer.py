@@ -1,5 +1,4 @@
 """Officer / supervisor endpoints #28–#42."""
-import re
 from collections import defaultdict
 from datetime import timedelta
 
@@ -16,8 +15,8 @@ from ..core.security import User, require
 from ..ml import embeddings
 from ..models import Appeal, Grievance, Incident, Message, Profile, RoutingCorrection, TimelineEvent
 from ..pipeline import audit, workflow
-from ..refdata import DEPARTMENT_IDS, department, haversine_m
-from ..serialize import appeal_dict, detail_dict, event_dict, grievance_dict, message_dict, officer_dict, paged
+from ..refdata import DEPARTMENT_IDS, department
+from ..serialize import detail_dict, event_dict, grievance_dict, message_dict, officer_dict, paged
 
 router = APIRouter(prefix="/officer")
 OPEN = workflow.OPEN

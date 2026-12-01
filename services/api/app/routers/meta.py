@@ -4,6 +4,8 @@ import time
 from collections import defaultdict
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -12,10 +14,10 @@ from ..core import clock, storage
 from ..core.db import get_db
 from ..core.errors import err
 from ..core.ratelimit import limiter
-from ..ml import classifier, embeddings
-from ..models import Asset, Grievance, Media
+from ..ml import classifier, embeddings, photo, translate
+from ..models import Asset, Grievance
 from ..pipeline import analytics
-from ..refdata import department, departments, emergency_contacts, haversine_m, wards, wards_geojson
+from ..refdata import departments, emergency_contacts, haversine_m, wards, wards_geojson
 
 router = APIRouter()
 _cache: dict[str, tuple[float, object]] = {}
@@ -168,4 +170,35 @@ def meta_deployment():
         limits.append("routing")
     if not speech.enabled():
         limits.append("speech")
+    if not translate.enabled():
+        limits.append("translate")
+    if not photo.enabled():
+        limits.append("photo")
+    from ..ml import tts
+    if not tts.enabled():
+        limits.append("tts")
     return {"light": bool(limits), "limits": limits, "repo_url": "https://github.com/AnshOP2008/civicpulse#run-it-locally"}
+
+
+class TranslateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=4000)
+    to: str | None = Field(None, pattern="^(en|hi|hinglish|te|ur)$")
+    target_lang: str | None = None          # older clients
+    source: str | None = Field(None, pattern="^(en|hi|hinglish|te|ur)$")
+
+
+@router.post("/translate")
+@limiter.limit("40/minute")
+async def translate_text(request: Request, body: TranslateRequest):
+    """English / Hindi / Hinglish / Telugu / Urdu. Machine translation: the app labels the result as such."""
+    to = body.to or body.target_lang
+    if to not in translate.LANGS:
+        raise err(422, "unsupported_language", "Translation is available for English, Hindi, Hinglish, Telugu and Urdu.")
+    if translate.unsupported_script(body.text):
+        raise err(422, "unsupported_language", "Translation is available for English, Hindi, Hinglish, Telugu and Urdu only.")
+    try:
+        out = await run_in_threadpool(translate.translate, body.text, to, body.source)
+        return {**out, "source_lang": out["from"]}
+    except translate.Unavailable:
+        raise err(503, "translate_unavailable",
+                  "This translation needs the full version (run it locally). Hindi <-> Hinglish works here.")

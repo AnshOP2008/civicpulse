@@ -36,6 +36,12 @@ def wards() -> list[dict]:
     return _load("geo/localities.json")
 
 
+@lru_cache
+def civic_officials() -> dict:
+    """Made-up city officials (mayor, deputy mayor, commissioner) and one councillor per ward, for the scorecard."""
+    return _load("civic_officials.json")
+
+
 def ward(ward_id: str | None) -> dict | None:
     return next((w for w in wards() if w["id"] == ward_id), None)
 
@@ -95,6 +101,30 @@ def _alias_in(text: str, alias: str) -> bool:
     return any(is_whole_word(text, m.start(), m.end()) for m in re.finditer(re.escape(alias), text))
 
 
+# Spelling-tolerant fallback: compare consonant skeletons. Speech recognition and people split or re-spell names
+# ("चार मिनार", "चारमिनार", "Char Minar", "Kukatpalli"), so spaces, vowel signs, nukta, anusvara, virama,
+# Latin vowels and doubled letters are ignored. Only skeletons of 4+ letters are used, to avoid chance matches.
+_SKEL_DROP = re.compile(r"[\s\-'’.ऀ-ःऺ-ॏ॑-ॗॢॣ"     # Devanagari signs
+                        r"ఀ-ః఼-ౖౢౣ"                          # Telugu signs
+                        r"ً-ٰٟۖ-ۭ"                                # Arabic-script marks
+                        r"aeiouy]")
+_SKEL_SAME = str.maketrans({"ा": "", "ी": "", "ِ": "", "ٰ": "",                              # long/short vowel letters
+                            "ی": "", "ے": "", "و": "", "ا": "", "آ": "ا",                    # Urdu matres lectionis
+                            "w": "v", "z": "j", "q": "k", "c": "k"})
+SKEL_MIN = 4
+
+
+def _skeleton(text: str) -> str:
+    s = _SKEL_DROP.sub("", _fold(text)).translate(_SKEL_SAME)
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+@lru_cache
+def _ward_skeletons() -> list[tuple[str, dict]]:
+    out = [(_skeleton(w["name"]), w) for w in wards()] + [(_skeleton(a), w) for a, w in _ward_aliases()]
+    return [(s, w) for s, w in out if len(s) >= SKEL_MIN]
+
+
 def ward_by_mention(text: str) -> dict | None:
     t = (text or "").lower()
     best = None
@@ -106,6 +136,15 @@ def ward_by_mention(text: str) -> dict | None:
         return best
     folded = _fold(text)
     hits = [(a, w) for a, w in _ward_aliases() if _alias_in(folded, a)]
+    if hits:
+        return max(hits, key=lambda h: len(h[0]))[1]
+    # whole words only: 1-3 consecutive words must spell the name ("चार मिनार" = Charminar, but "complaint" is
+    # not Kompally); Telugu attaches suffixes to names (మియాపూర్లో), so there a word group may start with it.
+    words = re.findall(r"[^\s,.;:!?।۔()\"']+", _fold(text))
+    groups = [(_skeleton("".join(words[i:i + n])), bool(re.search(r"[ఀ-౿]", words[i])))
+              for n in (1, 2, 3) for i in range(len(words) - n + 1)]
+    hits = [(s, w) for s, w in _ward_skeletons()
+            for g, telugu in groups if g == s or (telugu and g.startswith(s))]
     return max(hits, key=lambda h: len(h[0]))[1] if hits else None
 
 

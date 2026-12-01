@@ -14,7 +14,7 @@ from app.core.db import session_scope
 from app.models import Grievance, Profile
 
 from .conftest import token
-from .test_p4_admin import _new_case, _png, _upload
+from .test_p4_admin import _new_case, _png
 
 RAVI = "ravi.roads@demo.test"     # roads officer for the Kukatpally and Serilingampally zones
 

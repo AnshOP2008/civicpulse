@@ -114,9 +114,13 @@ export interface TranscribeResponse {
   language: Lang;
   duration_s: number;
 }
+export type TranslateLang = 'en' | 'hi' | 'hinglish' | 'te' | 'ur';
 export interface TranslateResponse {
   text: string;
-  source_lang: Lang;
+  from: TranslateLang;
+  to: TranslateLang;
+  /** 'indictrans2' or 'nllb' (translation models, '+rules' via Hinglish), 'rules' (Hindi <-> Hinglish), or 'none'. */
+  engine: 'indictrans2' | 'indictrans2+rules' | 'nllb' | 'rules' | 'nllb+rules' | 'none';
 }
 export type SearchScope = 'mine' | 'public' | 'gov';
 export interface SearchResponse {
@@ -185,6 +189,7 @@ const enc = encodeURIComponent;
 export const api = {
   // Citizen intake
   /* 1 */ chatTurn: (req: ChatTurnRequest) => post<ChatTurnResponse>('/chat/turn', req),
+  chatSession: (id: string) => get<{ session_id: string; stage: string }>(`/chat/sessions/${enc(id)}`),
   /* 2 */ analyzeGrievance: (body: AnalyzeRequest) => post<GrievanceDraft>('/grievances/analyze', body),
   /* 3 */ createGrievance: (body: CreateGrievanceRequest) =>
     post<CreateGrievanceResponse>('/grievances', body),
@@ -221,8 +226,7 @@ export const api = {
   },
   /* 14 */ tts: (body: { text: string; lang: Lang }) =>
     request<Blob>('POST', '/speech/tts', { body, raw: true }),
-  /* 15 */ translate: (body: { text: string; target_lang: Lang }) =>
-    post<TranslateResponse>('/translate', body),
+  /* 15 */ translate: (body: { text: string; to: TranslateLang }) => post<TranslateResponse>('/translate', body),
   /* 16 */ search: (q: { q: string; scope: SearchScope; lang?: string }, signal?: AbortSignal) =>
     get<SearchResponse>('/search', q, signal),
   /* 17 */ guideAsk: (body: { question: string; ui_lang: DeepLang }) => post<GuideAnswer>('/guide/ask', body),

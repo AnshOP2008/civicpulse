@@ -1,10 +1,8 @@
 """Conversational intake (Spec B §5.2) and persisted grievance fields: both the LLM turn and the deterministic rules.
 Providers are faked: the intake prompt gets `state['intake']`, every other task fails over to the offline rules."""
-import json
 
 import pytest
 
-from app.core.config import REPO_DIR
 from app.core.ratelimit import limiter
 
 from .conftest import token
@@ -35,17 +33,18 @@ def test_rules_ask_one_question_at_a_time_and_never_what_is_given(client, seeded
         r = turn(client, session_id=r["session_id"], text="yes")
     assert r["stage"] == "confirming"
     assert not any("Where exactly" in q or "Since when" in q for q in asked)          # never re-asked
-    assert asked[0].startswith("Could you add a photo") and len(asked) <= 4           # photo asked once, max 4
-    assert r["draft"]["fields"]["blocking_traffic"] == "yes" and r["draft"]["fields"]["duration"]
+    assert asked[0].startswith("Could you add a photo") and len(asked) <= 2           # photo asked once, max 2
+    assert not any("traffic" in q.lower() for q in asked)       # yes/no details are left to the confirmation form
+    assert r["draft"]["fields"]["duration"]
 
 
-def test_at_most_four_follow_ups_then_confirming(client, seeded):
+def test_at_most_two_follow_ups_then_confirming(client, seeded):
     r = turn(client, text="Water problem in our street")          # water: issue_type, duration, households (no location)
     n = 0
     while r["stage"] == "collecting" and n < 10:
         n += 1
         r = turn(client, session_id=r["session_id"], text="not sure")
-    assert n <= 4 + 1 and r["stage"] == "confirming"            # 4 intake questions, plus the location if still unknown
+    assert n <= 2 + 1 and r["stage"] == "confirming"            # 2 intake questions, plus the location if still unknown
 
 
 def test_gps_counts_as_location_and_the_photo_is_asked_only_once(client, seeded):
@@ -126,3 +125,51 @@ def test_public_search_does_not_expose_fields(client, seeded):
 
 
 
+
+
+# ---------- reopening a chat (the conversation is kept on the server)
+
+
+def test_thats_all_ends_the_questions_but_is_not_an_answer(client, seeded):
+    h = token(client, "bob")
+    r = turn(client, h, text="Garbage has been dumped on the road near my house in Kondapur")
+    while r["stage"] == "collecting":
+        r = turn(client, h, session_id=r["session_id"], text="that's all")
+    assert r["stage"] == "confirming"
+    assert not any("that's all" in str(v).lower() for v in (r["draft"].get("fields") or {}).values())
+
+
+def test_a_reopened_chat_carries_on_with_the_same_session(client, seeded):
+    h = token(client, "bob")
+    r = turn(client, h, text="The street light outside house 12 in Kondapur has not worked for a week")
+    sid = r["session_id"]
+    got = client.get(f"/api/v1/chat/sessions/{sid}", headers=h)
+    assert got.status_code == 200 and got.json()["stage"] == r["stage"]
+    # someone else can neither look it up nor continue it
+    other = token(client, "imran")
+    assert client.get(f"/api/v1/chat/sessions/{sid}", headers=other).status_code == 404
+    r2 = turn(client, other, session_id=sid, text="hello")
+    assert r2["session_id"] != sid
+    assert client.get("/api/v1/chat/sessions/00000000-0000-0000-0000-000000000000", headers=h).status_code == 404
+
+
+def test_short_answers_mid_conversation_are_not_spam(client, seeded):
+    h = token(client, "bob")
+    r = turn(client, h, text="मुख्य सड़क पर बड़ा गड्ढा है, LB Nagar")
+    sid = r["session_id"]
+    r = turn(client, h, session_id=sid, text="5")                     # a one-character answer is kept
+    assert "Please tell me about the problem" not in r["reply"]["en"]
+    while r["stage"] == "collecting":
+        r = turn(client, h, session_id=sid, text="बस")                # "that's all" in Hindi ends the questions
+        assert "Please tell me about the problem" not in r["reply"]["en"]
+    assert r["stage"] == "confirming"
+
+
+def test_skip_leaves_the_field_empty(client, seeded):
+    from app.pipeline import intake
+    for a in ("skip", "Skip", "not sure", "पता नहीं", "దాటవేయి", "چھوڑیں", "don't know."):
+        assert intake.SKIP.match(a), a
+    assert not intake.SKIP.match("skipped the bin collection twice")
+    st = {"pending": "duration", "texts": ["x"], "fields": {}, "asked": ["duration"]}
+    intake.run(st, "skip", dep="water", has_location=True, has_photo=False, lang="en")
+    assert "duration" not in st["fields"]

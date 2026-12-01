@@ -31,7 +31,10 @@ def emergency_precision(rows):
     for r in rows:
         truth = bool(set(r.get("hazards", [])) & EMERGENCY_HAZARDS)
         pred = safety.detect_emergency(r["text_original"])["is_emergency"]
-        tp += truth and pred; fp += pred and not truth; fn += truth and not pred; tn += not truth and not pred
+        tp += truth and pred
+        fp += pred and not truth
+        fn += truth and not pred
+        tn += not truth and not pred
         if truth != pred and len(errs) < 12:
             errs.append(("FP" if pred else "FN", r["text_original"][:70]))
     p = tp / (tp + fp) if tp + fp else 0
@@ -71,7 +74,8 @@ def duplicate_threshold():
     best = (0, None)
     table = []
     for t in [x / 100 for x in range(40, 95, 2)]:
-        tp = sum(s >= t and y for s, y in pairs); fp = sum(s >= t and not y for s, y in pairs)
+        tp = sum(s >= t and y for s, y in pairs)
+        fp = sum(s >= t and not y for s, y in pairs)
         fn = sum(s < t and y for s, y in pairs)
         f1 = 2 * tp / (2 * tp + fp + fn) if tp else 0
         table.append((t, round(f1, 3)))
@@ -105,8 +109,10 @@ def semantic_duplicate_threshold(rows, n=3000):
                                 a["category"] == b["category"], "semantic"), y) for a, b, y in pairs]
     table = []
     for t in [x / 100 for x in range(30, 95, 2)]:
-        tp = sum(s >= t and y for s, y in scored); fp = sum(s >= t and not y for s, y in scored)
-        fn = sum(s < t and y for s, y in scored); neg = sum(not y for _, y in scored)
+        tp = sum(s >= t and y for s, y in scored)
+        fp = sum(s >= t and not y for s, y in scored)
+        fn = sum(s < t and y for s, y in scored)
+        neg = sum(not y for _, y in scored)
         table.append({"threshold": t, "f1": round(2 * tp / max(1, 2 * tp + fp + fn), 3), "recall": round(tp / max(1, tp + fn), 3),
                       "false_positive_rate": round(fp / max(1, neg), 3)})
     current = min(table, key=lambda r: abs(r["threshold"] - duplicates.STRONG["semantic"]))

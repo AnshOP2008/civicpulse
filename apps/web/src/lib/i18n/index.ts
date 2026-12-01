@@ -5,7 +5,7 @@ import { initReactI18next } from 'react-i18next';
 import type { DeepLang, Lang } from '@contracts/types';
 import { usePrefs } from '@/lib/prefs/store';
 
-export const DEEP_LANGS: DeepLang[] = ['en', 'hi'];
+export const DEEP_LANGS: DeepLang[] = ['en', 'hi', 'te', 'ur'];
 export const NAMESPACES = ['common', 'citizen', 'gov'] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

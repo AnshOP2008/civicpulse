@@ -8,7 +8,7 @@ reanalysis normal is an approximation.
 Run:  PYTHONUTF8=1 .venv/Scripts/python ml/waterlogging/build_heat_normals.py
 """
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, UTC
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -26,7 +26,7 @@ def main():
         "daily": "temperature_2m_max", "timezone": "Asia/Kolkata", "models": "era5"})
     d = httpx.get(url, timeout=60, headers={"User-Agent": "civic-climate-app/1.0"}).json()
     by_doy: dict[int, list[float]] = {i: [] for i in range(1, 366)}
-    for t, v in zip(d["daily"]["time"], d["daily"]["temperature_2m_max"]):
+    for t, v in zip(d["daily"]["time"], d["daily"]["temperature_2m_max"], strict=False):
         if v is None:
             continue
         day = date.fromisoformat(t)
@@ -42,7 +42,7 @@ def main():
     out = {"source_url": "https://open-meteo.com/en/docs/historical-weather-api", "model": "era5",
            "location": {"lat": LAT, "lng": LNG, "grid_lat": d["latitude"], "grid_lng": d["longitude"]},
            "period": "2015-2021", "window_days": 15, "variable": "temperature_2m_max (°C)",
-           "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "normal_tmax_c": normals}
+           "built_at": datetime.now(UTC).isoformat(timespec="seconds"), "normal_tmax_c": normals}
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     vals = list(normals.values())
     print("min", min(vals), "max", max(vals), "May-15", normals["05-15"], "Nov-30", normals["11-30"])

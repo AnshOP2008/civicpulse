@@ -1,5 +1,5 @@
 """Virtual clock: real UTC now + demo offset (stored in settings table)."""
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 
 _offset_minutes = 0
 
@@ -14,12 +14,12 @@ def offset() -> int:
 
 
 def now() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=_offset_minutes)
+    return datetime.now(UTC).replace(tzinfo=None) + timedelta(minutes=_offset_minutes)
 
 
 def iso(dt: datetime | None) -> str | None:
     if dt is None:
         return None
     if dt.tzinfo is not None:
-        dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+        dt = dt.astimezone(UTC).replace(tzinfo=None)
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")

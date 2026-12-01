@@ -1,0 +1,18 @@
+# Lint rules for the Python code (API service, ML scripts, tests): pyflakes, pycodestyle, bugbear, pyupgrade.
+line-length = 130
+target-version = "py312"
+extend-exclude = [".venv", ".venv-mt", "node_modules", "apps", "packages"]
+
+[lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = [
+  "E501",   # long lines: formatter-free codebase; kept readable by review
+  "E731",   # small lambdas as local helpers
+  "B008",   # FastAPI's Depends()/Query() in argument defaults is the framework's idiom
+  "B904",   # API errors are re-raised as HTTP errors on purpose
+  "E402",   # scripts put the API package on sys.path before importing it
+  "UP015",  # explicit open(..., "r") modes are kept for clarity
+]
+
+[lint.per-file-ignores]
+"services/api/indictrans_worker/indic_processor.py" = ["E", "W", "B", "UP"]   # third-party code kept as published (MIT)

@@ -1,5 +1,6 @@
 """Citizen-facing endpoints #1–#19 (master §9)."""
 import io
+import logging
 import re
 import uuid
 from pathlib import Path
@@ -12,19 +13,20 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..core import clock, storage
-from ..core.config import get_settings
 from ..core.db import get_db
 from ..core.errors import err
 from ..core.ratelimit import limiter
 from ..core.security import User, current_user, require
 from ..ml import classifier, embeddings
-from ..models import Appeal, ChatSession, Grievance, Media, Message, Notification, Profile
-from ..pipeline import analyze as an, audit, duplicates, engagement, intake, safety, workflow
+from ..models import Appeal, ChatSession, Grievance, Media, Message, Notification
+from ..pipeline import analyze as an, audit, duplicates, engagement, intake, photo_chat, safety, status_chat, workflow
 from ..ai.localize import localize
 from ..refdata import emergency_contacts
 from ..serialize import appeal_dict, detail_dict, grievance_dict, media_dict, message_dict, paged
 
 router = APIRouter()
+log = logging.getLogger(__name__)
+CHAT_LANGS = ("en", "hi", "te", "ur")      # languages the chat replies in
 
 
 # ---------------- schemas ----------------
@@ -159,9 +161,10 @@ def _support_target(db, target_id: str | None) -> Grievance:
     return g
 
 
-def _track_reply(reply, db, user: User, gid: str | None = None, query: str | None = None):
+def _track_reply(reply, db, user: User, gid: str | None = None, query: str | None = None, lang: str = "en"):
     """track_status (Spec B §6 step 3): the caller's own grievances (or, for government users, ones in scope),
-    by ticket number or ranked by similarity to the citizen's words. Never someone else's complaint."""
+    by ticket number or ranked by similarity to the citizen's words. Never someone else's complaint.
+    The reply names the best match's status, officer and deadline in the citizen's language (status_chat)."""
     q = select(Grievance)
     if gid:
         q = q.where(Grievance.id == gid)
@@ -173,25 +176,52 @@ def _track_reply(reply, db, user: User, gid: str | None = None, query: str | Non
             if (user.authenticated and g.citizen_id == user.id) or (user.is_gov and workflow.in_scope(user, g))]
     if query and not gid and len(rows) > 1:
         qv, kw = embeddings.embed(safety.mask_pii(query), "query"), query.lower()
-        rows.sort(key=lambda g: -(embeddings.cosine(qv, g.embedding) + (0.3 if g.category in kw or kw in (g.summary_en or "").lower() else 0)))
+        c = classifier.predict(safety.mask_pii(query))      # "my water complaint" -> water complaints first
+        about = c["department"] if c.get("confidence", 0) >= 0.6 else None
+        rows.sort(key=lambda g: -((1.0 if g.category == about else 0) + embeddings.cosine(qv, g.embedding)
+                                  + (0.3 if g.category in kw or kw in (g.summary_en or "").lower() else 0)))
     tracked = [grievance_dict(g, db, user) for g in rows[:5]]
-    msg = "Here is the latest status of your complaint." if tracked else "I could not find a complaint with that number."
-    return reply("answered", "track_status", msg, tracked=tracked)
+    if not rows:
+        return reply("answered", "track_status", status_chat.fixed("not_found" if gid else "none", lang), tracked=[])
+    off = (tracked[0].get("assigned_officer") or {}).get("name")
+    return reply("answered", "track_status", status_chat.answer(rows[0], lang, off, len(tracked) - 1), tracked=tracked)
 
 
 # ---------------- #1 chat ----------------
+def _text_lang(text: str | None, fallback: str) -> str:
+    """The language a message is written in (to answer in it), else the conversation's."""
+    lid = safety.identify_language(text or "")
+    return lid["language"] if text and lid["method"] != "default_latin" and lid["language"] in CHAT_LANGS else fallback
+def _own_session(db: Session, session_id: str | None, user: User) -> ChatSession | None:
+    """The citizen's own chat session (a session id belonging to someone else is treated as unknown)."""
+    s = db.get(ChatSession, session_id) if session_id else None
+    return s if s is not None and s.user_id == user.id else None
+
+
+@router.get("/chat/sessions/{session_id}")
+def chat_session(session_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """Lets a reopened chat check that its conversation still exists, so it can carry on instead of starting over."""
+    s = _own_session(db, session_id, user)
+    if s is None:
+        raise err(404, "session_not_found", "This conversation is no longer available.")
+    return {"session_id": s.id, "stage": (s.state or {}).get("stage", "collecting")}
+
+
 @router.post("/chat/turn")
 @limiter.limit("30/minute")
 def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    s = db.get(ChatSession, body.session_id) if body.session_id else None
+    s = _own_session(db, body.session_id, user)
     if s is None:
         s = ChatSession(id=str(uuid.uuid4()), user_id=user.id, state={"stage": "collecting", "texts": []})
         db.add(s)
     st = dict(s.state or {})
-    lang = st.get("language") or body.lang_hint or body.ui_lang
+    lang = st.get("language") or body.lang_hint or body.ui_lang     # the language the citizen writes / speaks
+    # Replies follow the screen language the citizen chose (an English screen gets English replies, even to Hindi
+    # speech); the complaint itself keeps the language it was said in.
+    ui = body.ui_lang if body.ui_lang in CHAT_LANGS else None
 
     def reply(stage, intent, text_en, **extra):
-        msg = text_en if isinstance(text_en, dict) else localize(text_en, lang)     # str = English to localize
+        msg = text_en if isinstance(text_en, dict) else localize(text_en, ui or lang)     # str = English to localize
         st["history"] = (st.get("history", []) + [{"from": "bot", "text": msg.get("en", "")[:300]}])[-8:]
         s.state = st | {"stage": stage}
         db.add(Message(session_id=s.id, sender="bot", text=msg))
@@ -247,8 +277,8 @@ def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get
                 return reply("duplicate_check", "new_complaint",
                              "Similar complaints were already reported nearby. Would you like to add your voice to one of them?",
                              duplicates=dups, draft=st.get("draft"),
-                             quick_replies=[{"label": "Add my voice", "value": "support_existing"},
-                                            {"label": "File new anyway", "value": "file_new_anyway"}])
+                             quick_replies=[{"label": intake.label("add_voice", ui or lang), "value": "support_existing"},
+                                            {"label": intake.label("file_new", ui or lang), "value": "file_new_anyway"}])
         submitted, _ = _create(db, res, user, media_ids=st.get("media_ids", []), asset_id=st.get("asset_id"),
                                opts=body.submit_options or {})
         st.pop("analysis_result", None)
@@ -257,14 +287,26 @@ def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get
     def emergency_reply(terms):
         msg = "We are sorry. This looks like an emergency. Please call the numbers below right now."
         return reply("emergency", "emergency", msg,
-                     emergency={"matched_terms": terms, "contacts": emergency_contacts(), "message": localize(msg, lang)},
-                     quick_replies=[{"label": "Continue filing complaint", "value": "continue_after_emergency"}])
+                     emergency={"matched_terms": terms, "contacts": emergency_contacts(), "message": localize(msg, ui or lang)},
+                     quick_replies=[{"label": intake.label("continue", ui or lang), "value": "continue_after_emergency"}])
 
     text = (body.text or edited_text).strip()
     # A turn without new words carries on from what the citizen already said (continue, new location, new photo).
     resuming = st.get("texts") and (act in ("continue_after_emergency", "edit") or body.location or body.media_ids)
     if not text and not resuming:
+        if body.media_ids and not st.get("texts"):     # photo to complaint: the chat starts with a photo
+            st["media_ids"] = list(dict.fromkeys(st.get("media_ids", []) + body.media_ids))
+            imgs = _imgs(db, body.media_ids[:1])
+            msg, quick, guess = photo_chat.first_photo_turn(imgs[0][0] if imgs else None, ui or lang)
+            st["photo_guess"] = guess
+            return reply("collecting", "new_complaint", msg, quick_replies=quick, photo_guess=guess)
         return reply("collecting", "smalltalk", "Please tell me about the problem you are facing.")
+    guess = st.pop("photo_guess", None) if text else None
+    if guess and not st.get("texts"):
+        if photo_chat.declined(text):
+            return reply("collecting", "new_complaint", photo_chat.describe_it(ui or lang))
+        if photo_chat.affirmed(text):       # a typed or spoken "yes" means the photo's description, not the word "yes"
+            text = photo_chat.description(guess, lang)
     st["media_ids"] = list(dict.fromkeys(st.get("media_ids", []) + (body.media_ids or [])))
     st["asset_id"] = body.asset_id or st.get("asset_id")
     if body.location:
@@ -272,22 +314,23 @@ def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get
     if text:
         db.add(Message(session_id=s.id, sender="citizen", text={"original": safety.mask_pii(text), "en": "", "lang": lang}))
         em = safety.detect_emergency(text)
-        spam, why = safety.spam_score(text)
+        # Mid-conversation, short answers ("5", "No", "बस") are replies to a question, not spam.
+        spam, why = (0.0, None) if st.get("pending") or st.get("texts") else safety.spam_score(text)
         if not em["is_emergency"] and spam >= 0.8:
             return reply("collecting", "smalltalk", "Please tell me about the problem you are facing.")
         if em["is_emergency"] and act != "continue_after_emergency" and not st.get("emergency_ack"):
             st.update(emergency=True, emergency_ack=True, texts=st.get("texts", []) + [text])
             lid = safety.identify_language(text)
-            lang = lid["language"] if lid["language"] in ("en", "hi") else lang
+            lang = lid["language"] if lid["language"] in CHAT_LANGS else lang
             st["language"] = lang
             return emergency_reply(em["matched_terms"])
         m = re.search(r"GRV-\d{4}-\d{6}", text, re.I)
         if m:       # an explicit ticket number needs no AI
-            return _track_reply(reply, db, user, gid=m.group(0).upper())
+            return _track_reply(reply, db, user, gid=m.group(0).upper(), lang=ui or _text_lang(text, lang))
         st["history"] = (st.get("history", []) + [{"from": "citizen", "text": safety.mask_pii(text)[:300]}])[-8:]
         if not st.get("language"):
             lid = safety.identify_language(text)
-            lang = lid["language"] if lid["language"] in ("en", "hi") else lang
+            lang = lid["language"] if lid["language"] in CHAT_LANGS else lang
             st["is_code_mixed"] = lid["is_code_mixed"]
 
     # Conversational intake (Spec B §5.2): intent, fields, one follow-up question at a time
@@ -297,15 +340,12 @@ def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get
     dep = ((st.get("draft") or {}).get("category") or next((d for h, d in an.HAZARD_DEPARTMENT.items() if h in hazards), None)
            or classifier.predict(masked_full)["department"])
     has_location = bool(st.get("location")) or an.resolve_location(None, [], masked_full) is not None
-    turn = intake.run(st, text or None, dep=dep, has_location=has_location, has_photo=bool(st["media_ids"]), lang=lang)
-    if turn.get("is_emergency") and not st.get("emergency_ack"):     # the LLM saw danger the keyword list missed
-        st.update(emergency=True, emergency_ack=True, texts=st.get("texts", []) + ([text] if text else []), language=lang)
-        return emergency_reply(turn.get("hazards") or [])
+    turn = intake.run(st, text or None, dep=dep, has_location=has_location, has_photo=bool(st["media_ids"]), lang=ui or lang)
     if turn["intent"] == "track_status":
-        return _track_reply(reply, db, user, query=turn["track_query"])
+        return _track_reply(reply, db, user, query=turn["track_query"], lang=ui or _text_lang(text, lang))
     if turn["intent"] == "ask_info":
-        g = _guide(text, lang)
-        return reply("answered", "ask_info", {**g["answer"], "lang": g["answer"].get("lang", lang)})
+        g = _guide(text, ui or lang)
+        return reply("answered", "ask_info", {**g["answer"], "lang": g["answer"].get("lang", ui or lang)})
     if turn["intent"] == "smalltalk":
         return reply("collecting", "smalltalk", turn["reply"])
     if text:
@@ -318,24 +358,24 @@ def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get
     texts = st["texts"]
     st.pop("split", None)
     full = " ".join(texts)
-    # An AI-flagged emergency already holds its analysis; continuing must not pay for a second LLM call.
+    # Continuing after an emergency with nothing new reuses the analysis already made.
     unchanged = act == "continue_after_emergency" and not text and not body.location and not body.media_ids
     res = (unchanged and st.get("analysis_result")) or an.analyze(full, st.get("location"), _imgs(db, st["media_ids"]))
     res["analysis"]["fields"] = {**(res["analysis"].get("fields") or {}), **st.get("fields", {})}
     if st.get("emergency"):
         res["analysis"]["is_emergency"] = True
-    lang = res["analysis"]["language"] if res["analysis"]["language"] in ("en", "hi") else body.ui_lang
+    lang = res["analysis"]["language"] if res["analysis"]["language"] in CHAT_LANGS else body.ui_lang
     st.update(language=lang, is_code_mixed=res["analysis"]["is_code_mixed"])
-    if res["analysis"].get("is_emergency") and not st.get("emergency_ack"):   # the LLM saw what the keyword list missed
+    if res["analysis"].get("is_emergency") and not st.get("emergency_ack"):   # the analysis flagged danger
         st.update(emergency=True, emergency_ack=True, analysis_result=res)
         return emergency_reply(res["emergency"]["matched_terms"] or res["analysis"].get("hazards", []))
     draft = an.to_draft(res, st["media_ids"], _officer_preview(db, res))
     st["analysis_result"], st["draft"] = res, draft
     asked = st.get("asked", [])
-    if not res["location"] and "location_detail" not in asked and len(asked) < intake.MAX_QUESTIONS:
+    if not res["location"] and "location_detail" not in asked:     # asked even past the question limit
         st.update(asked=asked + ["location_detail"], pending="location_detail")   # the one thing a draft cannot lack
-        return reply("collecting", "new_complaint", intake.question("location_detail", draft["category"], lang), draft=draft,
-                     missing_fields=["location_detail"], quick_replies=intake.quick_replies("location_detail"))
+        return reply("collecting", "new_complaint", intake.question("location_detail", draft["category"], ui or lang), draft=draft,
+                     missing_fields=["location_detail"], quick_replies=intake.quick_replies("location_detail", ui or lang))
     drafts = None
     issues = res["analysis"].get("issues") or []
     if len(issues) > 1:
@@ -347,7 +387,8 @@ def chat_turn(request: Request, body: ChatTurnRequest, db: Session = Depends(get
             drafts.append(d_i)
     return reply("confirming", "new_complaint", "Thank you. Please check the details and confirm your complaint.",
                  draft=draft, drafts=drafts, missing_fields=draft["missing_fields"],
-                 quick_replies=[{"label": "Confirm", "value": "confirm"}, {"label": "Edit", "value": "edit"}])
+                 quick_replies=[{"label": intake.label("confirm", ui or lang), "value": "confirm"},
+                                {"label": intake.label("edit", ui or lang), "value": "edit"}])
 
 
 # ---------------- #2–#6 grievances ----------------
@@ -383,8 +424,8 @@ def create_ep(request: Request, body: CreateIn, db: Session = Depends(get_db), u
         res = {**res, "routing": {**res["routing"], "department": cat,
                                   "votes": res["routing"]["votes"] + [{"source": "human", "department": cat}],
                                   "explanation_en": res["routing"]["explanation_en"] + f" Citizen selected {cat}."}}
-    l = loc or res["location"] or {}
-    dups = duplicates.find(db, res["embedding"], l.get("lat"), l.get("lng"), res["routing"]["department"], strong_only=True)
+    where = loc or res["location"] or {}
+    dups = duplicates.find(db, res["embedding"], where.get("lat"), where.get("lng"), res["routing"]["department"], strong_only=True)
     submitted, g = _create(db, res, user, media_ids=body.media_ids, asset_id=body.asset_id,
                            opts={"is_anonymous": body.is_anonymous, "is_private": body.is_private}, location=loc)
     db.commit()
@@ -525,11 +566,11 @@ async def upload(request: Request, file: UploadFile = File(...), purpose: str = 
         raise err(503, "upload_unavailable", "Could not store the photo. Please try again.")
     m = Media(id=mid, grievance_id=grievance_id, storage_path=stored, uploaded_by_role=user.role, uploaded_by=user.id,
               purpose=purpose, quality={"ok": issue == "none", "issue": issue}, geo=geo)
-    try:
+    try:        # perceptual hash for the "re-used photo" check; optional here, recomputed at resolve time if missing
         import imagehash
         m.phash = str(imagehash.phash(im))
-    except Exception:
-        pass
+    except Exception as e:
+        log.debug("phash skipped for %s: %s", mid, e)
     db.add(m)
     if grievance_id:
         audit.add_event(db, grievance_id, "evidence_added", f"Photo added ({purpose})", actor_role=user.role, actor_id=user.id)
@@ -577,27 +618,29 @@ async def transcribe(request: Request, audio: UploadFile = File(...), language: 
     if len(data) > 25 * 1024 * 1024:
         raise err(413, "too_large", "Audio is larger than 25 MB.")
     try:
-        return await run_in_threadpool(speech.transcribe, data, language if language in ("en", "hi") else None)
+        return await run_in_threadpool(speech.transcribe, data, language if language in CHAT_LANGS else None)
     except Exception:
         raise err(502, "transcription_failed", "Transcription failed. Please type your complaint instead.")
 
 
+class TTSIn(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2000)
+    lang: str = Field("en", pattern="^(en|hi|hinglish|te|ur)$")
+
+
 @router.post("/speech/tts")
-def tts():
-    raise err(501, "not_configured", "Server text-to-speech is not configured (GEMINI_TTS_MODEL empty); use browser speech synthesis.")
-
-
-class TranslateIn(BaseModel):
-    text: str = Field(..., max_length=4000)
-    target_lang: str
-
-
-@router.post("/translate")
-def translate(body: TranslateIn):
-    lid = safety.identify_language(body.text)
-    if lid["language"] == body.target_lang:
-        return {"text": body.text, "source_lang": lid["language"]}
-    raise err(501, "translation_unavailable", "Automatic translation is not available; the original text is shown.")
+@limiter.limit("60/minute")
+async def tts(request: Request, body: TTSIn):
+    """Read text aloud (WAV) when the browser has no voice for the language. Offline MMS-TTS voices (ml/tts.py)."""
+    from fastapi.responses import Response
+    from ..ml import tts as tts_model
+    if not tts_model.enabled():
+        raise err(501, "not_configured", "Server read-aloud is off on this server; use the browser's voice.")
+    try:
+        audio = await run_in_threadpool(tts_model.speak, body.text, body.lang)
+    except Exception:
+        raise err(503, "tts_unavailable", "Read-aloud is not available right now.") from None
+    return Response(audio, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.get("/search")
@@ -619,7 +662,9 @@ def search(q: str, scope: str = "public", lang: str = "en", db: Session = Depend
     gs = [grievance_dict(g, db, viewer) for s_, g in scored[:10] if s_ > 0.2]
     if scope == "public":
         for d in gs:
-            d.pop("description", None); d.pop("citizen_display_name", None); d.pop("fields", None)
+            d.pop("description", None)
+            d.pop("citizen_display_name", None)
+            d.pop("fields", None)
     return {"grievances": gs, "guide": _guide_hits(q)[:3]}
 
 

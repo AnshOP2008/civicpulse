@@ -258,7 +258,7 @@
   },
   "report": {
     "title": "Report a problem",
-    "greet": "Tell me what the problem is. You can type or speak in Hindi, English or a mix.",
+    "greet": "Tell me what the problem is. You can type or speak in English, Hindi, Telugu, Urdu or a mix.",
     "placeholder": "Describe the problem…",
     "send": "Send",
     "mic_start": "Speak instead of typing",
@@ -479,7 +479,8 @@
     "got_it": "Got it",
     "nav_opening": "Opening {{page}}",
     "nav_hint": "You can also say \"my complaints\", \"notifications\" or \"settings\" to go there.",
-    "greet": "Tell me what the problem is. You can type or speak in Hindi, English or a mix."
+    "greet": "Tell me what the problem is. You can type or speak in English, Hindi, Telugu, Urdu or a mix.",
+    "input_disabled": "Or type here…"
   },
   "ll": {
     "show_earlier_one": "Show {{count}} earlier message",
@@ -925,11 +926,11 @@
     "tip_post": "Post"
   },
   "scorecard": {
-    "title": "Ward scorecard",
-    "subtitle": "How complaints are being handled in each ward and department.",
+    "title": "City scorecard",
+    "subtitle": "Who is getting work done? How well complaints get fixed in the city and in each ward, and who is responsible.",
     "map_link": "Map of issues",
     "note_title": "Computed from this app's own data",
-    "note_body": "These numbers come only from complaints filed in this app in the last {{days}} days. They are not official government statistics. Private complaints are not counted, and duplicates merged into another complaint count once.",
+    "note_body": "Scores come only from complaints filed in this app in the {{period}}, not official statistics. Private complaints are not counted; merged duplicates count once.",
     "window": "Period",
     "last_days": "Last {{days}} days",
     "group": "Show by",
@@ -953,7 +954,62 @@
     "filed_other": "{{count}} complaints",
     "low_sample": "Fewer than 5 complaints: read these numbers with care.",
     "na": "–",
-    "legend": "Time to fix and on-time share count fixed complaints only. Reopened and appealed are shares of all complaints filed in the period. “–” means there is nothing to measure yet."
+    "legend": "Time to fix and on-time share count fixed complaints only. Reopened and appealed are shares of all complaints filed in the period. “–” means there is nothing to measure yet.",
+    "demo_names": "Demo: every name on this page is made up.",
+    "last_year": "Last 12 months",
+    "view": "Show",
+    "view_ward": "Wards & councillors",
+    "view_department": "Departments",
+    "loading": "Updating…",
+    "city_label": "City",
+    "city_responsible": "Responsible for the whole city",
+    "role_mayor": "Mayor",
+    "role_deputy_mayor": "Deputy Mayor",
+    "role_commissioner": "Commissioner",
+    "role_councillor": "Councillor",
+    "grade_good": "Doing well",
+    "grade_average": "Average",
+    "grade_attention": "Needs attention",
+    "no_score": "Not enough complaints yet",
+    "no_score_long": "Fewer than 5 complaints in this period, so there is no score: a score from so few would be misleading.",
+    "score_of": "Score {{score}} out of 100",
+    "trend_up": "+{{n}} vs before",
+    "trend_down": "−{{n}} vs before",
+    "trend_same": "Steady",
+    "trend_title": "Score in the period before: {{prev}}",
+    "your_ward": "Your ward",
+    "set_home": "Set your home area in your profile to see your ward here",
+    "rank": "{{rank}} of {{of}}",
+    "best": "Doing best",
+    "worst": "Needs attention",
+    "all_wards_heading": "All {{count}} wards",
+    "search": "Search a ward or councillor",
+    "sort": "Sort by",
+    "sort_score": "Score",
+    "sort_open": "Most still open",
+    "sort_slow": "Slowest",
+    "no_match": "No ward or councillor matches your search.",
+    "col_score": "Score",
+    "col_complaints": "Complaints",
+    "col_fixed": "Fixed",
+    "col_still_open": "Still open",
+    "fixed_of": "{{fixed}} of {{total}} fixed",
+    "how_made": "How the score is made",
+    "part_fixed": "Complaints fixed",
+    "part_on_time": "Fixed on time",
+    "part_speed": "Speed of fixing",
+    "part_stays_fixed": "Stayed fixed (not reopened)",
+    "score_info_title": "How the score works",
+    "score_info_body": "Out of 100: 40% share of complaints fixed, 35% fixed on time, 15% speed (full marks if the typical fix takes 2 days or less, zero at 14 days) and 10% stayed fixed. It uses shares, not counts, so a busy ward is not punished for being busy. Fewer than 5 complaints: no score. 80+ Doing well · 70–79 Average · below 70 Needs attention. The arrow compares with the period just before.",
+    "fair_note": "Councillors don't fix problems themselves; departments do. The score shows how well complaints in their ward get resolved, which is what they are expected to follow up on.",
+    "by_month": "Complaints filed and fixed, by month",
+    "top_problems": "Biggest problems",
+    "oldest_open_one": "Oldest complaint still open: {{count}} day",
+    "oldest_open_other": "Oldest complaint still open: {{count}} days",
+    "see_on_map": "See this area on the map",
+    "zone": "{{zone}} zone",
+    "period_365": "last 12 months",
+    "period_days": "last {{days}} days"
   },
   "cluster": {
     "people_one": "{{count}} person reported this",
@@ -971,5 +1027,153 @@
     "run_local": "To try every feature at full strength, run the app on your own computer — the steps are in the project's README.",
     "readme": "Open the README on GitHub",
     "prefix": "Demo server"
+  },
+  "history": {
+    "title": "Past chats",
+    "new_chat": "New chat",
+    "empty": "No past chats yet. Your report conversations will show up here.",
+    "status_open": "Not finished",
+    "status_filed": "Filed",
+    "status_closed": "Closed",
+    "filed_as": "Filed as {{id}}",
+    "view": "View complaint",
+    "device_note": "Saved on this device only.",
+    "delete": "Delete chat",
+    "viewing": "You are looking at a past chat.",
+    "continue": "Continue this chat"
+  },
+  "dz": {
+    "need_help": "I need help",
+    "close": "Close",
+    "help_intro": "During a flood, heavy rain or heatwave, tell the city's disaster team who needs help and what you need. Older people, children, pregnant women and the sick are helped first.",
+    "help_need_place": "Share your location or type where you are, so help can reach you.",
+    "who_label": "Who needs help?",
+    "needs_label": "What do you need?",
+    "who": {
+      "elderly": "Older person",
+      "child": "Child",
+      "pregnant": "Pregnant",
+      "disabled": "Disabled",
+      "ill": "Sick",
+      "alone": "Living alone",
+      "other": "Someone else"
+    },
+    "needs": {
+      "rescue": "Rescue (trapped / water rising)",
+      "medical": "Medicine or doctor",
+      "food_water": "Food and water",
+      "shelter": "Safe place to stay",
+      "power": "Power for medical device",
+      "other": "Something else"
+    },
+    "people": "How many people?",
+    "where": "Where are you?",
+    "share_location": "Share my location",
+    "location_added": "Location added ✓",
+    "place_ph": "Area, street or landmark",
+    "phone": "Phone (optional)",
+    "phone_note": "Only the disaster team sees it, to call you back.",
+    "note": "Anything else? (optional)",
+    "call_112": "If life is in danger right now, call 112.",
+    "send_help": "Send for help",
+    "rumour_title": "Is this true?",
+    "rumour_intro": "Got a scary forward about a flood, dam or storm? Paste it here and we'll check it against official alerts and the forecast.",
+    "rumour_info": "We compare the message with active official NDMA Sachet alerts for your area and with our rain, heat and flood forecasts. 'Not confirmed' doesn't mean false.",
+    "rumour_ph": "Paste the message here…",
+    "rumour_check": "Check it",
+    "verdict": {
+      "confirmed": "Confirmed by an official alert",
+      "partly": "Partly: forecast shows it, no official alert",
+      "not_confirmed": "Not confirmed",
+      "cannot_check": "Can't check this"
+    },
+    "heat_title": "My heat risk",
+    "heat_who": "Who are you?",
+    "heat_info": "Heat index (NOAA) and UTCI, the Universal Thermal Climate Index, for the next 48 hours, computed with ECMWF's open-source thermofeel library. People at higher risk are warned one level earlier. Values are for the shade; direct sun is hotter.",
+    "group": {
+      "general": "Most people",
+      "delivery": "Delivery rider",
+      "outdoor_worker": "Outdoor worker",
+      "elderly": "Older person",
+      "child": "Child",
+      "pregnant": "Pregnant",
+      "ill": "Heart/kidney/diabetes"
+    },
+    "heat_level": {
+      "low": "Low risk",
+      "moderate": "Moderate risk",
+      "high": "High risk",
+      "extreme": "Extreme risk"
+    },
+    "heat_peak": "Hottest hour: {{time}} — {{temp}}°C air, feels like {{hi}}°C (heat index), UTCI {{utci}}°C.",
+    "lst_title": "Hottest wards (satellite)",
+    "lst_intro": "Ground temperature from {{n}} cloud-free Landsat 8/9 satellite images (April–May, 2023–2025). A typical ward's ground reached {{c}}°C at the morning pass. Greener wards are cooler (correlation {{r}}).",
+    "lst_legend": "Difference from the city's typical ward, in °C. Red: hotter. Blue: cooler. Ground temperature, not air temperature.",
+    "replay_title": "Replay a real flood",
+    "replay_lead": "On {{date}} our model's 3-day forecast crossed its warning line ({{p}}%): {{before}} days before the river passed flood level and {{peak}} days before the peak on {{peakDate}}.",
+    "play": "Play",
+    "pause": "Pause",
+    "replay_day": "Day of the flood",
+    "replay_rain": "Rain that day",
+    "replay_flow": "River flow (m³/s)",
+    "replay_p72": "3-day flood chance",
+    "replay_chart": "3-day flood chance, day by day",
+    "replay_legend": "Dashed line: warning threshold ({{t}}%). Red line: the day the river passed flood level.",
+    "replay_why": "Why",
+    "wi_title": "Advanced: what if? (for officers)",
+    "wi_intro": "Start from a real day and change the inputs to see how the flood model reacts.",
+    "wi_rain": "Rain",
+    "wi_flow": "River flow",
+    "wi_soil": "Soil wetness",
+    "wi_was": "was {{p}}%",
+    "wi_reset": "Reset",
+    "wi_note": "This shows how the model reacts to changed inputs. It is not a forecast.",
+    "wa_what_to_do": "What to do now:",
+    "wa_footer": "Shared from CivicPulse. Official alerts: NDMA Sachet app. Emergency: 112. {{link}}",
+    "wa_steps": {
+      "heavy_rain": [
+        "Avoid underpasses and flooded roads.",
+        "Keep drains near your home clear.",
+        "Switch off power if water enters your home."
+      ],
+      "storm": [
+        "Stay indoors; keep away from trees and electric poles.",
+        "Unplug appliances during lightning."
+      ],
+      "wind": [
+        "Stay away from hoardings, trees and weak walls.",
+        "Secure loose items on balconies and roofs."
+      ],
+      "heat": [
+        "Drink water often; avoid the sun from 12 to 4 pm.",
+        "Check on older neighbours and children."
+      ],
+      "heatwave": [
+        "Drink water often; avoid the sun from 12 to 4 pm.",
+        "Check on older neighbours and children.",
+        "Dizziness or confusion can be heat stroke: call 108."
+      ],
+      "air": [
+        "Limit outdoor exercise.",
+        "Children, older people and people with asthma should stay indoors."
+      ],
+      "official": [
+        "Follow the instructions in the official alert.",
+        "Keep your phone charged and stay tuned to local news."
+      ],
+      "flood": [
+        "Stay away from the river bank and low bridges.",
+        "Move valuables, livestock and pump sets to higher ground.",
+        "Follow official evacuation orders."
+      ],
+      "flood_low": [
+        "No action needed now; keep checking the forecast."
+      ]
+    },
+    "open_title": "Open data",
+    "open_intro": "All {{n}} public complaints are open data: download them, or connect a city system through Open311 GeoReport v2.",
+    "open_privacy": "No names or contact details; private complaints are left out; locations rounded to about 100 m. Licence: CC BY 4.0.",
+    "wa_flood_title": "{{name}}: flood — {{risk}} (next 3 days)",
+    "wa_flood_detail": "Our flood model: {{p}}% chance of high river flow within 72 hours."
   }
 }

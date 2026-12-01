@@ -92,6 +92,9 @@ def detail_dict(g: Grievance, db: Session, viewer=None) -> dict:
     d["timeline"] = [event_dict(e) for e in evs if gov or not e.internal]
     msgs = db.execute(select(Message).where(Message.grievance_id == g.id).order_by(Message.created_at)).scalars()
     d["messages"] = [message_dict(m) for m in msgs]
+    if gov:
+        from .pipeline.repair_cost import estimate
+        d["repair_estimate"] = estimate(g.category, g.sub_department, g.description_en, g.fields)
     return d
 
 

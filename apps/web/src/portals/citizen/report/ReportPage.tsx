@@ -1,9 +1,9 @@
 // Report assistant (Spec A §5.4) — the hero feature. Driven entirely by POST /chat/turn; the UI follows response.stage.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { CloudOff, History, MapPin, QrCode, Users } from 'lucide-react';
+import { CloudOff, History, MapPin, MessageSquarePlus, QrCode, Users } from 'lucide-react';
 import { Button } from '@/design/ui/button';
 import type { DeepLang, Lang, Location } from '@contracts/types';
 import { PageTransition } from '@/design/components';
@@ -32,6 +32,8 @@ import { isActionValue, useChatSession } from './useChatSession';
 import { clearDraft, loadDraft, saveDraft, userText, type SavedDraft } from './drafts';
 import { queueOutbox } from './outbox';
 import { VoiceMode } from './voice/VoiceMode';
+import { ChatHistorySheet } from './ChatHistory';
+import { newChatId, saveChat, type ChatHistoryEntry } from './history';
 import { DEMO_KUKATPALLY, DEMO_MIYAPUR, DEMO_PHRASES, DemoChips, type DemoPhraseKey } from '../demo/demoKit';
 
 /** Quick-reply values that mean "share my location" (B's API sends `share_location`). */
@@ -78,6 +80,12 @@ export default function ReportPage() {
   const [voiceOpen, setVoiceOpen] = useState(
     () => params.get('mode') === 'voice' || (prefs.voice_first && params.get('mode') !== 'text'),
   );
+  // The "Report a problem" button links here with ?mode=voice: open voice mode each time it is pressed.
+  const { key: navKey } = useLocation();
+  const wantVoice = params.get('mode') === 'voice';
+  useEffect(() => {
+    if (wantVoice) setVoiceOpen(true);
+  }, [wantVoice, navKey]);
   const [editSignal, setEditSignal] = useState(0);
   const closeVoice = useCallback(() => setVoiceOpen(false), []);
   const voiceEdit = useCallback(() => {
@@ -98,14 +106,69 @@ export default function ReportPage() {
     };
   }, [assetId]);
   const hasUserTurn = chat.snap.messages.some((m) => m.role === 'user');
+  // ---- Past chats: every conversation is kept on this device and listed under "Past chats".
+  const [chatId, setChatId] = useState(newChatId);
+  const [startedAt, setStartedAt] = useState(() => new Date().toISOString());
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [viewing, setViewing] = useState<ChatHistoryEntry | null>(null);
+  // Photo to complaint: when the chat starts with a photo, send it straight away; the app says what it seems to
+  // show ("a pothole on the road — is that right?") and the citizen answers Yes / No.
+  const firstMedia = !hasUserTurn && !pending && !viewing ? chat.snap.media[0]?.id : undefined;
   useEffect(() => {
+    if (firstMedia) void send({});
+  }, [firstMedia, send]);
+  useEffect(() => {
+    if (viewing) return;
     if (stage === 'submitted' || queued || (stage === 'answered' && res?.intent === 'smalltalk'))
       clearDraft();
     else if (hasUserTurn && !pending) saveDraft(chat.snap);
-  }, [chat.snap, stage, pending, queued, hasUserTurn, res]);
-  const continueDraft = (d: SavedDraft) => {
+    if (hasUserTurn && !pending) saveChat(chatId, chat.snap, startedAt);
+  }, [chat.snap, stage, pending, queued, hasUserTurn, res, chatId, startedAt, viewing]);
+  const newChat = () => {
+    setHistoryOpen(false);
+    setViewing(null);
     setResume(null);
-    // Restore what the citizen saw, then rebuild the server session from their own words.
+    setSupported(null);
+    setQueued(false);
+    clearDraft();
+    chat.reset();
+    setChatId(newChatId());
+    setStartedAt(new Date().toISOString());
+  };
+  const openPast = (c: ChatHistoryEntry) => {
+    setHistoryOpen(false);
+    setResume(null);
+    setVoiceOpen(false);
+    setSupported(null);
+    setQueued(false);
+    setChatId(c.id);
+    setStartedAt(c.started_at);
+    if (c.status === 'open') {
+      // Unfinished: carry on from where it stopped (the server session is rebuilt from the citizen's words).
+      setViewing(null);
+      continueDraft({ saved_at: c.updated_at, snap: c.snap });
+    } else {
+      // Finished: read-only, exactly as it ended (including the "filed" card).
+      setViewing(c);
+      chat.setSnap(c.snap);
+    }
+  };
+  const continueDraft = async (d: SavedDraft) => {
+    setResume(null);
+    // Carry on with the same conversation on the server: everything already answered, and the confirmation card
+    // if one was showing, comes back exactly as it was.
+    const sid = d.snap.session_id;
+    if (sid) {
+      const alive = await api.chatSession(sid).then(
+        () => true,
+        () => false,
+      );
+      if (alive) {
+        chat.setSnap({ ...d.snap, media: [] });
+        return;
+      }
+    }
+    // The conversation is gone (e.g. the server was reset): rebuild it from the citizen's own words.
     chat.setSnap({ ...d.snap, session_id: undefined, response: undefined, media: [] });
     const text = userText(d.snap);
     if (text) send({ text, silent: true, location: d.snap.location });
@@ -200,12 +263,7 @@ export default function ReportPage() {
         </Button>
       </div>
     );
-  const reportAnother = () => {
-    setSupported(null);
-    setQueued(false);
-    clearDraft();
-    chat.reset();
-  };
+  const reportAnother = newChat;
   if (stage === 'submitted' && !pending && !queued)
     footer = supported ? (
       <div className="space-y-3">
@@ -233,7 +291,8 @@ export default function ReportPage() {
         onCancel={() => send({ action: 'cancel', display: tc('actions.cancel') })}
       />
     );
-  if (stage === 'confirming' && res?.draft && !pending && !queued)
+  const split = !!res?.drafts && res.drafts.length > 1; // several problems: the split view, not one card
+  if (stage === 'confirming' && res?.draft && !split && !pending && !queued)
     footer = (
       <ConfirmationCard
         key={res.draft.draft_id + res.session_id + chat.snap.messages.length}
@@ -255,8 +314,30 @@ export default function ReportPage() {
     <PageTransition className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-3xl flex-col">
       <header className="bg-bg/90 sticky top-14 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 px-4 py-2 backdrop-blur md:static md:mx-0 md:px-0">
         <h1 className="font-display text-xl font-semibold md:text-2xl">{t('report.title')}</h1>
-        <div className="flex items-center gap-3">
-          {stage === 'collecting' && (
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={() => setHistoryOpen(true)}
+            data-testid="history-open"
+          >
+            <History className="size-4" aria-hidden />
+            <span className="hidden sm:inline">{t('history.title')}</span>
+          </Button>
+          {(hasUserTurn || viewing) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-full"
+              onClick={newChat}
+              aria-label={t('history.new_chat')}
+            >
+              <MessageSquarePlus className="size-4" aria-hidden />
+              <span className="hidden sm:inline">{t('history.new_chat')}</span>
+            </Button>
+          )}
+          {stage === 'collecting' && !viewing && (
             <ProgressDots total={chat.maxMissing} remaining={res?.missing_fields.length ?? chat.maxMissing} />
           )}
           {res && <LanguageChip lang={lang} mixed={res.is_code_mixed} />}
@@ -284,7 +365,13 @@ export default function ReportPage() {
         </button>
       )}
 
-      {voiceOpen && <VoiceMode chat={chat} uiLang={uiLang} onClose={closeVoice} onEdit={voiceEdit} />}
+      <ChatHistorySheet
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        currentId={chatId}
+        onPick={openPast}
+        onNew={newChat}
+      />
 
       {stage === 'emergency' && res?.emergency && (
         <EmergencyTakeover
@@ -392,14 +479,33 @@ export default function ReportPage() {
           }}
         />
         {photo.inputEl}
-        {stage !== 'submitted' && !queued && !hasUserTurn && (
+        {viewing && (
+          <div
+            className="bg-surface flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border p-3"
+            role="status"
+            data-testid="history-viewing"
+          >
+            <History className="text-primary size-5 shrink-0" aria-hidden />
+            <p className="min-w-0 flex-1 text-sm">{t('history.viewing')}</p>
+            <Button size="sm" onClick={newChat}>
+              <MessageSquarePlus className="size-4" aria-hidden />
+              {t('history.new_chat')}
+            </Button>
+          </div>
+        )}
+        {voiceOpen && !viewing && stage !== 'submitted' && !queued && (
+          <VoiceMode chat={chat} uiLang={uiLang} onClose={closeVoice} onEdit={voiceEdit} />
+        )}
+        {stage !== 'submitted' && !queued && !hasUserTurn && !voiceOpen && !viewing && (
           <DemoChips keys={['live_wire', 'pothole', 'water']} onPick={pickDemo} className="pb-1" />
         )}
-        {stage !== 'submitted' && !queued && (
+        {stage !== 'submitted' && !queued && !viewing && (
           <Composer
             key={composerKey}
             lang={uiLang}
             disabled={pending || photo.busy}
+            placeholder={voiceOpen ? t('voice.input_disabled') : undefined}
+            onTypeStart={voiceOpen ? closeVoice : undefined}
             hasAttachments={chat.snap.media.length > 0}
             onSend={(text, mode) => send({ text: text || undefined, input_mode: mode })}
             autoFocus={!voiceOpen}

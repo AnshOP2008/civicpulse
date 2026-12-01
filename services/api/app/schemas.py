@@ -1,5 +1,5 @@
 """Pydantic v2 mirror of master §8 (packages/contracts/src/types.ts), identical snake_case names."""
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -11,7 +11,7 @@ DepartmentId = Literal['roads', 'sanitation', 'water', 'streetlights', 'power', 
 Priority = Literal['critical', 'high', 'medium', 'low']
 Status = Literal['registered', 'needs_review', 'assigned', 'in_progress', 'resolved_pending_verification', 'closed',
                  'reopened', 'rejected', 'merged']
-ClosureType = Optional[Literal['citizen_verified', 'auto_closed_unverified', 'rejected']]
+ClosureType = Literal['citizen_verified', 'auto_closed_unverified', 'rejected'] | None
 LocationSource = Literal['gps', 'pin', 'text', 'qr']
 Hazard = Literal['live_wire', 'fire', 'gas_leak', 'collapse_risk', 'flooding', 'open_manhole', 'contaminated_water',
                  'sewage_overflow', 'traffic_danger', 'disease_risk', 'near_school', 'near_hospital']
@@ -32,13 +32,13 @@ class GeoPoint(BaseModel):
 
 
 class Location(GeoPoint):
-    address: Optional[str] = None
-    landmark: Optional[str] = None
-    ward_id: Optional[str] = None
-    ward_name: Optional[str] = None
-    zone: Optional[str] = None
+    address: str | None = None
+    landmark: str | None = None
+    ward_id: str | None = None
+    ward_name: str | None = None
+    zone: str | None = None
     source: LocationSource
-    accuracy_m: Optional[float] = None
+    accuracy_m: float | None = None
 
 
 class Paged(BaseModel):
@@ -94,16 +94,16 @@ class Officer(BaseModel):
     department_id: DepartmentId
     ward_ids: list[str]
     office_name: str
-    office_phone: Optional[str] = None
-    open_cases: Optional[int] = None
-    overdue_cases: Optional[int] = None
+    office_phone: str | None = None
+    open_cases: int | None = None
+    overdue_cases: int | None = None
 
 
 class AssetHistory(BaseModel):
     grievance_id: str
     category: DepartmentId
     created_at: ISODate
-    closed_at: Optional[ISODate] = None
+    closed_at: ISODate | None = None
 
 
 class Asset(BaseModel):
@@ -118,14 +118,14 @@ class Asset(BaseModel):
 
 class MediaQuality(BaseModel):
     ok: bool
-    issue: Optional[Literal['blurry', 'dark', 'too_small', 'none']] = None
+    issue: Literal['blurry', 'dark', 'too_small', 'none'] | None = None
 
 
 class MediaAI(BaseModel):
-    category: Optional[DepartmentId] = None
-    severity: Optional[Priority] = None
-    description_en: Optional[str] = None
-    matches_text: Optional[bool] = None
+    category: DepartmentId | None = None
+    severity: Priority | None = None
+    description_en: str | None = None
+    matches_text: bool | None = None
 
 
 class Media(BaseModel):
@@ -134,9 +134,9 @@ class Media(BaseModel):
     kind: Literal['image']
     uploaded_by: Literal['citizen', 'officer']
     purpose: Literal['evidence', 'resolution_proof', 'verification']
-    quality: Optional[MediaQuality] = None
-    ai: Optional[MediaAI] = None
-    geo: Optional[GeoPoint] = None
+    quality: MediaQuality | None = None
+    ai: MediaAI | None = None
+    geo: GeoPoint | None = None
     created_at: ISODate
 
 
@@ -149,12 +149,12 @@ class PriorityFactor(BaseModel):
 class RoutingVote(BaseModel):
     source: Literal['classifier', 'rule', 'human']
     department: DepartmentId
-    confidence: Optional[float] = None
+    confidence: float | None = None
 
 
 class Routing(BaseModel):
     department: DepartmentId
-    sub_department: Optional[str] = None
+    sub_department: str | None = None
     secondary_departments: list[DepartmentId] = []
     confidence: float
     votes: list[RoutingVote]
@@ -168,9 +168,9 @@ class SLA(BaseModel):
     due_at: ISODate
     breached: bool
     remaining_minutes: int
-    eta_at: Optional[ISODate] = None
+    eta_at: ISODate | None = None
     delay_risk: Literal['low', 'medium', 'high']
-    delay_reason: Optional[Localized] = None
+    delay_reason: Localized | None = None
 
 
 TimelineEventType = Literal['registered', 'classified', 'routing_review', 'assigned', 'reassigned', 'status_changed',
@@ -185,14 +185,14 @@ class TimelineEvent(BaseModel):
     grievance_id: str
     type: TimelineEventType
     actor_role: Literal['citizen', 'guest', 'officer', 'supervisor', 'admin', 'system', 'ai']
-    actor_name: Optional[str] = None
+    actor_name: str | None = None
     message_en: str
-    message: Optional[Localized] = None
+    message: Localized | None = None
     internal: bool
-    payload: Optional[dict[str, Any]] = None
+    payload: dict[str, Any] | None = None
     created_at: ISODate
     hash: str
-    prev_hash: Optional[str] = None
+    prev_hash: str | None = None
 
 
 class Appeal(BaseModel):
@@ -200,16 +200,16 @@ class Appeal(BaseModel):
     grievance_id: str
     reason: Localized
     status: Literal['filed', 'under_review', 'upheld', 'dismissed']
-    decision_note: Optional[Localized] = None
+    decision_note: Localized | None = None
     created_at: ISODate
-    decided_at: Optional[ISODate] = None
+    decided_at: ISODate | None = None
 
 
 class AIVerificationChecks(BaseModel):
-    same_location: Optional[bool] = None
-    issue_resolved_visible: Optional[bool] = None
+    same_location: bool | None = None
+    issue_resolved_visible: bool | None = None
     duplicate_photo: bool
-    distance_m: Optional[float] = None
+    distance_m: float | None = None
 
 
 class AIVerification(BaseModel):
@@ -218,7 +218,7 @@ class AIVerification(BaseModel):
     reasons_en: list[str]
     checks: AIVerificationChecks
     created_at: ISODate
-    assessment: Optional[Literal['verified', 'likely_resolved', 'needs_human_review', 'rejected_evidence']] = None  # additive
+    assessment: Literal['verified', 'likely_resolved', 'needs_human_review', 'rejected_evidence'] | None = None  # additive
 
 
 class Grievance(BaseModel):
@@ -238,40 +238,40 @@ class Grievance(BaseModel):
     priority_score: int
     priority_factors: list[PriorityFactor]
     is_emergency: bool
-    emergency_confirmed: Optional[bool] = None
+    emergency_confirmed: bool | None = None
     hazards: list[Hazard]
     vulnerable: list[Vulnerable]
     sentiment: Sentiment
     distress_score: float
     location: Location
-    asset_id: Optional[str] = None
+    asset_id: str | None = None
     media: list[Media]
-    assigned_officer: Optional[Officer] = None
+    assigned_officer: Officer | None = None
     escalation_level: Literal[0, 1, 2, 3]
     sla: SLA
-    incident_id: Optional[str] = None
+    incident_id: str | None = None
     support_count: int
     related_ids: list[str]
     is_anonymous: bool
     is_private: bool
-    citizen_display_name: Optional[str] = None
-    rating: Optional[int] = None
-    feedback_comment: Optional[str] = None
+    citizen_display_name: str | None = None
+    rating: int | None = None
+    feedback_comment: str | None = None
     reopen_count: int
-    appeal: Optional[Appeal] = None
-    ai_verification: Optional[AIVerification] = None
+    appeal: Appeal | None = None
+    ai_verification: AIVerification | None = None
     created_at: ISODate
     updated_at: ISODate
-    resolved_at: Optional[ISODate] = None
-    closed_at: Optional[ISODate] = None
+    resolved_at: ISODate | None = None
+    closed_at: ISODate | None = None
 
 
 class Message(BaseModel):
     id: str
-    grievance_id: Optional[str] = None
-    session_id: Optional[str] = None
+    grievance_id: str | None = None
+    session_id: str | None = None
     sender: Literal['citizen', 'bot', 'officer', 'system']
-    sender_name: Optional[str] = None
+    sender_name: str | None = None
     text: Localized
     created_at: ISODate
 
@@ -302,8 +302,8 @@ class PriorityPreview(BaseModel):
 
 
 class RoutingPreview(Routing):
-    officer_name: Optional[str] = None
-    office_name: Optional[str] = None
+    officer_name: str | None = None
+    office_name: str | None = None
 
 
 class GrievanceDraft(BaseModel):
@@ -313,20 +313,20 @@ class GrievanceDraft(BaseModel):
     summary_en: str
     cleaned_original: str
     category: DepartmentId
-    sub_department: Optional[str] = None
+    sub_department: str | None = None
     urgency: Priority
     hazards: list[Hazard]
-    location: Optional[Location] = None
+    location: Location | None = None
     media_ids: list[str]
     fields: dict[str, str]
     missing_fields: list[str]
-    routing_preview: Optional[RoutingPreview] = None
-    priority_preview: Optional[PriorityPreview] = None
+    routing_preview: RoutingPreview | None = None
+    priority_preview: PriorityPreview | None = None
 
 
 class DuplicateMatch(BaseModel):
-    grievance_id: Optional[str] = None
-    incident_id: Optional[str] = None
+    grievance_id: str | None = None
+    incident_id: str | None = None
     title: Localized
     similarity: float
     distance_m: float
@@ -334,7 +334,7 @@ class DuplicateMatch(BaseModel):
     status: Status
     created_at: ISODate
     language: Lang
-    signals: Optional[dict[str, Any]] = None   # additive: explainable matching signals
+    signals: dict[str, Any] | None = None   # additive: explainable matching signals
 
 
 class EmergencyInfo(BaseModel):
@@ -349,28 +349,27 @@ class QuickReply(BaseModel):
 
 
 class SubmitOptions(BaseModel):
-    is_anonymous: Optional[bool] = None
-    is_private: Optional[bool] = None
+    is_anonymous: bool | None = None
+    is_private: bool | None = None
 
 
 class ChatTurnRequest(BaseModel):
-    session_id: Optional[str] = None
-    text: Optional[str] = Field(None, max_length=4000)
+    session_id: str | None = None
+    text: str | None = Field(None, max_length=4000)
     input_mode: Literal['text', 'voice'] = 'text'
-    lang_hint: Optional[Lang] = None
+    lang_hint: Lang | None = None
     ui_lang: DeepLang = 'en'
     media_ids: list[str] = []
-    location: Optional[Location] = None
-    asset_id: Optional[str] = None
-    action: Optional[Literal['confirm', 'edit', 'cancel', 'split_confirm', 'support_existing', 'file_new_anyway',
-                             'continue_after_emergency']] = None
+    location: Location | None = None
+    asset_id: str | None = None
+    action: Literal['confirm', 'edit', 'cancel', 'split_confirm', 'support_existing', 'file_new_anyway', 'continue_after_emergency'] | None = None
     action_payload: dict[str, Any] = {}
     submit_options: SubmitOptions = SubmitOptions()
 
 
 class Submitted(BaseModel):
     grievance_id: str
-    guest_pin: Optional[str] = None
+    guest_pin: str | None = None
 
 
 class ChatTurnResponse(BaseModel):
@@ -382,17 +381,17 @@ class ChatTurnResponse(BaseModel):
     reply: Localized
     quick_replies: list[QuickReply]
     missing_fields: list[str]
-    draft: Optional[GrievanceDraft] = None
-    drafts: Optional[list[GrievanceDraft]] = None
-    duplicates: Optional[list[DuplicateMatch]] = None
-    emergency: Optional[EmergencyInfo] = None
-    submitted: Optional[list[Submitted]] = None
-    tracked: Optional[list[Grievance]] = None
+    draft: GrievanceDraft | None = None
+    drafts: list[GrievanceDraft] | None = None
+    duplicates: list[DuplicateMatch] | None = None
+    emergency: EmergencyInfo | None = None
+    submitted: list[Submitted] | None = None
+    tracked: list[Grievance] | None = None
 
 
 class Notification(BaseModel):
     id: str
-    grievance_id: Optional[str] = None
+    grievance_id: str | None = None
     type: Literal['status', 'message', 'escalation', 'community_update', 'verification_request', 'alert']
     title: Localized
     body: Localized
@@ -404,7 +403,7 @@ class LiveEvent(BaseModel):
     id: str
     audience: str
     kind: Literal['grievance_created', 'grievance_updated', 'notification', 'alert']
-    grievance_id: Optional[str] = None
+    grievance_id: str | None = None
     created_at: ISODate
 
 
@@ -475,7 +474,7 @@ class TrendPoint(BaseModel):
     date: str
     created: int
     resolved: int
-    by_category: Optional[dict[str, int]] = None
+    by_category: dict[str, int] | None = None
 
 
 class BreakdownRow(BaseModel):
@@ -494,21 +493,21 @@ class Alert(BaseModel):
     severity: Literal['info', 'warning', 'critical']
     title_en: str
     detail_en: str
-    ward_id: Optional[str] = None
-    category: Optional[DepartmentId] = None
+    ward_id: str | None = None
+    category: DepartmentId | None = None
     grievance_ids: list[str]
-    languages: Optional[list[Lang]] = None
+    languages: list[Lang] | None = None
     created_at: ISODate
 
 
 class MapPoint(BaseModel):
-    id: Optional[str] = None
+    id: str | None = None
     lat: float
     lng: float
     category: DepartmentId
     priority: Priority
     status: Status
-    incident_id: Optional[str] = None
+    incident_id: str | None = None
 
 
 class LangAcc(BaseModel):
@@ -553,17 +552,17 @@ class AIMetrics(BaseModel):
     accuracy: float
     macro_f1: float
     per_language: dict[str, LangAcc]
-    human_test: Optional[HumanTest] = None
+    human_test: HumanTest | None = None
     confusion: Confusion
     live: LiveOps
     history: list[ModelHistory]
 
 
 class AuditVerification(BaseModel):
-    grievance_id: Optional[str] = None
+    grievance_id: str | None = None
     events_checked: int
     valid: bool
-    first_broken_event_id: Optional[str] = None
+    first_broken_event_id: str | None = None
 
 
 class InsightSummary(BaseModel):
@@ -590,8 +589,8 @@ class RecentResolved(BaseModel):
     title_en: str
     category: DepartmentId
     zone: str
-    before_url: Optional[str] = None
-    after_url: Optional[str] = None
+    before_url: str | None = None
+    after_url: str | None = None
     resolved_at: ISODate
 
 

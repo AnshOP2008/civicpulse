@@ -13,14 +13,16 @@ The sign-in page also has one-tap buttons for the main demo accounts.
 | A citizen's view | `lakshmi` (or `bob`, `imran`, `sunita`) | Feed with neighbours' posts, ~40 complaints in different states, officer replies in the inbox, an appeal decision, points and badges |
 | A citizen who writes in Hindi | `imran` or `sunita` | Hindi interface, Hindi officer replies |
 | An officer fixing complaints | `sunitha.lights` (streetlights), `ravi.roads` (roads), `farhan.water` (water) | Department inbox sorted by priority and deadline, messages sent to citizens, duplicate clusters |
-| The supervisor | `supervisor` | Review queue with genuinely unclear complaints (e.g. "a burst pipe washed away the road" — Water or Roads?) and out-of-scope ones (a rude bus conductor, a pension), decided appeals, escalations, a routing correction |
+| The supervisor | `supervisor` | Review queue with genuinely unclear complaints (e.g. "a burst pipe washed away the road" — Water or Roads?), decided appeals, escalations, a routing correction |
 | The administrator | `admin` | City dashboards, department performance, the routing model and its corrections, audit-log verification |
 
 ## What the demo data contains
 
-- **About 650 complaints** over the last 6 months across Hyderabad's wards and 11 departments, in English, Hindi and
-  Hinglish, each with a full, verifiable history (registered → routed → assigned → in progress → resolved → confirmed),
+- **About 650 civic complaints** (roads, water, drains, garbage, street lights, power, traffic, health, schools,
+  town planning) over the last 6 months across Hyderabad's wards, in English, Hindi and Hinglish, each with a full, verifiable history (registered → routed → assigned → in progress → resolved → confirmed),
   plus a heavier monsoon season.
+- **11 issues near the place the demo video is recorded** (outside Hyderabad), so the "Issues near you" page has
+  something to show at the presenter's location. They are not counted in the Hyderabad scorecard.
 - **Officer work:** 70 replies to citizens (in English or Hindi, matching the complaint) and workload reassignments.
 - **Supervisor work:** low-confidence complaints sent to the review queue and decided, a routing correction, appeals
   (one upheld and reopened, three dismissed), escalations of overdue complaints.

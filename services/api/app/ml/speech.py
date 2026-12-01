@@ -52,9 +52,9 @@ def decode(audio: bytes, rate: int = 16000):
 
 
 def transcribe(audio: bytes, language: str | None = None) -> dict:
-    """Returns {text, language, duration_s}. `language` is "en", "hi" or None (auto-detect)."""
+    """Returns {text, language, duration_s}. `language` is "en", "hi", "te", "ur" or None (auto-detect)."""
     model = _load()
     segments, info = model.transcribe(decode(audio), language=language, beam_size=5, vad_filter=True)
     text = " ".join(seg.text.strip() for seg in segments).strip()
-    lang = info.language if info.language in ("en", "hi") else "other"
+    lang = info.language if info.language in ("en", "hi", "te", "ur") else "other"
     return {"text": text, "language": lang, "duration_s": round(float(info.duration or 0), 2)}

@@ -3,126 +3,162 @@
     "label_en": "Exact spot or landmark",
     "question": {
       "en": "Where exactly is it? Please share a landmark.",
-      "hi": "यह ठीक कहाँ है? पास का कोई लैंडमार्क बताइए।"
+      "hi": "यह ठीक कहाँ है? पास का कोई लैंडमार्क बताइए।",
+      "te": "ఇది ఖచ్చితంగా ఎక్కడ ఉంది? దగ్గరలో ఉన్న గుర్తు చెప్పండి.",
+      "ur": "یہ بالکل کہاں ہے؟ قریب کا کوئی نشان بتائیں۔"
     }
   },
   "size": {
     "label_en": "Size",
     "question": {
       "en": "How big is it — small, large or very large?",
-      "hi": "यह कितना बड़ा है — छोटा, बड़ा या बहुत बड़ा?"
+      "hi": "यह कितना बड़ा है — छोटा, बड़ा या बहुत बड़ा?",
+      "te": "ఇది ఎంత పెద్దది — చిన్నదా, పెద్దదా, చాలా పెద్దదా?",
+      "ur": "یہ کتنا بڑا ہے — چھوٹا، بڑا یا بہت بڑا؟"
     }
   },
   "duration": {
     "label_en": "Since when",
     "question": {
       "en": "Since when has this problem been there?",
-      "hi": "यह समस्या कब से है?"
+      "hi": "यह समस्या कब से है?",
+      "te": "ఈ సమస్య ఎప్పటి నుండి ఉంది?",
+      "ur": "یہ مسئلہ کب سے ہے؟"
     }
   },
   "blocking_traffic": {
     "label_en": "Blocking traffic",
     "question": {
       "en": "Is it blocking traffic?",
-      "hi": "क्या इससे यातायात रुक रहा है?"
+      "hi": "क्या इससे यातायात रुक रहा है?",
+      "te": "ఇది ట్రాఫిక్‌కు అడ్డంకిగా ఉందా?",
+      "ur": "کیا اس سے ٹریفک رک رہی ہے؟"
     }
   },
   "waste_type": {
     "label_en": "Type of waste",
     "question": {
       "en": "What kind of waste is it?",
-      "hi": "किस तरह का कचरा है?"
+      "hi": "किस तरह का कचरा है?",
+      "te": "అది ఏ రకమైన చెత్త?",
+      "ur": "کس قسم کا کچرا ہے؟"
     }
   },
   "bin_overflow": {
     "label_en": "Bin overflowing",
     "question": {
       "en": "Is a dustbin overflowing there?",
-      "hi": "क्या वहाँ कूड़ेदान भर कर बह रहा है?"
+      "hi": "क्या वहाँ कूड़ेदान भर कर बह रहा है?",
+      "te": "అక్కడ చెత్త డబ్బా నిండిపోయిందా?",
+      "ur": "کیا وہاں کوڑے دان بھر کر بہہ رہا ہے؟"
     }
   },
   "issue_type": {
     "label_en": "Type of issue",
     "question": {
       "en": "What exactly is the problem?",
-      "hi": "समस्या ठीक-ठीक क्या है?"
+      "hi": "समस्या ठीक-ठीक क्या है?",
+      "te": "సమస్య ఖచ్చితంగా ఏమిటి?",
+      "ur": "مسئلہ ٹھیک ٹھیک کیا ہے؟"
     }
   },
   "households_affected": {
     "label_en": "Households affected",
     "question": {
       "en": "How many houses are affected?",
-      "hi": "कितने घर प्रभावित हैं?"
+      "hi": "कितने घर प्रभावित हैं?",
+      "te": "ఎన్ని ఇళ్లు ప్రభావితమయ్యాయి?",
+      "ur": "کتنے گھر متاثر ہیں؟"
     }
   },
   "pole_number": {
     "label_en": "Pole number",
     "question": {
       "en": "Is there a number written on the pole? (optional)",
-      "hi": "क्या खंभे पर कोई नंबर लिखा है? (वैकल्पिक)"
+      "hi": "क्या खंभे पर कोई नंबर लिखा है? (वैकल्पिक)",
+      "te": "స్తంభంపై ఏదైనా నంబర్ రాసి ఉందా? (ఐచ్ఛికం)",
+      "ur": "کیا کھمبے پر کوئی نمبر لکھا ہے؟ (اختیاری)"
     }
   },
   "lights_count": {
     "label_en": "Lights not working",
     "question": {
       "en": "How many lights are not working?",
-      "hi": "कितनी लाइटें काम नहीं कर रहीं?"
+      "hi": "कितनी लाइटें काम नहीं कर रहीं?",
+      "te": "ఎన్ని లైట్లు పనిచేయడం లేదు?",
+      "ur": "کتنی لائٹس کام نہیں کر رہیں؟"
     }
   },
   "scope": {
     "label_en": "Area affected",
     "question": {
       "en": "Is it only your house, the street, or the whole area?",
-      "hi": "सिर्फ आपका घर, पूरी गली, या पूरा इलाका?"
+      "hi": "सिर्फ आपका घर, पूरी गली, या पूरा इलाका?",
+      "te": "మీ ఇల్లు మాత్రమేనా, వీధి మొత్తమా, లేదా ప్రాంతం మొత్తమా?",
+      "ur": "صرف آپ کا گھر، پوری گلی، یا پورا علاقہ؟"
     }
   },
   "sparking_or_danger": {
     "label_en": "Sparking or danger",
     "question": {
       "en": "Is there any sparking or danger to people?",
-      "hi": "क्या कोई चिंगारी या लोगों को खतरा है?"
+      "hi": "क्या कोई चिंगारी या लोगों को खतरा है?",
+      "te": "ఏమైనా నిప్పురవ్వలు లేదా ప్రజలకు ప్రమాదం ఉందా?",
+      "ur": "کیا کوئی چنگاری یا لوگوں کو خطرہ ہے؟"
     }
   },
   "entering_homes": {
     "label_en": "Entering homes",
     "question": {
       "en": "Is the water entering homes?",
-      "hi": "क्या पानी घरों में घुस रहा है?"
+      "hi": "क्या पानी घरों में घुस रहा है?",
+      "te": "నీరు ఇళ్లలోకి వస్తోందా?",
+      "ur": "کیا پانی گھروں میں داخل ہو رہا ہے؟"
     }
   },
   "junction": {
     "label_en": "Junction",
     "question": {
       "en": "Which junction or road is it?",
-      "hi": "कौन सा चौराहा या सड़क है?"
+      "hi": "कौन सा चौराहा या सड़क है?",
+      "te": "ఏ జంక్షన్ లేదా రోడ్డు?",
+      "ur": "کون سا چوراہا یا سڑک ہے؟"
     }
   },
   "time_of_day": {
     "label_en": "Time of day",
     "question": {
       "en": "At what time of day does it happen?",
-      "hi": "दिन में किस समय ऐसा होता है?"
+      "hi": "दिन में किस समय ऐसा होता है?",
+      "te": "రోజులో ఏ సమయంలో ఇది జరుగుతుంది?",
+      "ur": "دن میں کس وقت ایسا ہوتا ہے؟"
     }
   },
   "facility_or_area": {
     "label_en": "Facility or area",
     "question": {
       "en": "Which hospital, facility or area is this about?",
-      "hi": "यह किस अस्पताल, सुविधा या इलाके के बारे में है?"
+      "hi": "यह किस अस्पताल, सुविधा या इलाके के बारे में है?",
+      "te": "ఇది ఏ ఆసుపత్రి, సదుపాయం లేదా ప్రాంతం గురించి?",
+      "ur": "یہ کس اسپتال، سہولت یا علاقے کے بارے میں ہے؟"
     }
   },
   "school_name": {
     "label_en": "School name",
     "question": {
       "en": "What is the name of the school?",
-      "hi": "स्कूल का नाम क्या है?"
+      "hi": "स्कूल का नाम क्या है?",
+      "te": "పాఠశాల పేరు ఏమిటి?",
+      "ur": "اسکول کا نام کیا ہے؟"
     }
   },
   "address": {
     "label_en": "Address",
     "question": {
       "en": "What is the address of the site?",
-      "hi": "उस जगह का पता क्या है?"
+      "hi": "उस जगह का पता क्या है?",
+      "te": "ఆ స్థలం చిరునామా ఏమిటి?",
+      "ur": "اس جگہ کا پتہ کیا ہے؟"
     }
   }
 }

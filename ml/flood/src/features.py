@@ -4,9 +4,6 @@ Calculates rolling hydrological features, lags, changes, and strictly forward-lo
 Guarantees NO future data leakage in feature matrices.
 """
 
-import json
-from pathlib import Path
-from typing import Dict, List, Tuple
 import pandas as pd
 import numpy as np
 
@@ -26,7 +23,7 @@ FEATURE_NAMES = [
 ]
 
 
-def compute_district_thresholds(df_all: pd.DataFrame, train_end_date: str = "2021-12-31") -> Dict[str, float]:
+def compute_district_thresholds(df_all: pd.DataFrame, train_end_date: str = "2021-12-31") -> dict[str, float]:
     """
     Compute 95th percentile of river_discharge on training years (2015-2021) per district.
     Flood event = river_discharge > 95th percentile of training years.
@@ -86,7 +83,7 @@ def engineer_features_for_district(df: pd.DataFrame, threshold: float) -> pd.Dat
     return df
 
 
-def prepare_modeling_dataset(df_all: pd.DataFrame, thresholds: Dict[str, float]) -> pd.DataFrame:
+def prepare_modeling_dataset(df_all: pd.DataFrame, thresholds: dict[str, float]) -> pd.DataFrame:
     """Process all districts with feature engineering and their respective thresholds."""
     processed_dfs = []
     for slug, grp in df_all.groupby("district_slug"):

@@ -10,6 +10,7 @@ import { errorMessage, mediaUrl } from '@/lib/api/client';
 import { api, qk } from '@/lib/api/endpoints';
 import { useLangFormat } from '@/lib/i18n/useLangFormat';
 import { cn } from '@/lib/utils';
+import { TranslateBar } from '../components/TranslateBar';
 
 export function initials(name: string) {
   return name
@@ -24,7 +25,13 @@ export function KindChip({ post }: { post: Pick<Post, 'kind' | 'status'> }) {
   const { t } = useTranslation('citizen');
   const solved = post.kind === 'solved' || post.status === 'solved';
   const Icon = solved ? CircleCheckBig : post.kind === 'flagged' ? Flag : Megaphone;
-  const key = solved ? 'solved' : post.kind === 'flagged' ? (post.status === 'in_progress' ? 'in_progress' : 'flagged') : 'update';
+  const key = solved
+    ? 'solved'
+    : post.kind === 'flagged'
+      ? post.status === 'in_progress'
+        ? 'in_progress'
+        : 'flagged'
+      : 'update';
   return (
     <span
       className={cn(
@@ -86,14 +93,22 @@ export function PostPhotos({ post, large = false }: { post: Post; large?: boolea
   if (!post.photos.length) return null;
   const one = post.photos.length === 1;
   return (
-    <div className={cn('grid gap-1 overflow-hidden rounded-[var(--radius-lg)]', one ? 'grid-cols-1' : 'grid-cols-2')}>
+    <div
+      className={cn(
+        'grid gap-1 overflow-hidden rounded-[var(--radius-lg)]',
+        one ? 'grid-cols-1' : 'grid-cols-2',
+      )}
+    >
       {post.photos.map((m) => (
         <img
           key={m.id}
           src={mediaUrl(m.url)}
           alt={t('feed.photo_alt')}
           loading="lazy"
-          className={cn('w-full bg-surface-2 object-cover', one ? (large ? 'max-h-[28rem]' : 'max-h-80') : 'aspect-square')}
+          className={cn(
+            'w-full bg-surface-2 object-cover',
+            one ? (large ? 'max-h-[28rem]' : 'max-h-80') : 'aspect-square',
+          )}
         />
       ))}
     </div>
@@ -107,7 +122,10 @@ export function PostCard({ post }: { post: Post }) {
   return (
     <article className="bg-surface space-y-3 rounded-[var(--radius-xl)] border p-4" data-testid="post-card">
       <header className="flex items-start gap-3">
-        <span className="bg-primary/15 text-primary grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold" aria-hidden>
+        <span
+          className="bg-primary/15 text-primary grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold"
+          aria-hidden
+        >
           {initials(post.author.name)}
         </span>
         <div className="min-w-0 flex-1">
@@ -120,13 +138,16 @@ export function PostCard({ post }: { post: Post }) {
         <KindChip post={post} />
       </header>
       <Link to={`/app/posts/${post.id}`} className="block space-y-3">
-        <p className="whitespace-pre-line" lang={post.language}>
+        <p className="whitespace-pre-line" lang={post.language} dir="auto">
           {post.text}
         </p>
         <PostPhotos post={post} />
       </Link>
+      <TranslateBar text={post.text} />
       <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        <span className="bg-surface-2 rounded-full px-2 py-0.5">{t(`feed.categories.${post.category}`, { defaultValue: post.category })}</span>
+        <span className="bg-surface-2 rounded-full px-2 py-0.5">
+          {t(`feed.categories.${post.category}`, { defaultValue: post.category })}
+        </span>
         {place && (
           <span className="inline-flex items-center gap-1">
             <MapPin className="size-3.5" aria-hidden />
@@ -134,7 +155,10 @@ export function PostCard({ post }: { post: Post }) {
           </span>
         )}
         {post.grievance_id && (
-          <Link to={`/app/complaints/${post.grievance_id}`} className="text-primary underline-offset-2 hover:underline">
+          <Link
+            to={`/app/complaints/${post.grievance_id}`}
+            className="text-primary underline-offset-2 hover:underline"
+          >
             {t('feed.linked_complaint', { id: post.grievance_id })}
           </Link>
         )}

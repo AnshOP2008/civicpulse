@@ -14,6 +14,7 @@ import { api, qk } from '@/lib/api/endpoints';
 import { useLangFormat } from '@/lib/i18n/useLangFormat';
 import { cn } from '@/lib/utils';
 import { initials, KindChip, LikeButton, PostPhotos } from '../feed/PostCard';
+import { TranslateBar } from '../components/TranslateBar';
 
 const STATUSES: PostStatus[] = ['open', 'in_progress', 'solved'];
 
@@ -68,13 +69,19 @@ export default function PostDetail() {
 
   return (
     <PageTransition className="mx-auto max-w-2xl space-y-4">
-      <Link to="/app" className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline">
+      <Link
+        to="/app"
+        className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
+      >
         <ArrowLeft className="rtl-flip size-4" aria-hidden />
         {t('feed.back')}
       </Link>
       <article className="bg-surface space-y-4 rounded-[var(--radius-xl)] border p-5">
         <header className="flex items-start gap-3">
-          <span className="bg-primary/15 text-primary grid size-11 shrink-0 place-items-center rounded-full font-semibold" aria-hidden>
+          <span
+            className="bg-primary/15 text-primary grid size-11 shrink-0 place-items-center rounded-full font-semibold"
+            aria-hidden
+          >
             {initials(p.author.name)}
           </span>
           <div className="min-w-0 flex-1">
@@ -86,12 +93,15 @@ export default function PostDetail() {
           </div>
           <KindChip post={p} />
         </header>
-        <p className="text-lg whitespace-pre-line" lang={p.language}>
+        <p className="text-lg whitespace-pre-line" lang={p.language} dir="auto">
           {p.text}
         </p>
+        <TranslateBar text={p.text} />
         <PostPhotos post={p} large />
         <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-sm">
-          <span className="bg-surface-2 rounded-full px-2 py-0.5">{t(`feed.categories.${p.category}`, { defaultValue: p.category })}</span>
+          <span className="bg-surface-2 rounded-full px-2 py-0.5">
+            {t(`feed.categories.${p.category}`, { defaultValue: p.category })}
+          </span>
           {p.location?.place && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="size-4" aria-hidden />
@@ -109,7 +119,10 @@ export default function PostDetail() {
             </a>
           )}
           {p.grievance_id && (
-            <Link to={`/app/complaints/${p.grievance_id}`} className="text-primary underline-offset-2 hover:underline">
+            <Link
+              to={`/app/complaints/${p.grievance_id}`}
+              className="text-primary underline-offset-2 hover:underline"
+            >
               {t('feed.linked_complaint', { id: p.grievance_id })}
             </Link>
           )}
@@ -127,7 +140,9 @@ export default function PostDetail() {
                   disabled={status.isPending}
                   className={cn(
                     'min-h-9 rounded-full border px-3 text-sm',
-                    p.status === s ? 'bg-primary text-primary-foreground border-transparent' : 'hover:bg-surface-2',
+                    p.status === s
+                      ? 'bg-primary text-primary-foreground border-transparent'
+                      : 'hover:bg-surface-2',
                   )}
                   data-testid={`status-${s}`}
                 >
@@ -148,7 +163,9 @@ export default function PostDetail() {
       </article>
 
       <section id="comments" className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">{t('feed.comments_count', { count: p.comments.length })}</h2>
+        <h2 className="font-display text-lg font-semibold">
+          {t('feed.comments_count', { count: p.comments.length })}
+        </h2>
         <form onSubmit={submit} className="flex items-end gap-2">
           <Textarea
             value={text}
@@ -159,14 +176,27 @@ export default function PostDetail() {
             aria-label={t('feed.comment_placeholder')}
             data-testid="comment-text"
           />
-          <Button type="submit" size="icon" disabled={!text.trim() || comment.isPending} aria-label={t('feed.send')} data-testid="comment-send">
-            {comment.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="rtl-flip size-4" aria-hidden />}
+          <Button
+            type="submit"
+            size="icon"
+            disabled={!text.trim() || comment.isPending}
+            aria-label={t('feed.send')}
+            data-testid="comment-send"
+          >
+            {comment.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Send className="rtl-flip size-4" aria-hidden />
+            )}
           </Button>
         </form>
         <ul className="space-y-2" data-testid="comment-list">
           {p.comments.map((c) => (
             <li key={c.id} className="bg-surface flex gap-3 rounded-[var(--radius-lg)] border p-3">
-              <span className="bg-surface-2 grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold" aria-hidden>
+              <span
+                className="bg-surface-2 grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold"
+                aria-hidden
+              >
                 {initials(c.author.name)}
               </span>
               <div className="min-w-0 flex-1">
@@ -174,10 +204,18 @@ export default function PostDetail() {
                   <span className="font-semibold">{c.author.name}</span>{' '}
                   <span className="text-muted-foreground text-xs">{fmt.relative(c.created_at)}</span>
                 </p>
-                <p className="text-sm whitespace-pre-line">{c.text}</p>
+                <p className="text-sm whitespace-pre-line" dir="auto">
+                  {c.text}
+                </p>
+                <TranslateBar text={c.text} />
               </div>
               {c.is_mine && (
-                <Button variant="ghost" size="icon" onClick={() => removeComment.mutate(c.id)} aria-label={t('feed.delete_comment')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeComment.mutate(c.id)}
+                  aria-label={t('feed.delete_comment')}
+                >
                   <Trash2 className="size-4" aria-hidden />
                 </Button>
               )}

@@ -7,7 +7,7 @@ from pathlib import Path
 TMP = tempfile.mkdtemp(prefix="jv-test-")
 os.environ["DATABASE_URL"] = f"sqlite:///{TMP}/test.db"
 os.environ.update(ENABLE_SCHEDULER="false", USE_EMBEDDINGS="false", UPLOAD_DIR=f"{TMP}/uploads", DEMO_MODE="true",
-                  WHISPER_MODEL="", USE_FINETUNED_ROUTER="false")   # router-specific tests below cover the fine-tuned model
+                  WHISPER_MODEL="", TRANSLATE_MODEL="", PHOTO_MODEL="", INDICTRANS="false", TTS="false", USE_FINETUNED_ROUTER="false")   # router-specific tests below cover the fine-tuned model
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "ml"))
 

@@ -88,7 +88,30 @@ test('climate, map and scorecard pages load', async ({ page }) => {
   await page.goto('/app/map');
   await expect(page.locator('.leaflet-container')).toBeVisible();
   await page.goto('/app/scorecard');
-  await expect(page.getByText(/this app's own data/i).first()).toBeVisible();
+  await expect(page.getByTestId('city-card')).toBeVisible();          // city score with mayor, deputy mayor, commissioner
+  await expect(page.getByTestId('city-officials')).toContainText('Mayor');
+  await expect(page.getByTestId('ward-row').first()).toBeVisible();   // ranked wards with their councillors
+  await page.getByTestId('ward-row').first().click();
+  await expect(page.getByTestId('ward-sheet')).toBeVisible();
+  await expect(page.getByTestId('score-breakdown')).toBeVisible();
+  await expect(page.getByTestId('open-data')).toBeVisible();          // CSV / GeoJSON / Open311 links
+});
+
+test('disaster tools: flood replay, ward heat, I need help', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/app/climate');
+  // replay of the July 2022 flood: lead time computed by the flood model from stored data (no network needed)
+  await expect(page.getByTestId('replay-lead')).toContainText('2022');
+  await page.getByTestId('replay-play').click();
+  await expect(page.getByTestId('ward-heat')).toBeVisible();          // satellite ward heat list
+  await expect(page.getByTestId('what-if')).toBeVisible();            // advanced sliders, collapsed by default
+  // "I need help" reaches the staff list
+  await page.getByTestId('need-help').click();
+  await page.getByRole('button', { name: 'Older person' }).click();
+  await page.getByRole('button', { name: /Medicine or doctor/ }).click();
+  await page.getByPlaceholder('Area, street or landmark').fill('Near Malakpet bus depot');
+  await page.getByTestId('help-submit').click();
+  await expect(page.getByTestId('help-sent')).toBeVisible();
 });
 
 test('no horizontal scroll on main pages', async ({ page }) => {

@@ -33,8 +33,8 @@ export function CssOrb({ levelRef, state }: { levelRef: MutableRefObject<number>
     let s = 0;
     const loop = () => {
       const target = state === 'listening' ? levelRef.current : state === 'thinking' ? 0.2 : state === 'speaking' ? 0.25 : 0;
-      s += (target - s) * 0.2;
-      if (el.current) el.current.style.transform = `scale(${1 + (reduced ? s * 0.15 : s * 0.45)})`;
+      s += (target - s) * 0.05;
+      if (el.current) el.current.style.transform = `scale(${1 + (reduced ? s * 0.1 : s * 0.25)})`;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
